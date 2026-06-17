@@ -52,41 +52,44 @@ module addr_prep_4kb #(
     output reg                   o_valid
 );
 
+    // Tính toán số byte per beat và số bit dịch tương ứng bằng $clog2
     localparam BYTES_PER_BEAT = DATA_WIDTH / 8;
-    localparam BURST_SIZE_VAL = (BYTES_PER_BEAT == 1)  ? 3'b000 :
-                                (BYTES_PER_BEAT == 2)  ? 3'b001 :
-                                (BYTES_PER_BEAT == 4)  ? 3'b010 :
-                                (BYTES_PER_BEAT == 8)  ? 3'b011 :
-                                (BYTES_PER_BEAT == 16) ? 3'b100 : 3'b010;
+    localparam SHIFT_AMT      = $clog2(BYTES_PER_BEAT);
+    localparam [2:0] BURST_SIZE_VAL = SHIFT_AMT; // Tự động chuẩn hóa theo AXI (0=1B, 1=2B, 2=4B,...)
 
-    // Bytes until next 4KB boundary
-    wire [11:0] bytes_to_boundary;
-    assign bytes_to_boundary = 12'hFFF - i_addr[11:0] + 1'b1;
+    // SỬA LỖI: Dùng 13-bit để tránh tràn số khi i_addr thẳng hàng biên 4KB
+    wire [12:0] bytes_to_boundary;
+    assign bytes_to_boundary = 13'h1000 - i_addr[11:0];
 
     // Maximum bytes we can transfer in one burst
     wire [15:0] max_burst_bytes;
-    assign max_burst_bytes = MAX_BURST * BYTES_PER_BEAT;
+    assign max_burst_bytes = MAX_BURST << SHIFT_AMT; // Dùng phép dịch bit thay vì nhân
 
     // Determine actual bytes to transfer in this burst
     reg [15:0] burst_bytes;
     always @(*) begin
-        // Clamp to: remaining bytes, 4KB boundary, and max burst
-        burst_bytes = i_bytes_rem;
-        if (burst_bytes > {4'b0, bytes_to_boundary})
-            burst_bytes = {4'b0, bytes_to_boundary};
-        if (burst_bytes > max_burst_bytes)
+        // Clamping logic
+        if (i_bytes_rem < {3'b0, bytes_to_boundary}) begin
+            burst_bytes = i_bytes_rem;
+        end else begin
+            burst_bytes = {3'b0, bytes_to_boundary};
+        end
+        
+        if (burst_bytes > max_burst_bytes) begin
             burst_bytes = max_burst_bytes;
+        end
     end
 
-    // Convert byte count to AXI beat count (ARLEN = beats - 1)
+    // TỐI ƯU: Thay thế phép chia (/) bằng phép dịch phải (>> SHIFT_AMT)
     wire [15:0] beats;
-    assign beats = (burst_bytes + BYTES_PER_BEAT - 1) / BYTES_PER_BEAT;
+    assign beats = (burst_bytes + BYTES_PER_BEAT - 1) >> SHIFT_AMT;
 
+    // Pipeline ngõ ra
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             o_addr       <= {ADDR_WIDTH{1'b0}};
             o_burst_len  <= 8'h00;
-            o_burst_size <= BURST_SIZE_VAL;
+            o_burst_size <= 3'b000;
             o_valid      <= 1'b0;
         end else begin
             o_valid <= i_valid;

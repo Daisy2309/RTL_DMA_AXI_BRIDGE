@@ -63,6 +63,12 @@ module axi_stream_fifo #(
     localparam TDATA_OFFSET = TKEEP_OFFSET + KEEP_WIDTH;
     localparam SLOT_WIDTH = DATA_WIDTH + KEEP_WIDTH + 1 + USER_WIDTH + ID_WIDTH + DEST_WIDTH;
 
+    // Elaboration-time check: ADDR_WIDTH must equal log2(DEPTH)
+    generate
+        if (DEPTH != (1 << ADDR_WIDTH))
+            FATAL_ADDR_WIDTH_must_equal_log2_of_DEPTH invalid_param_check();
+    endgenerate
+
     // Memory array (Infer BRAM)
     reg [SLOT_WIDTH-1:0] mem [0:DEPTH-1];
 
@@ -75,6 +81,15 @@ module axi_stream_fifo #(
     wire read_en;
     assign write_en = s_axis_tvalid && s_axis_tready;
     assign read_en  = m_axis_tvalid && m_axis_tready;
+    
+    // --- 1. RAM Write Logic and Pointers ---
+    reg [SLOT_WIDTH-1:0] bram_out_reg;
+    reg                  bram_out_valid;
+    wire                 bram_ready;
+    wire                 ram_read_en;
+
+    assign bram_ready  = !bram_out_valid || (m_axis_tready && bram_out_valid);
+    assign ram_read_en = (!fifo_mem_empty_w) && bram_ready;
 
     // Pointer helpers for full/empty/occupancy
     wire [ADDR_WIDTH:0] wr_ptr_next = wr_ptr + 1'b1;
@@ -89,15 +104,6 @@ module axi_stream_fifo #(
     // Packing Data
     wire [SLOT_WIDTH-1:0] wdata_slot;
     assign wdata_slot = {s_axis_tdata, s_axis_tkeep, s_axis_tlast, s_axis_tuser, s_axis_tid, s_axis_tdest};
-
-    // --- 1. RAM Write Logic and Pointers ---
-    reg [SLOT_WIDTH-1:0] bram_out_reg;
-    reg                  bram_out_valid;
-    wire                 bram_ready;
-    wire                 ram_read_en;
-
-    assign bram_ready  = !bram_out_valid || (m_axis_tready && bram_out_valid);
-    assign ram_read_en = (!fifo_mem_empty_w) && bram_ready;
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -136,8 +142,12 @@ module axi_stream_fifo #(
     assign m_axis_tvalid = bram_out_valid;
 
     // --- 4. Occupancy Counter & Flag Gen ---
+    // When full and a downstream read occurs simultaneously, m_axis_tready
+    // propagates combinatorially to s_axis_tready — AXI isolation broken only at capacity.
     assign s_axis_tready = !fifo_full_active_w;
-    assign fifo_full     = fifo_full_w;
+    // Total occupancy (memory + pipeline) reaches DEPTH when the MSB of the
+    // ADDR_WIDTH+1 counter is set; this is the true-full condition.
+    assign fifo_full     = fifo_occupancy_w[ADDR_WIDTH];
     assign fifo_empty    = fifo_mem_empty_w && !bram_out_valid;
     assign fifo_occupancy = fifo_occupancy_w;
 
@@ -151,7 +161,7 @@ module axi_stream_fifo #(
             packet_count <= 0;
         end else if (flush) begin
             packet_count <= 0;
-        end else if (read_en && m_axis_tlast) begin
+        end else if (read_en && m_axis_tlast && packet_count != 16'hFFFF) begin
             packet_count <= packet_count + 1'b1;
         end
     end
@@ -164,11 +174,11 @@ module axi_stream_fifo #(
             sticky_overflow  <= 1'b0;
             sticky_underflow <= 1'b0;
         end else begin
-            if (s_axis_tvalid && !s_axis_tready) begin
-                sticky_overflow <= 1'b1;
-            end
-            // sticky_underflow is intentionally not asserted on idle ready cycles.
-            // Underflow semantics are not captured by simple (tready && !tvalid).
+            if (s_axis_tvalid && !s_axis_tready)
+                sticky_overflow  <= 1'b1;
+            // Underflow: downstream ready but FIFO has nothing to offer
+            if (m_axis_tready && !m_axis_tvalid)
+                sticky_underflow <= 1'b1;
         end
     end
 

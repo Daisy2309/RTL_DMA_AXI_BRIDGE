@@ -123,9 +123,12 @@ module axi_dmac_top #(
     //----------------------------------------------------------
     wire run_mm2s;
     wire run_s2mm;
-    
+
     wire mm2s_reset;
     wire s2mm_reset;
+
+    wire mm2s_circular;
+    wire s2mm_circular;
     
     wire [31:0] mm2s_sa;
     wire [31:0] s2mm_da;
@@ -154,6 +157,7 @@ module axi_dmac_top #(
     wire s2mm_ioc;
     wire s2mm_decerr;
     wire s2mm_slverr;
+    wire s2mm_lenerr;
     
     //----------------------------------------------------------
     // CSR Instance
@@ -161,12 +165,16 @@ module axi_dmac_top #(
     dmac_csr u_csr (
         .clk(clk),
         .rst_n(rst_n),
+        .clk_dma(clk), // Single-clock design: cfg/datapath share one clock domain
 
         .mm2s_run(run_mm2s),
         .s2mm_run(run_s2mm),
 
         .mm2s_reset(mm2s_reset),
         .s2mm_reset(s2mm_reset),
+
+        .mm2s_circular(mm2s_circular),
+        .s2mm_circular(s2mm_circular),
 
         .mm2s_sa(mm2s_sa),
         .mm2s_hsize(mm2s_hsize),
@@ -189,7 +197,7 @@ module axi_dmac_top #(
         .s2mm_ioc_set(s2mm_ioc),
         .s2mm_decerr_set(s2mm_decerr),
         .s2mm_slverr_set(s2mm_slverr),
-        .s2mm_lenerr_set(1'b0),
+        .s2mm_lenerr_set(s2mm_lenerr),
 
         .mm2s_irq_out(mm2s_irq_out),
         .s2mm_irq_out(s2mm_irq_out),
@@ -232,7 +240,8 @@ module axi_dmac_top #(
 
         .run(run_mm2s),
         .sw_reset(mm2s_reset),
-    
+        .cfg_circular(mm2s_circular),
+
         .cfg_sa(mm2s_sa),
         .cfg_hsize(mm2s_hsize),
         .cfg_vsize(mm2s_vsize),
@@ -277,9 +286,11 @@ module axi_dmac_top #(
     u_s2mm (
         .clk(clk),
         .rst_n(rst_n),
+        .clr_ioc(1'b0), // stat_* are self-clearing one-shot pulses; no external ack needed
 
         .run(run_s2mm),
         .sw_reset(s2mm_reset),
+        .cfg_circular(s2mm_circular),
 
         .cfg_sa(s2mm_da),
         .cfg_hsize(s2mm_hsize),
@@ -291,6 +302,7 @@ module axi_dmac_top #(
         .stat_ioc(s2mm_ioc),
         .stat_decerr(s2mm_decerr),
         .stat_slverr(s2mm_slverr),
+        .stat_lenerr(s2mm_lenerr),
 
         // AXIS input
         .s_axis_tdata (s_axis_s2mm_tdata),

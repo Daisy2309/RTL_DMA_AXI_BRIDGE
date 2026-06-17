@@ -48,6 +48,7 @@ module mm2s_engine #(
     // CSR interface
     input  wire                  run,
     input  wire                  sw_reset,
+    input  wire                  cfg_circular, // Auto-restart next frame from cfg_sa on completion
     input  wire [ADDR_WIDTH-1:0] cfg_sa,
     input  wire [15:0]           cfg_hsize,
     input  wire [15:0]           cfg_vsize,
@@ -108,9 +109,6 @@ module mm2s_engine #(
     reg [ADDR_WIDTH-1:0] cur_addr;       // Current burst address within line
     reg [15:0]           line_bytes_rem; // Bytes remaining in current line
     reg [15:0]           lines_rem;      // Lines remaining in frame
-
-    // Total bytes remaining tracked for TLAST generation
-    reg [31:0]           total_bytes_rem;
 
     //----------------------------------------------------------------------
     // 4KB boundary prep pipeline
@@ -178,10 +176,11 @@ module mm2s_engine #(
     assign m_axi_rready = fifo_wr_ready;
 
     //----------------------------------------------------------------------
-    // Track remaining frame bytes for TLAST generation
+    // Last beat of frame: on final line, final beat of that line
     //----------------------------------------------------------------------
     wire is_last_beat_of_frame;
-    assign is_last_beat_of_frame = (total_bytes_rem <= BYTES_PER_BEAT) &&
+    assign is_last_beat_of_frame = (lines_rem == 16'h0) &&
+                                   (line_bytes_rem <= BYTES_PER_BEAT) &&
                                    m_axi_rvalid && fifo_wr_ready;
 
     //----------------------------------------------------------------------
@@ -221,7 +220,7 @@ module mm2s_engine #(
 
             ST_UPDATE_LINE:
                 if (lines_rem == 16'h0)
-                    next_state = ST_IDLE;
+                    next_state = (cfg_circular && run) ? ST_PREP_ADDR : ST_IDLE;
                 else
                     next_state = ST_PREP_ADDR;
 
@@ -238,7 +237,6 @@ module mm2s_engine #(
             cur_addr         <= {ADDR_WIDTH{1'b0}};
             line_bytes_rem   <= 16'h0;
             lines_rem        <= 16'h0;
-            total_bytes_rem  <= 32'h0;
             m_axi_araddr     <= {ADDR_WIDTH{1'b0}};
             m_axi_arlen      <= 8'h0;
             m_axi_arsize     <= 3'b010;
@@ -261,9 +259,7 @@ module mm2s_engine #(
 
             // FIFO write follows AXI R channel
             fifo_wr_valid <= m_axi_rvalid && m_axi_rready;
-            fifo_wr_last  <= m_axi_rvalid && m_axi_rready &&
-                             (is_last_beat_of_frame || m_axi_rlast &&
-                              lines_rem == 16'h0 && line_bytes_rem <= BYTES_PER_BEAT);
+            fifo_wr_last  <= is_last_beat_of_frame;
 
             // Error detection
             if (m_axi_rvalid && m_axi_rready) begin
@@ -278,12 +274,11 @@ module mm2s_engine #(
                     stat_idle       <= 1'b1;
                     m_axi_arvalid   <= 1'b0;
                     if (run) begin
-                        line_addr       <= cfg_sa;
-                        cur_addr        <= cfg_sa;
-                        line_bytes_rem  <= cfg_hsize;
-                        lines_rem       <= cfg_vsize - 1'b1;
-                        total_bytes_rem <= cfg_hsize * cfg_vsize;
-                        stat_idle       <= 1'b0;
+                        line_addr      <= cfg_sa;
+                        cur_addr       <= cfg_sa;
+                        line_bytes_rem <= cfg_hsize;
+                        lines_rem      <= cfg_vsize - 1'b1;
+                        stat_idle      <= 1'b0;
                         stat_halted     <= 1'b0;
                         prep_in_valid   <= 1'b1;
                     end
@@ -308,15 +303,11 @@ module mm2s_engine #(
                 ST_READ_DATA: begin
                     if (m_axi_rvalid && m_axi_rready) begin
                         // Advance address and byte counters
-                        cur_addr        <= cur_addr + BYTES_PER_BEAT;
+                        cur_addr <= cur_addr + BYTES_PER_BEAT;
                         if (line_bytes_rem >= BYTES_PER_BEAT)
                             line_bytes_rem <= line_bytes_rem - BYTES_PER_BEAT;
                         else
                             line_bytes_rem <= 16'h0;
-                        if (total_bytes_rem >= BYTES_PER_BEAT)
-                            total_bytes_rem <= total_bytes_rem - BYTES_PER_BEAT;
-                        else
-                            total_bytes_rem <= 32'h0;
                     end
                 end
                 //----------------------------------------------------------
@@ -329,15 +320,25 @@ module mm2s_engine #(
                     line_addr      <= line_addr + cfg_stride;
                     cur_addr       <= line_addr + cfg_stride;
                     line_bytes_rem <= cfg_hsize;
-                    if (lines_rem > 16'h0)
-                        lines_rem <= lines_rem - 1'b1;
-                    else begin
+                    if (lines_rem > 16'h0) begin
+                        lines_rem     <= lines_rem - 1'b1;
+                        prep_in_valid <= 1'b1;
+                    end else begin
                         // Frame complete
-                        stat_ioc    <= 1'b1;
-                        stat_idle   <= 1'b1;
-                        stat_halted <= ~run;
+                        stat_ioc <= 1'b1;
+                        if (cfg_circular && run) begin
+                            // Auto-restart: reload geometry and begin the next frame
+                            line_addr      <= cfg_sa;
+                            cur_addr       <= cfg_sa;
+                            line_bytes_rem <= cfg_hsize;
+                            lines_rem      <= cfg_vsize - 1'b1;
+                            prep_in_valid  <= 1'b1;
+                        end else begin
+                            stat_idle     <= 1'b1;
+                            stat_halted   <= ~run;
+                            prep_in_valid <= 1'b0;
+                        end
                     end
-                    prep_in_valid <= (lines_rem > 16'h0);
                 end
             endcase
         end
