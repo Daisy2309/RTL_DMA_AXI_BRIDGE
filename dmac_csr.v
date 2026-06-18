@@ -532,7 +532,7 @@ module dmac_pulse_cdc (
     output wire pulse_out
 );
     reg        toggle_in;
-    reg  [2:0] toggle_out_sync;
+    (* ASYNC_REG = "TRUE" *) reg  [2:0] toggle_out_sync;
 
     always @(posedge clk_in or negedge rst_n) begin
         if (!rst_n) toggle_in <= 1'b0;

@@ -37,10 +37,11 @@
 //=============================================================================
 
 module mm2s_engine #(
-    parameter ADDR_WIDTH  = 32,
-    parameter DATA_WIDTH  = 32,
-    parameter MAX_BURST   = 16,
-    parameter FIFO_DEPTH  = 64
+    parameter ADDR_WIDTH      = 32,
+    parameter DATA_WIDTH      = 32,
+    parameter MAX_BURST       = 16,
+    parameter FIFO_DEPTH      = 64,
+    parameter FIFO_ADDR_WIDTH = 6  // must equal log2(FIFO_DEPTH)
 ) (
     input  wire clk,
     input  wire rst_n,
@@ -142,17 +143,19 @@ module mm2s_engine #(
     reg                  fifo_wr_valid;
     wire                 fifo_wr_ready;
     reg                  fifo_wr_last;
+    reg [DATA_WIDTH-1:0] fifo_wr_data_r;
 
     axi_stream_fifo #(
         .DATA_WIDTH (DATA_WIDTH),
-        .DEPTH      (FIFO_DEPTH)
+        .DEPTH      (FIFO_DEPTH),
+        .ADDR_WIDTH (FIFO_ADDR_WIDTH)
     ) u_fifo (
         .clk        (clk),
         .rst_n      (rst_n),
         .flush      (sw_reset),
 
         // Write (s_axis) - from AXI R channel into FIFO
-        .s_axis_tdata  (m_axi_rdata),
+        .s_axis_tdata  (fifo_wr_data_r),
         .s_axis_tkeep  ({BYTES_PER_BEAT{1'b1}}),
         .s_axis_tvalid (fifo_wr_valid),
         .s_axis_tready (fifo_wr_ready),
@@ -245,6 +248,7 @@ module mm2s_engine #(
             prep_in_valid    <= 1'b0;
             fifo_wr_valid    <= 1'b0;
             fifo_wr_last     <= 1'b0;
+            fifo_wr_data_r   <= {DATA_WIDTH{1'b0}};
             stat_halted      <= 1'b1;
             stat_idle        <= 1'b1;
             stat_ioc         <= 1'b0;
@@ -257,9 +261,13 @@ module mm2s_engine #(
             stat_slverr <= 1'b0;
             prep_in_valid <= 1'b0;
 
-            // FIFO write follows AXI R channel
+            // FIFO write follows AXI R channel.
+            // fifo_wr_data_r captures rdata at handshake time so it stays
+            // aligned with the registered fifo_wr_valid one cycle later.
             fifo_wr_valid <= m_axi_rvalid && m_axi_rready;
             fifo_wr_last  <= is_last_beat_of_frame;
+            if (m_axi_rvalid && m_axi_rready)
+                fifo_wr_data_r <= m_axi_rdata;
 
             // Error detection
             if (m_axi_rvalid && m_axi_rready) begin

@@ -18,6 +18,7 @@ module s2mm_engine #(
     parameter DATA_WIDTH       = 32,
     parameter MAX_BURST        = 16,
     parameter FIFO_DEPTH       = 64,
+    parameter FIFO_ADDR_WIDTH  = 6, // must equal log2(FIFO_DEPTH)
     parameter MAX_OUTSTANDING  = 4
 ) (
     input  wire clk,
@@ -121,14 +122,15 @@ module s2mm_engine #(
     wire [DATA_WIDTH-1:0]     fifo_rd_data;
     wire                      fifo_rd_last;
     wire [BYTES_PER_BEAT-1:0] fifo_rd_keep;
-    wire [15:0]               fifo_occupancy;
+    wire [FIFO_ADDR_WIDTH:0]  fifo_occupancy;
     wire                      fifo_rd_ready;
 
     assign fifo_rd_ready = (state == ST_WRITE_DATA) && m_axi_wvalid && m_axi_wready;
 
     axi_stream_fifo #(
         .DATA_WIDTH (DATA_WIDTH),
-        .DEPTH      (FIFO_DEPTH)
+        .DEPTH      (FIFO_DEPTH),
+        .ADDR_WIDTH (FIFO_ADDR_WIDTH)
     ) u_fifo (
         .clk            (clk),
         .rst_n          (rst_n),
@@ -312,7 +314,7 @@ module s2mm_engine #(
                 end
 
                 ST_PREP_ADDR: begin
-                    // Pulse logic
+                    prep_in_valid <= 1'b1;
                 end
 
                 ST_WAIT_FIFO: begin
@@ -320,7 +322,7 @@ module s2mm_engine #(
                 end
 
                 ST_ISSUE_ADDR: begin
-                    if (prep_valid && !m_axi_awvalid) begin
+                    if (!m_axi_awvalid) begin
                         m_axi_awaddr  <= prep_addr;
                         m_axi_awlen   <= prep_burst_len;
                         m_axi_awsize  <= prep_burst_size;

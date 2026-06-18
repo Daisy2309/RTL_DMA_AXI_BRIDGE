@@ -96,6 +96,7 @@ module axi_stream_fifo #(
     wire [ADDR_WIDTH:0] rd_ptr_next = rd_ptr + 1'b1;
     wire [ADDR_WIDTH:0] fifo_occupancy_w = (wr_ptr - rd_ptr) + bram_out_valid;
     wire fifo_mem_empty_w = (wr_ptr == rd_ptr);
+    reg fifo_almost_empty_seen_data;
 
     wire fifo_full_w = ((wr_ptr_next[ADDR_WIDTH] != rd_ptr[ADDR_WIDTH]) &&
                        (wr_ptr_next[ADDR_WIDTH-1:0] == rd_ptr[ADDR_WIDTH-1:0]));
@@ -107,16 +108,20 @@ module axi_stream_fifo #(
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            wr_ptr         <= 0;
-            rd_ptr         <= 0;
-            bram_out_valid <= 1'b0;
-            bram_out_reg   <= 0;
+            wr_ptr                      <= 0;
+            rd_ptr                      <= 0;
+            bram_out_valid              <= 1'b0;
+            bram_out_reg                <= 0;
+            fifo_almost_empty_seen_data <= 1'b0;
         end else if (flush) begin
-            wr_ptr         <= 0;
-            rd_ptr         <= 0;
-            bram_out_valid <= 1'b0;
-            bram_out_reg   <= 0;
+            wr_ptr                      <= 0;
+            rd_ptr                      <= 0;
+            bram_out_valid              <= 1'b0;
+            bram_out_reg                <= 0;
+            fifo_almost_empty_seen_data <= 1'b0;
         end else begin
+            if (write_en || ram_read_en)
+                fifo_almost_empty_seen_data <= 1'b1;
             if (write_en) begin
                 mem[wr_ptr[ADDR_WIDTH-1:0]] <= wdata_slot;
                 wr_ptr <= wr_ptr_next;
@@ -152,7 +157,8 @@ module axi_stream_fifo #(
     assign fifo_occupancy = fifo_occupancy_w;
 
     assign fifo_almost_full  = (fifo_occupancy_w >= ALMOST_FULL_THRESH);
-    assign fifo_almost_empty = (fifo_occupancy_w <= ALMOST_EMPTY_THRESH);
+    assign fifo_almost_empty = fifo_almost_empty_seen_data &&
+                               (fifo_occupancy_w <= ALMOST_EMPTY_THRESH);
 
     // --- 6. Packet Counter & Status Sticky ---
     // Packet counter increments for packets successfully emitted to the downstream master.

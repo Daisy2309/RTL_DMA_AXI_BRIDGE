@@ -20,10 +20,11 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 module axi_dmac_top #(
-    parameter ADDR_WIDTH = 32,
-    parameter DATA_WIDTH = 32,
-    parameter MAX_BURST  = 16,
-    parameter FIFO_DEPTH = 64
+    parameter ADDR_WIDTH      = 32,
+    parameter DATA_WIDTH      = 32,
+    parameter MAX_BURST       = 16,
+    parameter FIFO_DEPTH      = 64,
+    parameter FIFO_ADDR_WIDTH = 6  // must equal log2(FIFO_DEPTH)
 )(
     input wire clk,
     input wire rst_n,
@@ -229,10 +230,11 @@ module axi_dmac_top #(
     // MM2S Instance
     //----------------------------------------------------------
     mm2s_engine #(
-        .ADDR_WIDTH(ADDR_WIDTH),
-        .DATA_WIDTH(DATA_WIDTH),
-        .MAX_BURST(MAX_BURST),
-        .FIFO_DEPTH(FIFO_DEPTH)
+        .ADDR_WIDTH     (ADDR_WIDTH),
+        .DATA_WIDTH     (DATA_WIDTH),
+        .MAX_BURST      (MAX_BURST),
+        .FIFO_DEPTH     (FIFO_DEPTH),
+        .FIFO_ADDR_WIDTH(FIFO_ADDR_WIDTH)
     )
     u_mm2s (
         .clk(clk),
@@ -278,10 +280,11 @@ module axi_dmac_top #(
     // S2MM Instance
     //----------------------------------------------------------
     s2mm_engine #(
-        .ADDR_WIDTH(ADDR_WIDTH),
-        .DATA_WIDTH(DATA_WIDTH),    
-        .MAX_BURST(MAX_BURST),
-        .FIFO_DEPTH(FIFO_DEPTH)
+        .ADDR_WIDTH     (ADDR_WIDTH),
+        .DATA_WIDTH     (DATA_WIDTH),
+        .MAX_BURST      (MAX_BURST),
+        .FIFO_DEPTH     (FIFO_DEPTH),
+        .FIFO_ADDR_WIDTH(FIFO_ADDR_WIDTH)
     )
     u_s2mm (
         .clk(clk),
