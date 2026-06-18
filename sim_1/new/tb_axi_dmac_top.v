@@ -32,8 +32,9 @@ module tb_axi_dmac_top;
     // -------------------------------------------------------------------------
     // Clock / reset
     // -------------------------------------------------------------------------
-    reg clk   = 1'b0;
-    reg rst_n = 1'b0;
+    reg clk        = 1'b0;
+    reg rst_n      = 1'b0;
+    reg slave_reset = 1'b0; // synchronous reset for slave models (pulsed in sw_reset_dma)
 
     always #CLK_HALF clk = ~clk;
 
@@ -213,7 +214,7 @@ module tb_axi_dmac_top;
     assign m_axi_mm2s_rresp   =  2'b00;
 
     always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
+        if (!rst_n || slave_reset) begin
             mm2s_active   <= 1'b0;
             mm2s_rem      <= 8'd0;
             mm2s_rvalid_r <= 1'b0;
@@ -294,7 +295,7 @@ module tb_axi_dmac_top;
     //assign m_axi_s2mm_bready  = 1'b1;  // DUT drives this; slave always accepts B
 
     always @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
+        if (!rst_n || slave_reset) begin
             s2mm_awready_r <= 1'b1;
             s2mm_wready_r  <= 1'b0;
             s2mm_bvalid_r  <= 1'b0;
@@ -330,19 +331,29 @@ module tb_axi_dmac_top;
                 end
 
             // ------- W beat handshake -------
-            if (s2mm_w_active && s2mm_wready_r && m_axi_s2mm_wvalid)begin
+            if (s2mm_w_active && s2mm_wready_r && m_axi_s2mm_wvalid) begin
                 if ((s2mm_rem == 0) && !m_axi_s2mm_wlast) begin
                     $display("[%0t] ERROR: Missing WLAST", $time);
                     $fatal;
                 end
-            
+
                 if ((s2mm_rem != 0) && m_axi_s2mm_wlast) begin
                     $display("[%0t] ERROR: Early WLAST", $time);
                     $fatal;
                 end
-            
+
                 dst_mem[s2mm_cur_addr >> 2] <= m_axi_s2mm_wdata;
-            end 
+                s2mm_cur_addr               <= s2mm_cur_addr + 4;
+
+                if (m_axi_s2mm_wlast) begin
+                    s2mm_w_active  <= 1'b0;
+                    s2mm_wready_r  <= 1'b0;
+                    s2mm_bvalid_r  <= 1'b1;
+                    s2mm_b_pending <= 1'b1;
+                end else begin
+                    s2mm_rem <= s2mm_rem - 1;
+                end
+            end
 
             // ------- B handshake (bready is always 1 from DUT side) -------
             if (s2mm_bvalid_r && m_axi_s2mm_bready) begin
@@ -472,13 +483,24 @@ module tb_axi_dmac_top;
     endtask
 
     // =========================================================================
-    // Helper: software reset of DMA channels via CTRL register bit[1]
+    // Helper: software reset of DMA channels via CTRL register RESET bit [2].
+    // Asserts sw_reset so the engines halt immediately (stat_halted=1 while
+    // sw_reset is high), then de-asserts and clears any stale IOC flags so
+    // the next test case starts with a clean slate.
     // =========================================================================
     task automatic sw_reset_dma;
         begin
-            axi_lite_write(32'h0000_0000, 32'h0000_0004); // MM2S CTRL: reset bit
-            axi_lite_write(32'h0000_0030, 32'h0000_0004); // S2MM CTRL: reset bit
-            repeat(4) @(posedge clk);
+            axi_lite_write(32'h0000_0000, 32'h0000_0004); // MM2S CTRL: sw_reset=1
+            axi_lite_write(32'h0000_0030, 32'h0000_0004); // S2MM CTRL: sw_reset=1
+            repeat(4) @(posedge clk);                      // let reset propagate
+            // Force-reset testbench slave models to clear stale w_active/mm2s_active state
+            slave_reset = 1'b1;
+            @(posedge clk);
+            slave_reset = 1'b0;
+            axi_lite_write(32'h0000_0000, 32'h0000_0000); // MM2S: clear sw_reset, run=0
+            axi_lite_write(32'h0000_0030, 32'h0000_0000); // S2MM: clear sw_reset, run=0
+            axi_lite_write(32'h0000_0004, 32'h0000_D000); // MM2S DMASR: W1C clear IOC+DECERR+SLVERR
+            axi_lite_write(32'h0000_0034, 32'h0001_D000); // S2MM DMASR: W1C clear IOC+DECERR+SLVERR+LENERR
         end
     endtask
 
@@ -488,10 +510,26 @@ module tb_axi_dmac_top;
     task automatic clear_irq;
         reg [31:0] dummy;
         begin
-            axi_lite_write(32'h0000_0004, 32'h0000_1000); // MM2S status IOC W1C
-            axi_lite_write(32'h0000_0034, 32'h0000_1000); // S2MM status IOC W1C
+            axi_lite_write(32'h0000_0004, 32'h0000_D000); // MM2S DMASR: W1C clear IOC+DECERR+SLVERR
+            axi_lite_write(32'h0000_0034, 32'h0001_D000); // S2MM DMASR: W1C clear IOC+DECERR+SLVERR+LENERR
             axi_lite_read(32'h0000_0004, dummy);
             axi_lite_read(32'h0000_0034, dummy);
+        end
+    endtask
+
+    // =========================================================================
+    // Helper: poll S2MM STATUS until IOC bit [12] is set, with timeout
+    // =========================================================================
+    task automatic wait_s2mm_ioc;
+        input integer max_polls;
+        reg   [31:0] s_status;
+        integer      j;
+        begin
+            for (j = 0; j < max_polls; j = j + 1) begin
+                axi_lite_read(32'h0000_0034, s_status);
+                if (s_status[12]) disable wait_s2mm_ioc;
+            end
+            $fatal(1, "[%0t] TIMEOUT: S2MM IOC bit khong duoc nhan trong %0d polls", $time, max_polls);
         end
     endtask
 
@@ -562,7 +600,7 @@ module tb_axi_dmac_top;
         axi_lite_write(32'h0000_0030, 32'h0000_1001); // S2MM CTRL
 
         wait_irq(5000);
-        repeat(4) @(posedge clk);
+        wait_s2mm_ioc(300);
 
         axi_lite_read(32'h0000_0004, rd_data);
         $display("  MM2S STATUS = 0x%08h", rd_data);
@@ -571,6 +609,7 @@ module tb_axi_dmac_top;
 
         verify_mem(32'h800, 32'h000, 16);
         clear_irq;
+        sw_reset_dma; // halt both engines before reconfiguring for TC2
 
         // ==================================================================
         // TC2 - 2D transfer with stride > hsize (non-contiguous source)
@@ -602,7 +641,7 @@ module tb_axi_dmac_top;
         axi_lite_write(32'h0000_0030, 32'h0000_1001); // S2MM run
 
         wait_irq(5000);
-        repeat(4) @(posedge clk);
+        wait_s2mm_ioc(300);
 
         axi_lite_read(32'h0000_0004, rd_data);
         $display("  MM2S STATUS = 0x%08h", rd_data);
@@ -629,6 +668,7 @@ module tb_axi_dmac_top;
             else           $fatal(1, "TC2 Data mismatch");
         end
         clear_irq;
+        sw_reset_dma; // halt both engines before reconfiguring for TC3
 
         // ==================================================================
         // TC3 - Single-line burst (vsize = 1)
@@ -654,7 +694,7 @@ module tb_axi_dmac_top;
         axi_lite_write(32'h0000_0030, 32'h0000_1001); // S2MM run
 
         wait_irq(5000);
-        repeat(4) @(posedge clk);
+        wait_s2mm_ioc(300);
 
         axi_lite_read(32'h0000_0004, rd_data);
         $display("  MM2S STATUS = 0x%08h", rd_data);
@@ -663,6 +703,7 @@ module tb_axi_dmac_top;
 
         verify_mem(32'h1000, 32'h40, 16);
         clear_irq;
+        sw_reset_dma; // halt both engines before reconfiguring for TC4
 
         // ==================================================================
         // TC4 - Halt mid-transfer, assert reset, verify clean restart
@@ -723,7 +764,7 @@ module tb_axi_dmac_top;
         axi_lite_write(32'h0000_0030, 32'h0000_1001);
 
         wait_irq(10000);
-        repeat(4) @(posedge clk);
+        wait_s2mm_ioc(300);
 
         axi_lite_read(32'h0000_0004, rd_data);
         $display("  MM2S STATUS = 0x%08h", rd_data);

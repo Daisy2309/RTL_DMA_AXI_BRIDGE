@@ -39,15 +39,18 @@
 //   0x40  S2MM_VSIZE  - S2MM Vertical Size
 //   0x44  S2MM_STRIDE - S2MM Stride
 //=============================================================================
+
 module tb_dmac_csr;
 
     //----------------------------------------------------------------------
     // Parameters & Signals
     //----------------------------------------------------------------------
     parameter ADDR_WIDTH = 32;
-    parameter CLK_PERIOD = 10; // 100 MHz
+    parameter CLK_PERIOD = 10;     // 100 MHz cho AXI Bus
+    parameter CLK_DMA_PERIOD = 7;  // ~142 MHz cho DMA Engine (để test CDC)
 
     reg                    clk;
+    reg                    clk_dma;
     reg                    rst_n;
 
     // AXI4-Lite Interface Signals
@@ -109,6 +112,7 @@ module tb_dmac_csr;
         .ADDR_WIDTH(ADDR_WIDTH)
     ) u_dut (
         .clk             (clk),
+        .clk_dma         (clk_dma),  // Đã thêm clock DMA cho CDC
         .rst_n           (rst_n),
         .s_axi_awaddr    (s_axi_awaddr),
         .s_axi_awvalid   (s_axi_awvalid),
@@ -162,13 +166,15 @@ module tb_dmac_csr;
     // Clock Generation
     //----------------------------------------------------------------------
     always #(CLK_PERIOD/2) clk = ~clk;
+    always #(CLK_DMA_PERIOD/2) clk_dma = ~clk_dma;
 
     //----------------------------------------------------------------------
     // Tasks for AXI4-Lite Transactions
     //----------------------------------------------------------------------
     
-    // Task thực hiện chu kỳ Ghi (Write) vào thanh ghi
-    task axi_write(input [31:0] addr, input [31:0] data, input [3:0] strb);
+    // Task Write - Đã bổ sung trả về mã bresp_out
+    task axi_write(input [31:0] addr, input [31:0] data, input [3:0] strb, output [1:0] bresp_out);
+        integer aw_to, w_to, b_to;
     begin
         @ (posedge clk);
         s_axi_awaddr  = addr;
@@ -178,42 +184,76 @@ module tb_dmac_csr;
         s_axi_wvalid  = 1'b1;
         s_axi_bready  = 1'b1;
 
-        // Đợi phản hồi sẵn sàng từ module (awready và wready)
         fork
             begin
-                while (!s_axi_awready) @(posedge clk);
+                aw_to = 0;
+                while (!s_axi_awready) begin
+                    @(posedge clk);
+                    aw_to = aw_to + 1;
+                    if (aw_to > 1000)
+                        $fatal(1, "[%0t] TIMEOUT: s_axi_awready stuck in axi_write", $time);
+                end
                 s_axi_awvalid = 1'b0;
             end
             begin
-                while (!s_axi_wready) @(posedge clk);
+                w_to = 0;
+                while (!s_axi_wready) begin
+                    @(posedge clk);
+                    w_to = w_to + 1;
+                    if (w_to > 1000)
+                        $fatal(1, "[%0t] TIMEOUT: s_axi_wready stuck in axi_write", $time);
+                end
                 s_axi_wvalid = 1'b0;
             end
         join
 
-        // Chờ kênh phản hồi Write Response hoàn thành
-        while (!s_axi_bvalid) @(posedge clk);
+        b_to = 0;
+        while (!s_axi_bvalid) begin
+            @(posedge clk);
+            b_to = b_to + 1;
+            if (b_to > 1000)
+                $fatal(1, "[%0t] TIMEOUT: s_axi_bvalid stuck in axi_write", $time);
+        end
+        bresp_out = s_axi_bresp;
         s_axi_bready = 1'b0;
         @ (posedge clk);
-        $display("[AXI WRITE] Addr: 0x%h, Data: 0x%h", addr, data);
+
+        if (bresp_out == 2'b00)
+            $display("[%0t] [AXI WRITE OKAY] Addr: 0x%h, Data: 0x%h", $time, addr, data);
+        else
+            $display("[%0t] [AXI WRITE ERROR] Addr: 0x%h, Data: 0x%h, BRESP: 2'b%b", $time, addr, data, bresp_out);
     end
     endtask
 
-    // Task thực hiện chu kỳ Đọc (Read) từ thanh ghi
+    // Task Read - Giữ nguyên
     task axi_read(input [31:0] addr, output [31:0] data);
+        integer ar_to, r_to;
     begin
         @ (posedge clk);
         s_axi_araddr  = addr;
         s_axi_arvalid = 1'b1;
         s_axi_rready  = 1'b1;
 
-        while (!s_axi_arready) @(posedge clk);
+        ar_to = 0;
+        while (!s_axi_arready) begin
+            @(posedge clk);
+            ar_to = ar_to + 1;
+            if (ar_to > 1000)
+                $fatal(1, "[%0t] TIMEOUT: s_axi_arready stuck in axi_read", $time);
+        end
         s_axi_arvalid = 1'b0;
 
-        while (!s_axi_rvalid) @(posedge clk);
+        r_to = 0;
+        while (!s_axi_rvalid) begin
+            @(posedge clk);
+            r_to = r_to + 1;
+            if (r_to > 1000)
+                $fatal(1, "[%0t] TIMEOUT: s_axi_rvalid stuck in axi_read", $time);
+        end
         data = s_axi_rdata;
         s_axi_rready  = 1'b0;
         @ (posedge clk);
-        $display("[AXI READ]  Addr: 0x%h, Data: 0x%h", addr, data);
+        $display("[%0t] [AXI READ]  Addr: 0x%h, Data: 0x%h", $time, addr, data);
     end
     endtask
 
@@ -221,10 +261,12 @@ module tb_dmac_csr;
     // Main Stimulus Initial Block
     //----------------------------------------------------------------------
     reg [31:0] read_data;
+    reg [1:0]  bresp;
 
     initial begin
-        // Khởi tạo trạng thái ban đầu của hệ thống
+        // Khởi tạo trạng thái
         clk             = 1'b0;
+        clk_dma         = 1'b0;
         rst_n           = 1'b0;
         s_axi_awaddr    = 32'h0;
         s_axi_awvalid   = 1'b0;
@@ -249,107 +291,131 @@ module tb_dmac_csr;
         s2mm_slverr_set = 1'b0;
         s2mm_lenerr_set = 1'b0;
 
-        // Giải phóng mạch Reset sau 5 chu kỳ xung nhịp
+        // Reset system
         repeat (5) @(posedge clk);
         rst_n = 1'b1;
-        $display("--- System Reset Released ---");
+        $display("\n--- System Reset Released ---");
 
         //------------------------------------------------------------------
-        // TESTCASE 1: Ghi và Đọc các thanh ghi cấu hình MM2S (MM2S Config)
+        // TESTCASE 1: Cấu hình kênh MM2S
         //------------------------------------------------------------------
         $display("\n=== Testcase 1: Config MM2S Channels ===");
-        axi_write(32'h08, 32'hA000_1000, 4'hF); // MM2S_SA (Source Address)
-        axi_write(32'h0C, 32'h0000_0780, 4'hF); // MM2S_HSIZE (1920 bytes)
-        axi_write(32'h10, 32'h0000_0438, 4'hF); // MM2S_VSIZE (1080 lines)
-        axi_write(32'h14, 32'h0000_2000, 4'hF); // MM2S_STRIDE (8192 stride)
+        axi_write(32'h08, 32'hA000_1000, 4'hF, bresp); 
+        axi_write(32'h0C, 32'h0000_0780, 4'hF, bresp); 
+        axi_write(32'h10, 32'h0000_0438, 4'hF, bresp); 
+        axi_write(32'h14, 32'h0000_2000, 4'hF, bresp); 
 
-        // Kiểm tra xem dữ liệu đọc ra có khớp hay không
         axi_read(32'h08, read_data);
-        if (read_data !== 32'hA000_1000) $error("Mismatch MM2S_SA!");
+        if (read_data !== 32'hA000_1000)
+            $fatal(1, "[%0t] Mismatch MM2S_SA! got=0x%h", $time, read_data);
         axi_read(32'h0C, read_data);
-        if (read_data[15:0] !== 16'h0000_0780) $error("Mismatch MM2S_HSIZE!");
+        if (read_data[15:0] !== 16'h0000_0780)
+            $fatal(1, "[%0t] Mismatch MM2S_HSIZE! got=0x%h", $time, read_data[15:0]);
 
         //------------------------------------------------------------------
-        // TESTCASE 2: Kích hoạt Kênh MM2S & Giả lập Ngắt Frame Complete (IOC)
+        // TESTCASE 2: Kích hoạt MM2S & Ngắt IOC (Có độ trễ CDC)
         //------------------------------------------------------------------
         $display("\n=== Testcase 2: Start MM2S and Trigger IOC Interrupt ===");
-        // Cấu hình điều khiển: Ghi bit Run/Stop (bit 0 = 1) và bật IOC_IrqEn (bit 12 = 1) -> Ghi vào 0x00
-        // Sử dụng byte strobe để cập nhật chính xác byte 0 và byte 1
-        axi_write(32'h00, 32'h0000_1001, 4'h3); 
+        axi_write(32'h00, 32'h0000_1001, 4'h3, bresp); 
         
         #20;
         mm2s_idle   = 1'b0;
         mm2s_halted = 1'b0;
 
-        // Giả lập xung báo kết thúc truyền 1 Frame từ phần cứng (Engine)
-        @ (posedge clk);
+        // Kích xung trên miền clk_dma
+        @ (posedge clk_dma);
         mm2s_ioc_set = 1'b1;
-        @ (posedge clk);
+        @ (posedge clk_dma);
         mm2s_ioc_set = 1'b0;
 
-        // Kiểm tra đường tín hiệu ngắt đầu ra tổng irq_out của MM2S lên mức cao
-        #10;
-        if (mm2s_irq_out == 1'b1) 
-            $display("[SUCCESS] MM2S Interrupt Triggered Perfectly.");
-        else 
-            $error("[FAIL] MM2S Interrupt Failed to Trigger.");
+        // Chờ CDC đồng bộ hóa qua miền clk
+        repeat (5) @(posedge clk);
+        
+        if (mm2s_irq_out !== 1'b1)
+            $fatal(1, "[%0t] [FAIL] MM2S Interrupt not triggered after CDC wait.", $time);
+        $display("[%0t] [SUCCESS] MM2S Interrupt Triggered.", $time);
 
-        // Đọc thanh ghi trạng thái MM2S_DMASR (0x04) xem bit IOC_irq (bit 12) có lên 1 không
         axi_read(32'h04, read_data);
 
         //------------------------------------------------------------------
-        // TESTCASE 3: Kiểm tra tính năng W1C (Write 1 to Clear) cờ ngắt
+        // TESTCASE 3: Xóa ngắt (W1C)
         //------------------------------------------------------------------
         $display("\n=== Testcase 3: Clear Interrupt using W1C ===");
-        // Ghi giá trị 1 vào bit 12 tại địa chỉ 0x04 để clear cờ ngắt IOC
-        axi_write(32'h04, 32'h0000_1000, 4'h2); // wstrb[1] tương ứng byte 1 [15:8]
+        axi_write(32'h04, 32'h0000_1000, 4'h2, bresp); 
 
         #10;
-        if (mm2s_irq_out == 1'b0) 
-            $display("[SUCCESS] MM2S Interrupt Cleared using W1C.");
-        else 
-            $error("[FAIL] W1C failed to clear MM2S Interrupt.");
+        if (mm2s_irq_out !== 1'b0)
+            $fatal(1, "[%0t] [FAIL] W1C failed to clear MM2S Interrupt.", $time);
+        $display("[%0t] [SUCCESS] MM2S Interrupt Cleared using W1C.", $time);
 
         //------------------------------------------------------------------
-        // TESTCASE 4: Cấu hình và giả lập báo lỗi cho kênh S2MM
+        // TESTCASE 4: Cấu hình S2MM & Giả lập lỗi
         //------------------------------------------------------------------
         $display("\n=== Testcase 4: Config S2MM Channels & Simulate Error ===");
-        axi_write(32'h38, 32'hB000_2000, 4'hF); // S2MM_DA (Destination Address)
-        
-        // Bật S2MM_run (bit 0) và S2MM_err_irqen (bit 14) -> Ghi vào 0x30
-        axi_write(32'h30, 32'h0000_4001, 4'h3);
+        axi_write(32'h38, 32'hB000_2000, 4'hF, bresp); 
+        axi_write(32'h30, 32'h0000_4001, 4'h3, bresp);
 
         #20;
         s2mm_idle   = 1'b0;
         s2mm_halted = 1'b0;
 
-        // Giả lập lỗi Decode Error phát ra từ lõi S2MM Engine
-        @ (posedge clk);
+        @ (posedge clk_dma);
         s2mm_decerr_set = 1'b1;
-        @ (posedge clk);
+        @ (posedge clk_dma);
         s2mm_decerr_set = 1'b0;
 
-        #10;
-        if (s2mm_irq_out == 1'b1) 
-            $display("[SUCCESS] S2MM Error Interrupt Asserted.");
-        else 
-            $error("[FAIL] S2MM Error Interrupt Failed.");
-
-        // Đọc thanh ghi S2MM_DMASR (0x34) để kiểm tra trạng thái lỗi tổng hợp
-        axi_read(32'h34, read_data);
-
-        // Xóa cờ lỗi bằng W1C (Ghi 1 vào bit 14 decerr để xóa)
-        axi_write(32'h34, 32'h0000_4000, 4'h2);
+        repeat (5) @(posedge clk);
         
+        if (s2mm_irq_out !== 1'b1)
+            $fatal(1, "[%0t] [FAIL] S2MM DECERR Interrupt not asserted.", $time);
+        $display("[%0t] [SUCCESS] S2MM Error Interrupt Asserted.", $time);
+
+        axi_read(32'h34, read_data);
+        axi_write(32'h34, 32'h0000_4000, 4'h2, bresp);
+
         #10;
-        if (s2mm_irq_out == 1'b0)
-            $display("[SUCCESS] S2MM Error Interrupt Cleared.");
+        if (s2mm_irq_out !== 1'b0)
+            $fatal(1, "[%0t] [FAIL] S2MM DECERR Interrupt not cleared.", $time);
+        $display("[%0t] [SUCCESS] S2MM Error Interrupt Cleared.", $time);
+
+        // Test lenerr path: CDC -> sticky bit -> IRQ -> W1C
+        @ (posedge clk_dma);
+        s2mm_lenerr_set = 1'b1;
+        @ (posedge clk_dma);
+        s2mm_lenerr_set = 1'b0;
+        repeat (5) @(posedge clk);
+        if (s2mm_irq_out !== 1'b1)
+            $fatal(1, "[%0t] [FAIL] S2MM LENERR Interrupt not asserted.", $time);
+        $display("[%0t] [SUCCESS] S2MM LENERR Interrupt Asserted.", $time);
+        // Clear lenerr via W1C: bit[16] of S2MM_DMASR, strb byte2 (4'h4)
+        axi_write(32'h34, 32'h0001_0000, 4'h4, bresp);
+        repeat(2) @(posedge clk);
+        if (s2mm_irq_out !== 1'b0)
+            $fatal(1, "[%0t] [FAIL] S2MM LENERR Interrupt not cleared.", $time);
+        $display("[%0t] [SUCCESS] S2MM LENERR Interrupt Cleared.", $time);
 
         //------------------------------------------------------------------
-        // Kết thúc Mô phỏng
+        // TESTCASE 5: Kiểm tra Bảo mật cấu hình (Hardware Security Lock)
+        //------------------------------------------------------------------
+        $display("\n=== Testcase 5: Hardware Security Lock Test ===");
+        // Ghi vào cấu hình MM2S khi engine đang chạy (halted == 0)
+        axi_write(32'h08, 32'hDEAD_BEEF, 4'hF, bresp);
+
+        if (bresp !== 2'b10)
+            $fatal(1, "[%0t] [FAIL] Hardware Lock Failed. BRESP=2'b%b (expected 10)", $time, bresp);
+        $display("[%0t] [SUCCESS] Hardware Lock Working! SLVERR returned.", $time);
+
+        // Đọc lại để chắc chắn dữ liệu không bị ghi đè
+        axi_read(32'h08, read_data);
+        if (read_data !== 32'hA000_1000)
+            $fatal(1, "[%0t] [FAIL] Data corruption! got=0x%h expected=0xA0001000", $time, read_data);
+        $display("[%0t] [SUCCESS] Register data is secure, not overwritten.", $time);
+
+        //------------------------------------------------------------------
+        // Kết thúc
         //------------------------------------------------------------------
         #100;
-        $display("\n=== Simulation Finished Successfully ===");
+        $display("\n=== Simulation Finished Successfully ===\n");
         $finish;
     end
 

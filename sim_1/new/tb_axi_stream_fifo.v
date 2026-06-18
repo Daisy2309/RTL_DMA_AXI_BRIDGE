@@ -1,35 +1,16 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 06/13/2026 10:30:00 AM
-// Design Name: 
-// Module Name: tb_axi_stream_fifo
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: Testbench for axi_stream_fifo module
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
 //=============================================================================
 // Module: tb_axi_stream_fifo
-// Description: Comprehensive testbench for AXI4-Stream FIFO module.
-//   Tests basic push/pop, full/empty conditions, back-pressure, and TLAST flag.
+// Description: Testbench for axi_stream_fifo using correct AXI4-Stream ports.
 //
 // Testcases:
-//   1. Basic Push/Pop Operations
-//   2. Full and Empty Conditions
-//   3. Back-pressure Handling
-//   4. TLAST Flag Propagation
-//   5. Continuous Stream with Pressure
+//   1. Basic Push/Pop
+//   2. Fill FIFO to capacity (verify fifo_full)
+//   3. Empty FIFO completely (verify fifo_empty)
+//   4. TLAST propagation across two frames
+//   5. Back-pressure from read side
+//   6. Flush clears FIFO mid-stream
+//   7. Overflow detection (sticky_overflow)
 //=============================================================================
 
 module tb_axi_stream_fifo;
@@ -39,47 +20,86 @@ module tb_axi_stream_fifo;
     //----------------------------------------------------------------------
     parameter DATA_WIDTH = 32;
     parameter DEPTH      = 64;
-    parameter CLK_PERIOD = 10; // 100 MHz
+    parameter ADDR_WIDTH = 6;   // Must equal log2(DEPTH): log2(64) = 6
+    parameter CLK_PERIOD = 10;  // 100 MHz
 
     //----------------------------------------------------------------------
-    // Clock and Reset
+    // Clock / Reset / Flush
     //----------------------------------------------------------------------
     reg clk;
     reg rst_n;
+    reg flush;
 
     //----------------------------------------------------------------------
-    // Write Port Signals
+    // AXI4-Stream Write Port (Slave)
     //----------------------------------------------------------------------
-    reg  [DATA_WIDTH-1:0] wr_data;
-    reg                   wr_last;
-    reg                   wr_valid;
-    wire                  wr_ready;
+    reg  [DATA_WIDTH-1:0]     s_axis_tdata;
+    reg  [(DATA_WIDTH/8)-1:0] s_axis_tkeep;
+    reg                       s_axis_tvalid;
+    wire                      s_axis_tready;
+    reg                       s_axis_tlast;
 
     //----------------------------------------------------------------------
-    // Read Port Signals
+    // AXI4-Stream Read Port (Master)
     //----------------------------------------------------------------------
-    wire [DATA_WIDTH-1:0] rd_data;
-    wire                  rd_last;
-    wire                  rd_valid;
-    reg                   rd_ready;
+    wire [DATA_WIDTH-1:0]     m_axis_tdata;
+    wire [(DATA_WIDTH/8)-1:0] m_axis_tkeep;
+    wire                      m_axis_tvalid;
+    reg                       m_axis_tready;
+    wire                      m_axis_tlast;
+
+    //----------------------------------------------------------------------
+    // Status Outputs
+    //----------------------------------------------------------------------
+    wire                fifo_full;
+    wire                fifo_empty;
+    wire                fifo_almost_full;
+    wire                fifo_almost_empty;
+    wire [ADDR_WIDTH:0] fifo_occupancy;
+    wire [15:0]         packet_count;
+    wire                sticky_overflow;
+    wire                sticky_underflow;
 
     //----------------------------------------------------------------------
     // DUT Instantiation
     //----------------------------------------------------------------------
     axi_stream_fifo #(
-        .DATA_WIDTH(DATA_WIDTH),
-        .DEPTH(DEPTH)
+        .DATA_WIDTH          (DATA_WIDTH),
+        .DEPTH               (DEPTH),
+        .ADDR_WIDTH          (ADDR_WIDTH),
+        .ALMOST_FULL_THRESH  (56),
+        .ALMOST_EMPTY_THRESH (8)
     ) u_dut (
-        .clk       (clk),
-        .rst_n     (rst_n),
-        .wr_data   (wr_data),
-        .wr_last   (wr_last),
-        .wr_valid  (wr_valid),
-        .wr_ready  (wr_ready),
-        .rd_data   (rd_data),
-        .rd_last   (rd_last),
-        .rd_valid  (rd_valid),
-        .rd_ready  (rd_ready)
+        .clk               (clk),
+        .rst_n             (rst_n),
+        .flush             (flush),
+        // Write port
+        .s_axis_tdata      (s_axis_tdata),
+        .s_axis_tkeep      (s_axis_tkeep),
+        .s_axis_tvalid     (s_axis_tvalid),
+        .s_axis_tready     (s_axis_tready),
+        .s_axis_tlast      (s_axis_tlast),
+        .s_axis_tuser      (1'b0),
+        .s_axis_tid        (1'b0),
+        .s_axis_tdest      (1'b0),
+        // Read port
+        .m_axis_tdata      (m_axis_tdata),
+        .m_axis_tkeep      (m_axis_tkeep),
+        .m_axis_tvalid     (m_axis_tvalid),
+        .m_axis_tready     (m_axis_tready),
+        .m_axis_tlast      (m_axis_tlast),
+        .m_axis_tuser      (),
+        .m_axis_tid        (),
+        .m_axis_tdest      (),
+        // Status
+        .fifo_full         (fifo_full),
+        .fifo_empty        (fifo_empty),
+        .fifo_almost_full  (fifo_almost_full),
+        .fifo_almost_empty (fifo_almost_empty),
+        .fifo_occupancy    (fifo_occupancy),
+        .packet_count      (packet_count),
+        .sticky_overflow   (sticky_overflow),
+        .sticky_underflow  (sticky_underflow)
     );
 
     //----------------------------------------------------------------------
@@ -88,272 +108,306 @@ module tb_axi_stream_fifo;
     always #(CLK_PERIOD/2) clk = ~clk;
 
     //----------------------------------------------------------------------
-    // Tasks for FIFO Operations
+    // Tasks
     //----------------------------------------------------------------------
 
-    // Task: Push single data word into FIFO
-    task push(input [DATA_WIDTH-1:0] data, input last_flag);
+    // Push one beat. Sets valid BEFORE posedge so handshake fires at first
+    // posedge where tready is also high.
+    task push;
+        input [DATA_WIDTH-1:0] data;
+        input                  last_flag;
+        integer to;
     begin
-        @ (posedge clk);
-        wr_data  = data;
-        wr_last  = last_flag;
-        wr_valid = 1'b1;
-
-        // Wait for wr_ready
-        while (!wr_ready) @(posedge clk);
-        @ (posedge clk);
-        wr_valid = 1'b0;
-        $display("[PUSH] Data: 0x%h, TLAST: %b", data, last_flag);
+        s_axis_tdata  = data;
+        s_axis_tkeep  = {(DATA_WIDTH/8){1'b1}};
+        s_axis_tlast  = last_flag;
+        s_axis_tvalid = 1'b1;
+        to = 0;
+        @(posedge clk);
+        while (!s_axis_tready) begin
+            @(posedge clk);
+            to = to + 1;
+            if (to > 1000)
+                $fatal(1, "[%0t] TIMEOUT: s_axis_tready stuck low in push", $time);
+        end
+        s_axis_tvalid = 1'b0;
+        $display("[%0t] [PUSH] Data=0x%h TLAST=%b", $time, data, last_flag);
     end
     endtask
 
-    // Task: Pop single data word from FIFO
-    task pop(output [DATA_WIDTH-1:0] data, output last_flag);
+    // Pop one beat. Holds tready high until tvalid arrives.
+    task pop;
+        output [DATA_WIDTH-1:0] data;
+        output                  last_flag;
+        integer to;
     begin
-        @ (posedge clk);
-        rd_ready = 1'b1;
-
-        // Wait for rd_valid
-        while (!rd_valid) @(posedge clk);
-        data      = rd_data;
-        last_flag = rd_last;
-        @ (posedge clk);
-        rd_ready = 1'b0;
-        $display("[POP]  Data: 0x%h, TLAST: %b", data, last_flag);
+        m_axis_tready = 1'b1;
+        to = 0;
+        @(posedge clk);
+        while (!m_axis_tvalid) begin
+            @(posedge clk);
+            to = to + 1;
+            if (to > 1000)
+                $fatal(1, "[%0t] TIMEOUT: m_axis_tvalid stuck low in pop", $time);
+        end
+        data      = m_axis_tdata;
+        last_flag = m_axis_tlast;
+        m_axis_tready = 1'b0;
+        $display("[%0t] [POP]  Data=0x%h TLAST=%b", $time, data, last_flag);
     end
     endtask
 
-    // Task: Check FIFO state (full/empty)
-    task check_state(input is_empty_expected, input is_full_expected);
+    // Assert fifo_empty and fifo_full match expected values.
+    task check_state;
+        input is_empty_expected;
+        input is_full_expected;
     begin
-        if ((rd_valid == 1'b0) !== is_empty_expected) 
-            $error("Empty state mismatch! Expected: %b, Got: %b", is_empty_expected, (rd_valid == 1'b0));
-        if ((wr_ready == 1'b0) !== is_full_expected) 
-            $error("Full state mismatch! Expected: %b, Got: %b", is_full_expected, (wr_ready == 1'b0));
+        if (fifo_empty !== is_empty_expected)
+            $fatal(1, "[%0t] Empty flag mismatch! Expected=%b Got=%b occ=%0d",
+                   $time, is_empty_expected, fifo_empty, fifo_occupancy);
+        if (fifo_full !== is_full_expected)
+            $fatal(1, "[%0t] Full flag mismatch! Expected=%b Got=%b occ=%0d",
+                   $time, is_full_expected, fifo_full, fifo_occupancy);
     end
     endtask
 
-    // Task: Write N words without waiting for ready
-    task burst_write(input [7:0] count);
-    integer i;
+    // Burst write: count beats, back-pressure safe, last beat has tlast=1.
+    task burst_write;
+        input [7:0] count;
+        integer i;
+        integer to;
     begin
-        wr_valid = 1'b1;
-        for (i = 0; i < count; i = i + 1) begin : write_loop
-            wr_data = 32'h1000_0000 + i;
-            wr_last = (i == count - 1) ? 1'b1 : 1'b0;
-            @ (posedge clk);
-            if (!wr_ready) begin
-                $display("[BURST_WRITE] FIFO full at iteration %d", i);
-                disable write_loop;
+        for (i = 0; i < count; i = i + 1) begin
+            s_axis_tdata  = 32'h1000_0000 + i;
+            s_axis_tkeep  = {(DATA_WIDTH/8){1'b1}};
+            s_axis_tlast  = (i == count - 1) ? 1'b1 : 1'b0;
+            s_axis_tvalid = 1'b1;
+            to = 0;
+            @(posedge clk);
+            while (!s_axis_tready) begin
+                @(posedge clk);
+                to = to + 1;
+                if (to > 1000)
+                    $fatal(1, "[%0t] TIMEOUT burst_write i=%0d", $time, i);
             end
         end
-        wr_valid = 1'b0;
-        $display("[BURST_WRITE] Wrote %d words", i);
+        s_axis_tvalid = 1'b0;
+        $display("[%0t] [BURST_WRITE] Wrote %0d beats", $time, count);
     end
     endtask
 
-    // Task: Read N words without backpressure
-    task burst_read(input [7:0] count);
-    integer i;
+    // Burst read: count beats, no back-pressure inserted.
+    task burst_read;
+        input [7:0] count;
+        integer i;
+        integer to;
     begin
-        rd_ready = 1'b1;
-        for (i = 0; i < count; i = i + 1) begin : read_loop
-            @ (posedge clk);
-            if (!rd_valid) begin
-                $display("[BURST_READ] FIFO empty at iteration %d", i);
-                disable read_loop;
+        m_axis_tready = 1'b1;
+        for (i = 0; i < count; i = i + 1) begin
+            to = 0;
+            @(posedge clk);
+            while (!m_axis_tvalid) begin
+                @(posedge clk);
+                to = to + 1;
+                if (to > 1000)
+                    $fatal(1, "[%0t] TIMEOUT burst_read i=%0d", $time, i);
             end
-            $display("[BURST_READ] Got 0x%h (TLAST=%b)", rd_data, rd_last);
+            $display("[%0t] [BURST_READ] Got 0x%h TLAST=%b", $time, m_axis_tdata, m_axis_tlast);
         end
-        rd_ready = 1'b0;
-        $display("[BURST_READ] Read %d words", i);
+        m_axis_tready = 1'b0;
+        $display("[%0t] [BURST_READ] Read %0d beats", $time, count);
     end
     endtask
 
     //----------------------------------------------------------------------
     // Main Stimulus
     //----------------------------------------------------------------------
-    reg [31:0] pop_data;
-    reg        pop_last;
+    reg [DATA_WIDTH-1:0] pop_data;
+    reg                  pop_last;
+    reg [15:0]           pre_count; // scratch: captures packet_count before a TC
 
     initial begin
-        // Initialize
-        clk       = 1'b0;
-        rst_n     = 1'b0;
-        wr_data   = 32'h0;
-        wr_last   = 1'b0;
-        wr_valid  = 1'b0;
-        rd_ready  = 1'b0;
+        clk           = 1'b0;
+        rst_n         = 1'b0;
+        flush         = 1'b0;
+        s_axis_tdata  = 32'h0;
+        s_axis_tkeep  = 4'hF;
+        s_axis_tlast  = 1'b0;
+        s_axis_tvalid = 1'b0;
+        m_axis_tready = 1'b0;
 
-        // Reset release
-        repeat (5) @(posedge clk);
+        repeat(5) @(posedge clk);
         rst_n = 1'b1;
-        $display("--- System Reset Released ---\n");
+        @(posedge clk);
+        if (fifo_almost_empty !== 1'b0)
+            $fatal(1, "[%0t] fifo_almost_empty should be low immediately after reset", $time);
+        $display("[%0t] --- System Reset Released ---", $time);
 
         //------------------------------------------------------------------
-        // TESTCASE 1: Basic Push/Pop Operations
+        // TC1: Basic Push/Pop
         //------------------------------------------------------------------
-        $display("=== Testcase 1: Basic Push/Pop Operations ===");
-        check_state(1'b1, 1'b0); // Should be empty, not full
-        
+        $display("\n=== TC1: Basic Push/Pop ===");
+        check_state(1'b1, 1'b0); // empty, not full
+
         push(32'hDEAD_BEEF, 1'b0);
         push(32'hCAFE_BABE, 1'b0);
-        push(32'hDEAD_FACE, 1'b1); // End of frame
-        
-        #20;
-        check_state(1'b0, 1'b0); // Should have data, not full
-        
+        push(32'hDEAD_FACE, 1'b1);
+
+        repeat(3) @(posedge clk);
+        check_state(1'b0, 1'b0); // has data, not full
+
         pop(pop_data, pop_last);
-        if (pop_data !== 32'hDEAD_BEEF) $error("Pop data mismatch!");
-        if (pop_last !== 1'b0) $error("TLAST mismatch!");
-        
+        if (pop_data !== 32'hDEAD_BEEF || pop_last !== 1'b0)
+            $fatal(1, "[%0t] TC1 pop1 mismatch: data=0x%h last=%b", $time, pop_data, pop_last);
+
         pop(pop_data, pop_last);
-        if (pop_data !== 32'hCAFE_BABE) $error("Pop data mismatch!");
-        if (pop_last !== 1'b0) $error("TLAST mismatch!");
-        
+        if (pop_data !== 32'hCAFE_BABE || pop_last !== 1'b0)
+            $fatal(1, "[%0t] TC1 pop2 mismatch: data=0x%h last=%b", $time, pop_data, pop_last);
+
         pop(pop_data, pop_last);
-        if (pop_data !== 32'hDEAD_FACE) $error("Pop data mismatch!");
-        if (pop_last !== 1'b1) $error("TLAST should be 1 (end of frame)!");
-        
-        #20;
-        check_state(1'b1, 1'b0); // Back to empty
-        $display("[SUCCESS] Testcase 1 passed\n");
+        if (pop_data !== 32'hDEAD_FACE || pop_last !== 1'b1)
+            $fatal(1, "[%0t] TC1 pop3 mismatch: data=0x%h last=%b", $time, pop_data, pop_last);
+
+        repeat(3) @(posedge clk);
+        check_state(1'b1, 1'b0); // empty again
+        if (fifo_almost_empty !== 1'b1)
+            $fatal(1, "[%0t] TC1 fifo_almost_empty mismatch after first data drained", $time);
+        $display("[%0t] [SUCCESS] TC1 passed", $time);
 
         //------------------------------------------------------------------
-        // TESTCASE 2: Fill FIFO to Capacity
+        // TC2: Fill FIFO to capacity, verify fifo_full
         //------------------------------------------------------------------
-        $display("=== Testcase 2: Fill FIFO to Capacity ===");
-        
-        // Write DEPTH words
+        $display("\n=== TC2: Fill to Capacity ===");
         burst_write(DEPTH);
-        #20;
-        check_state(1'b0, 1'b1); // Should be full
-        $display("[SUCCESS] FIFO full after %d writes\n", DEPTH);
+        repeat(3) @(posedge clk);
+        check_state(1'b0, 1'b1); // not empty, full
+        if (fifo_occupancy !== DEPTH)
+            $fatal(1, "[%0t] TC2 occupancy mismatch: got %0d, expected %0d",
+                   $time, fifo_occupancy, DEPTH);
+        $display("[%0t] [SUCCESS] TC2 passed (occupancy=%0d)", $time, fifo_occupancy);
 
         //------------------------------------------------------------------
-        // TESTCASE 3: Empty FIFO Completely
+        // TC3: Drain FIFO completely, verify fifo_empty
         //------------------------------------------------------------------
-        $display("=== Testcase 3: Empty FIFO Completely ===");
-        
+        $display("\n=== TC3: Drain to Empty ===");
         burst_read(DEPTH);
-        #20;
-        check_state(1'b1, 1'b0); // Should be empty again
-        $display("[SUCCESS] FIFO empty after %d reads\n", DEPTH);
+        repeat(3) @(posedge clk);
+        check_state(1'b1, 1'b0); // empty, not full
+        $display("[%0t] [SUCCESS] TC3 passed", $time);
 
         //------------------------------------------------------------------
-        // TESTCASE 4: TLAST Flag Through Entire Stream
+        // TC4: TLAST propagation across two frames
         //------------------------------------------------------------------
-        $display("=== Testcase 4: TLAST Flag Propagation (Frames) ===");
-        
-        // Push Frame 1 (3 beats)
+        $display("\n=== TC4: TLAST Propagation ===");
+        pre_count = packet_count; // capture before TC4 adds packets
         push(32'h0001_0001, 1'b0);
         push(32'h0001_0002, 1'b0);
-        push(32'h0001_0003, 1'b1); // End of Frame 1
-        
-        // Push Frame 2 (2 beats)
+        push(32'h0001_0003, 1'b1); // end of frame 1
         push(32'h0002_0001, 1'b0);
-        push(32'h0002_0002, 1'b1); // End of Frame 2
-        
-        #20;
-        
-        // Read Frame 1
-        $display("--- Reading Frame 1 ---");
+        push(32'h0002_0002, 1'b1); // end of frame 2
+
+        repeat(3) @(posedge clk);
+
         pop(pop_data, pop_last);
-        if (pop_data !== 32'h0001_0001 || pop_last !== 1'b0) 
-            $error("Frame 1 beat 1 mismatch!");
-        
+        if (pop_data !== 32'h0001_0001 || pop_last !== 1'b0)
+            $fatal(1, "[%0t] TC4 F1B1 mismatch", $time);
         pop(pop_data, pop_last);
-        if (pop_data !== 32'h0001_0002 || pop_last !== 1'b0) 
-            $error("Frame 1 beat 2 mismatch!");
-        
+        if (pop_data !== 32'h0001_0002 || pop_last !== 1'b0)
+            $fatal(1, "[%0t] TC4 F1B2 mismatch", $time);
         pop(pop_data, pop_last);
-        if (pop_data !== 32'h0001_0003 || pop_last !== 1'b1) 
-            $error("Frame 1 beat 3 (TLAST) mismatch!");
-        
-        // Read Frame 2
-        $display("--- Reading Frame 2 ---");
+        if (pop_data !== 32'h0001_0003 || pop_last !== 1'b1)
+            $fatal(1, "[%0t] TC4 F1B3 (tlast) mismatch", $time);
         pop(pop_data, pop_last);
-        if (pop_data !== 32'h0002_0001 || pop_last !== 1'b0) 
-            $error("Frame 2 beat 1 mismatch!");
-        
+        if (pop_data !== 32'h0002_0001 || pop_last !== 1'b0)
+            $fatal(1, "[%0t] TC4 F2B1 mismatch", $time);
         pop(pop_data, pop_last);
-        if (pop_data !== 32'h0002_0002 || pop_last !== 1'b1) 
-            $error("Frame 2 beat 2 (TLAST) mismatch!");
-        
-        $display("[SUCCESS] Testcase 4 passed\n");
+        if (pop_data !== 32'h0002_0002 || pop_last !== 1'b1)
+            $fatal(1, "[%0t] TC4 F2B2 (tlast) mismatch", $time);
+
+        if (packet_count !== pre_count + 2)
+            $fatal(1, "[%0t] TC4 packet_count mismatch: got %0d expected %0d (+2)",
+                   $time, packet_count, pre_count + 2);
+        $display("[%0t] [SUCCESS] TC4 passed (packet_count=%0d)", $time, packet_count);
 
         //------------------------------------------------------------------
-        // TESTCASE 5: Back-pressure from Read Side
+        // TC5: Back-pressure from read side
         //------------------------------------------------------------------
-        $display("=== Testcase 5: Back-pressure from Read Side ===");
-        
+        $display("\n=== TC5: Back-pressure ===");
         push(32'hAAAA_AAAA, 1'b0);
         push(32'hBBBB_BBBB, 1'b0);
-        push(32'hCCCC_CCCC, 1'b0);
-        
-        #20;
-        check_state(1'b0, 1'b0); // Have data
-        
-        // Read with intermittent ready
-        $display("--- Reading with back-pressure ---");
-        rd_ready = 1'b1;
-        @ (posedge clk);
-        $display("Beat 1: 0x%h", rd_data);
-        rd_ready = 1'b0;
-        @ (posedge clk);
-        @ (posedge clk);
-        @ (posedge clk);
-        
-        rd_ready = 1'b1;
-        @ (posedge clk);
-        $display("Beat 2: 0x%h", rd_data);
-        rd_ready = 1'b0;
-        @ (posedge clk);
-        @ (posedge clk);
-        
-        rd_ready = 1'b1;
-        @ (posedge clk);
-        $display("Beat 3: 0x%h", rd_data);
-        rd_ready = 1'b0;
-        
-        #20;
-        check_state(1'b1, 1'b0); // Should be empty now
-        $display("[SUCCESS] Testcase 5 passed\n");
+        push(32'hCCCC_CCCC, 1'b1);
+        repeat(3) @(posedge clk);
+
+        pop(pop_data, pop_last);
+        repeat(3) @(posedge clk); // back-pressure gap
+
+        pop(pop_data, pop_last);
+        repeat(3) @(posedge clk);
+
+        pop(pop_data, pop_last);
+        if (pop_last !== 1'b1)
+            $fatal(1, "[%0t] TC5 TLAST missing on last beat", $time);
+
+        repeat(3) @(posedge clk);
+        check_state(1'b1, 1'b0);
+        $display("[%0t] [SUCCESS] TC5 passed", $time);
 
         //------------------------------------------------------------------
-        // TESTCASE 6: Simultaneous Push/Pop (Bypass)
+        // TC6: Flush clears FIFO mid-stream
         //------------------------------------------------------------------
-        $display("=== Testcase 6: Simultaneous Push/Pop (Bypass) ===");
-        
-        push(32'hFFFF_0000, 1'b0);
-        push(32'hFFFF_1111, 1'b0);
-        
-        #20;
-        
-        // Now do simultaneous push and pop
-        wr_data  = 32'hFFFF_2222;
-        wr_last  = 1'b0;
-        wr_valid = 1'b1;
-        rd_ready = 1'b1;
-        
-        @ (posedge clk);
-        $display("Simultaneous ops: Push 0x%h, Pop 0x%h (TLAST=%b)", 
-                 wr_data, rd_data, rd_last);
-        
-        @ (posedge clk);
-        @ (posedge clk);
-        
-        wr_valid = 1'b0;
-        rd_ready = 1'b0;
-        
-        #20;
-        $display("[SUCCESS] Testcase 6 passed\n");
+        $display("\n=== TC6: Flush Test ===");
+        push(32'h1111_0001, 1'b0);
+        push(32'h1111_0002, 1'b0);
+        push(32'h1111_0003, 1'b0);
+
+        repeat(2) @(posedge clk);
+        // Assert flush for 1 cycle
+        flush = 1'b1;
+        @(posedge clk);
+        flush = 1'b0;
+        @(posedge clk);
+
+        check_state(1'b1, 1'b0); // must be empty after flush
+        if (fifo_occupancy !== 0)
+            $fatal(1, "[%0t] TC6 occupancy not 0 after flush: got %0d",
+                   $time, fifo_occupancy);
+        if (fifo_almost_empty !== 1'b0)
+            $fatal(1, "[%0t] TC6 fifo_almost_empty should be low after flush", $time);
+        $display("[%0t] [SUCCESS] TC6 passed (FIFO empty after flush)", $time);
 
         //------------------------------------------------------------------
-        // End of Simulation
+        // TC7: Overflow detection via sticky_overflow
         //------------------------------------------------------------------
-        #100;
-        $display("=== All Testcases Completed Successfully ===");
+        $display("\n=== TC7: Overflow Detection ===");
+        // Fill FIFO completely (with no reader)
+        burst_write(DEPTH);
+        repeat(3) @(posedge clk);
+        check_state(1'b0, 1'b1);
+
+        // Attempt one more write — FIFO is full, tready=0
+        s_axis_tdata  = 32'hDEAD_0000;
+        s_axis_tkeep  = 4'hF;
+        s_axis_tlast  = 1'b0;
+        s_axis_tvalid = 1'b1;
+        @(posedge clk);
+        if (s_axis_tready)
+            $fatal(1, "[%0t] TC7 tready should be 0 when full", $time);
+        s_axis_tvalid = 1'b0;
+
+        repeat(2) @(posedge clk);
+        if (!sticky_overflow)
+            $fatal(1, "[%0t] TC7 sticky_overflow not set after write-when-full", $time);
+        $display("[%0t] [SUCCESS] TC7 passed (sticky_overflow=%b)", $time, sticky_overflow);
+
+        // Drain to clean up
+        burst_read(DEPTH);
+        repeat(3) @(posedge clk);
+
+        //------------------------------------------------------------------
+        $display("\n=== All testcases passed ===");
+        $display("    Final packet_count : %0d", packet_count);
+        $display("    sticky_overflow    : %b", sticky_overflow);
+        $display("    sticky_underflow   : %b", sticky_underflow);
         $finish;
     end
 
