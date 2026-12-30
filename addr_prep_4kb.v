@@ -9,33 +9,28 @@
 // Project Name: 
 // Target Devices: 
 // Tool Versions: 
-// Description: 
+// Description: AXI 4KB boundary checker and burst length calculator.
+//   Ensures AXI bursts do not cross 4KB page boundaries as required by the
+//   AXI specification. Calculates the maximum valid burst length given a
+//   starting address and desired transfer size.
 // 
 // Dependencies: 
 // 
 // Revision:
 // Revision 0.01 - File Created
 // Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
-//=============================================================================
-// Module: addr_prep_4kb
-// Description: AXI 4KB boundary checker and burst length calculator.
-//   Ensures AXI bursts do not cross 4KB page boundaries as required by the
-//   AXI specification. Calculates the maximum valid burst length given a
-//   starting address and desired transfer size.
 //
 // Parameters:
 //   ADDR_WIDTH   - AXI address bus width (default 32)
 //   DATA_WIDTH   - AXI data bus width in bits (default 32)
 //   MAX_BURST    - Maximum burst length in beats (default 16, max 256)
-//=============================================================================
+//////////////////////////////////////////////////////////////////////////////////
+
 
 module addr_prep_4kb #(
     parameter ADDR_WIDTH  = 32,
     parameter DATA_WIDTH  = 32,
-    parameter MAX_BURST   = 16
+    parameter MAX_BURST   = 256
 ) (
     input  wire                  clk,
     input  wire                  rst_n,
@@ -95,10 +90,14 @@ module addr_prep_4kb #(
             o_valid <= i_valid;
             if (i_valid) begin
                 o_addr       <= i_addr;
-                o_burst_len  <= beats[7:0] - 1'b1;
+                // Guard against beats==0 (happens when i_bytes_rem==0): the
+                // unsigned subtract would wrap 0 -> 8'hFF, issuing a bogus
+                // 256-beat burst. Clamp to a single beat. Callers must still
+                // avoid starting a transfer with zero geometry (see engine
+                // ST_IDLE guards); this is defense-in-depth.
+                o_burst_len  <= (beats == 16'h0) ? 8'h00 : beats[7:0] - 1'b1;
                 o_burst_size <= BURST_SIZE_VAL;
             end
         end
     end
-
 endmodule

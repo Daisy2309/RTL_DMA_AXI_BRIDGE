@@ -224,7 +224,7 @@ module dmac_csr #(
                               (aw_addr_lat == A_S2MM_DA)     || (aw_addr_lat == A_S2MM_HSIZE)  ||
                               (aw_addr_lat == A_S2MM_VSIZE)  || (aw_addr_lat == A_S2MM_STRIDE);
 
-    // Kênh Write Address (AW)
+    // Write Address (AW)
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             s_axi_awready <= 1'b0;
@@ -244,7 +244,7 @@ module dmac_csr #(
         end
     end
 
-    // Kênh Write Data (W)
+    // Write Data (W)
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             s_axi_wready <= 1'b0;

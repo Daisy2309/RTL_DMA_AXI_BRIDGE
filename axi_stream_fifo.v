@@ -89,7 +89,6 @@ module axi_stream_fifo #(
     wire                 ram_read_en;
 
     assign bram_ready  = !bram_out_valid || (m_axis_tready && bram_out_valid);
-    assign ram_read_en = (!fifo_mem_empty_w) && bram_ready;
 
     // Pointer helpers for full/empty/occupancy
     wire [ADDR_WIDTH:0] wr_ptr_next = wr_ptr + 1'b1;
@@ -97,6 +96,8 @@ module axi_stream_fifo #(
     wire [ADDR_WIDTH:0] fifo_occupancy_w = (wr_ptr - rd_ptr) + bram_out_valid;
     wire fifo_mem_empty_w = (wr_ptr == rd_ptr);
     reg fifo_almost_empty_seen_data;
+
+    assign ram_read_en = (!fifo_mem_empty_w) && bram_ready;
 
     wire fifo_full_w = ((wr_ptr_next[ADDR_WIDTH] != rd_ptr[ADDR_WIDTH]) &&
                        (wr_ptr_next[ADDR_WIDTH-1:0] == rd_ptr[ADDR_WIDTH-1:0]));
@@ -106,34 +107,49 @@ module axi_stream_fifo #(
     wire [SLOT_WIDTH-1:0] wdata_slot;
     assign wdata_slot = {s_axis_tdata, s_axis_tkeep, s_axis_tlast, s_axis_tuser, s_axis_tid, s_axis_tdest};
 
-    always @(posedge clk or negedge rst_n) begin
+    // SYNCHRONOUS reset (co y, khac quy uoc async cua du an): wr_ptr/rd_ptr/
+    // bram_out_valid lai thang chan dia chi (ADDR*) va enable (ENARDEN) cua
+    // RAMB36. Neu reset bat dong bo, cac chan dieu khien BRAM co the glitch khi
+    // rst_n nha -> hong noi dung/gia tri doc, va STA khong kiem (DRC REQP-1839).
+    // rst_n tu proc_sys_reset da dong bo voi clk va giu nhieu chu ky nen reset
+    // dong bo cho hanh vi tuong duong. Khoi mem[] ben duoi cung chi clock-only.
+    always @(posedge clk) begin
         if (!rst_n) begin
             wr_ptr                      <= 0;
             rd_ptr                      <= 0;
             bram_out_valid              <= 1'b0;
-            bram_out_reg                <= 0;
             fifo_almost_empty_seen_data <= 1'b0;
         end else if (flush) begin
             wr_ptr                      <= 0;
             rd_ptr                      <= 0;
             bram_out_valid              <= 1'b0;
-            bram_out_reg                <= 0;
             fifo_almost_empty_seen_data <= 1'b0;
         end else begin
             if (write_en || ram_read_en)
                 fifo_almost_empty_seen_data <= 1'b1;
             if (write_en) begin
-                mem[wr_ptr[ADDR_WIDTH-1:0]] <= wdata_slot;
                 wr_ptr <= wr_ptr_next;
             end
             if (ram_read_en) begin
                 bram_out_valid <= 1'b1;
-                bram_out_reg   <= mem[rd_ptr[ADDR_WIDTH-1:0]];
                 rd_ptr         <= rd_ptr_next;
             end else if (m_axis_tready && m_axis_tvalid) begin
                 bram_out_valid <= 1'b0;
             end
         end
+    end
+
+    // BRAM inference: array write/read in a clock-only block (no async reset on
+    // the storage array). KHONG gate ghi bang 'flush': flush = soft-reset
+    // (s2mm_cr_reset_r, async-reset trong dmac_csr) -> neu dua vao day no se lai
+    // chan WEBWE cua RAMB36 bang 1 reg async-reset (DRC REQP-1839). 'flush' da
+    // reset wr_ptr/rd_ptr ve 0 o khoi tren, nen byte lo ghi trong luc flush la
+    // don't-care (FIFO rong ngay sau do) -> bo !flush an toan va dung chuan.
+    always @(posedge clk) begin
+        if (write_en)
+            mem[wr_ptr[ADDR_WIDTH-1:0]] <= wdata_slot;
+        if (ram_read_en)
+            bram_out_reg <= mem[rd_ptr[ADDR_WIDTH-1:0]];
     end
 
     // --- 3. Master Output Stage ---

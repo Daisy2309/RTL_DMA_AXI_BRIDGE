@@ -9,24 +9,16 @@
 // Project Name: 
 // Target Devices: 
 // Tool Versions: 
-// Description: 
+// Description: Memory-to-Stream DMA engine. Reads 2D image data from DDR
+//   memory via AXI4-Full master interface and outputs pixel data as an
+//   AXI4-Stream. Handles 4KB boundary splitting, STRIDE-based line addressing,
+//   and generates interrupt on frame completion.
 // 
 // Dependencies: 
 // 
 // Revision:
 // Revision 0.01 - File Created
 // Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
-
-//=============================================================================
-// Module: mm2s_engine
-// Description: Memory-to-Stream DMA engine. Reads 2D image data from DDR
-//   memory via AXI4-Full master interface and outputs pixel data as an
-//   AXI4-Stream. Handles 4KB boundary splitting, STRIDE-based line addressing,
-//   and generates interrupt on frame completion.
-//
 // FSM States:
 //   IDLE        - Waiting for run command
 //   PREP_ADDR   - Calculate burst length respecting 4KB boundary
@@ -34,14 +26,14 @@
 //   READ_DATA   - Receive read data beats into output FIFO
 //   CHECK_LINE  - Determine if line is complete
 //   UPDATE_LINE - Advance to next line using STRIDE
-//=============================================================================
+//////////////////////////////////////////////////////////////////////////////////
 
 module mm2s_engine #(
     parameter ADDR_WIDTH      = 32,
     parameter DATA_WIDTH      = 32,
-    parameter MAX_BURST       = 16,
-    parameter FIFO_DEPTH      = 64,
-    parameter FIFO_ADDR_WIDTH = 6  // must equal log2(FIFO_DEPTH)
+    parameter MAX_BURST       = 256,
+    parameter FIFO_DEPTH      = 512,
+    parameter FIFO_ADDR_WIDTH = 9  // must equal log2(FIFO_DEPTH); FIFO_DEPTH > MAX_BURST required
 ) (
     input  wire clk,
     input  wire rst_n,
@@ -110,6 +102,7 @@ module mm2s_engine #(
     reg [ADDR_WIDTH-1:0] cur_addr;       // Current burst address within line
     reg [15:0]           line_bytes_rem; // Bytes remaining in current line
     reg [15:0]           lines_rem;      // Lines remaining in frame
+    reg                  run_d;          // Delayed run for rising-edge start detect
 
     //----------------------------------------------------------------------
     // 4KB boundary prep pipeline
@@ -140,10 +133,10 @@ module mm2s_engine #(
     //----------------------------------------------------------------------
     // Output FIFO (decouples read bus from stream output)
     //----------------------------------------------------------------------
-    reg                  fifo_wr_valid;
+    wire                 fifo_wr_valid;
     wire                 fifo_wr_ready;
-    reg                  fifo_wr_last;
-    reg [DATA_WIDTH-1:0] fifo_wr_data_r;
+    wire                 fifo_wr_last;
+    wire [DATA_WIDTH-1:0] fifo_wr_data;
 
     axi_stream_fifo #(
         .DATA_WIDTH (DATA_WIDTH),
@@ -155,7 +148,7 @@ module mm2s_engine #(
         .flush      (sw_reset),
 
         // Write (s_axis) - from AXI R channel into FIFO
-        .s_axis_tdata  (fifo_wr_data_r),
+        .s_axis_tdata  (fifo_wr_data),
         .s_axis_tkeep  ({BYTES_PER_BEAT{1'b1}}),
         .s_axis_tvalid (fifo_wr_valid),
         .s_axis_tready (fifo_wr_ready),
@@ -175,21 +168,32 @@ module mm2s_engine #(
         .m_axis_tdest  ()
     );
 
-    // AXI read data accepted when FIFO has space
-    assign m_axi_rready = fifo_wr_ready;
+    // AXI read data accepted when FIFO has space. Gated by ST_READ_DATA so a
+    // spurious slave RVALID outside an active read burst cannot inject data.
+    assign m_axi_rready = (state == ST_READ_DATA) && fifo_wr_ready;
 
     //----------------------------------------------------------------------
-    // Last beat of frame: on final line, final beat of that line
+    // C2 fix: combinatorial FIFO write path. The push into the stream FIFO now
+    // happens in the SAME cycle as the AXI R handshake (m_axi_rvalid &&
+    // m_axi_rready), so a beat accepted on the read bus can never be dropped if
+    // the FIFO fills on the next cycle. Previously fifo_wr_valid/data were
+    // registered one cycle after the combinatorial m_axi_rready, which silently
+    // lost a beat at the FIFO-full boundary (frame corruption, no error flag).
     //----------------------------------------------------------------------
-    wire is_last_beat_of_frame;
-    assign is_last_beat_of_frame = (lines_rem == 16'h0) &&
-                                   (line_bytes_rem <= BYTES_PER_BEAT) &&
-                                   m_axi_rvalid && fifo_wr_ready;
+    assign fifo_wr_valid = (state == ST_READ_DATA) && m_axi_rvalid;
+    assign fifo_wr_data  = m_axi_rdata;
+    // TLAST marks the final beat of the frame (final beat of the final line).
+    // The FIFO latches it only on write_en = fifo_wr_valid && fifo_wr_ready.
+    assign fifo_wr_last  = (lines_rem == 16'h0) && (line_bytes_rem <= BYTES_PER_BEAT);
 
     //----------------------------------------------------------------------
     // FSM - Sequential
     //----------------------------------------------------------------------
-    always @(posedge clk or negedge rst_n) begin
+    // Sync reset (co y, khac quy uoc async cua du an): cac reg trong engine nam
+    // trong cone to hop lai chan dieu khien BRAM cua u_fifo qua handshake doc
+    // (fifo_rd_ready). De async se vi pham DRC REQP-1839. rst_n da dong bo voi
+    // clk (proc_sys_reset) nen reset dong bo cho hanh vi tuong duong.
+    always @(posedge clk) begin
         if (!rst_n || sw_reset)
             state <= ST_IDLE;
         else
@@ -203,7 +207,10 @@ module mm2s_engine #(
         next_state = state;
         case (state)
             ST_IDLE:
-                if (run) next_state = ST_PREP_ADDR;
+                // Reject a frame with zero geometry: cfg_vsize-1 would underflow
+                // to 0xFFFF and cfg_hsize=0 would drive a bogus 256-beat burst.
+                if (run && !run_d && (cfg_hsize != 16'h0) && (cfg_vsize != 16'h0))
+                    next_state = ST_PREP_ADDR;
 
             ST_PREP_ADDR:
                 if (prep_valid) next_state = ST_ISSUE_ADDR;
@@ -234,7 +241,7 @@ module mm2s_engine #(
     //----------------------------------------------------------------------
     // FSM - Datapath
     //----------------------------------------------------------------------
-    always @(posedge clk or negedge rst_n) begin
+    always @(posedge clk) begin   // sync reset - xem ghi chu o FSM sequential
         if (!rst_n || sw_reset) begin
             line_addr        <= {ADDR_WIDTH{1'b0}};
             cur_addr         <= {ADDR_WIDTH{1'b0}};
@@ -246,14 +253,12 @@ module mm2s_engine #(
             m_axi_arburst    <= 2'b01; // INCR
             m_axi_arvalid    <= 1'b0;
             prep_in_valid    <= 1'b0;
-            fifo_wr_valid    <= 1'b0;
-            fifo_wr_last     <= 1'b0;
-            fifo_wr_data_r   <= {DATA_WIDTH{1'b0}};
             stat_halted      <= 1'b1;
             stat_idle        <= 1'b1;
             stat_ioc         <= 1'b0;
             stat_decerr      <= 1'b0;
             stat_slverr      <= 1'b0;
+            run_d            <= 1'b0;
         end else begin
             // Default pulse clears
             stat_ioc    <= 1'b0;
@@ -261,13 +266,8 @@ module mm2s_engine #(
             stat_slverr <= 1'b0;
             prep_in_valid <= 1'b0;
 
-            // FIFO write follows AXI R channel.
-            // fifo_wr_data_r captures rdata at handshake time so it stays
-            // aligned with the registered fifo_wr_valid one cycle later.
-            fifo_wr_valid <= m_axi_rvalid && m_axi_rready;
-            fifo_wr_last  <= is_last_beat_of_frame;
-            if (m_axi_rvalid && m_axi_rready)
-                fifo_wr_data_r <= m_axi_rdata;
+            // Track run for rising-edge frame trigger (one frame per run assertion)
+            run_d <= run;
 
             // Error detection
             if (m_axi_rvalid && m_axi_rready) begin
@@ -281,7 +281,11 @@ module mm2s_engine #(
                     stat_halted     <= ~run;
                     stat_idle       <= 1'b1;
                     m_axi_arvalid   <= 1'b0;
-                    if (run) begin
+                    // Launch a frame only on the rising edge of run so a
+                    // non-circular transfer runs exactly once per run assertion.
+                    // Zero geometry is rejected (see next_state guard) to avoid
+                    // vsize-1 underflow and a zero-length burst.
+                    if (run && !run_d && (cfg_hsize != 16'h0) && (cfg_vsize != 16'h0)) begin
                         line_addr      <= cfg_sa;
                         cur_addr       <= cfg_sa;
                         line_bytes_rem <= cfg_hsize;

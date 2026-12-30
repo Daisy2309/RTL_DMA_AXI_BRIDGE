@@ -16,9 +16,9 @@
 module s2mm_engine #(
     parameter ADDR_WIDTH       = 32,
     parameter DATA_WIDTH       = 32,
-    parameter MAX_BURST        = 16,
-    parameter FIFO_DEPTH       = 64,
-    parameter FIFO_ADDR_WIDTH  = 6, // must equal log2(FIFO_DEPTH)
+    parameter MAX_BURST        = 256,
+    parameter FIFO_DEPTH       = 512,
+    parameter FIFO_ADDR_WIDTH  = 9, // must equal log2(FIFO_DEPTH); FIFO_DEPTH > MAX_BURST required
     parameter MAX_OUTSTANDING  = 4
 ) (
     input  wire clk,
@@ -92,6 +92,7 @@ module s2mm_engine #(
     reg [ADDR_WIDTH-1:0] cur_addr;
     reg [15:0]           line_bytes_rem;
     reg [15:0]           lines_rem;
+    reg                  run_d;          // Delayed run for rising-edge start detect
 
     // Sub-module connections
     wire [ADDR_WIDTH-1:0] prep_addr;
@@ -175,13 +176,21 @@ module s2mm_engine #(
 
     reg [7:0] outstanding_cnt;
 
-    always @(posedge clk or negedge rst_n) begin
+    // Sync reset (co y, khac quy uoc async): cac reg engine nam trong cone to
+    // hop lai chan dieu khien BRAM cua u_fifo qua handshake (fifo_rd_ready =
+    // state & m_axi_wvalid & m_axi_wready). Async se vi pham DRC REQP-1839.
+    // rst_n da dong bo voi clk (proc_sys_reset) -> hanh vi tuong duong.
+    always @(posedge clk) begin
         if (!rst_n || sw_reset) begin
             outstanding_cnt <= 8'h0;
         end else begin
             case ({aw_accepted, b_accepted})
                 2'b10:   outstanding_cnt <= outstanding_cnt + 8'd1;
-                2'b01:   outstanding_cnt <= outstanding_cnt - 8'd1;
+                // Guard against underflow: a stray/late B response (e.g. a burst
+                // from before sw_reset that lands after the counter was cleared)
+                // must not wrap 0 -> 0xFF, which would trap the FSM in ST_WAIT_B
+                // forever (outstanding_cnt >= MAX_OUTSTANDING stays true).
+                2'b01:   outstanding_cnt <= (outstanding_cnt > 8'h0) ? outstanding_cnt - 8'd1 : 8'h0;
                 default: outstanding_cnt <= outstanding_cnt;
             endcase
         end
@@ -193,7 +202,7 @@ module s2mm_engine #(
     assign wvalid_set   = (state == ST_WRITE_DATA) && fifo_rd_valid && write_burst_active && !m_axi_wvalid;
     assign wvalid_clear = m_axi_wvalid && m_axi_wready;
 
-    always @(posedge clk or negedge rst_n) begin
+    always @(posedge clk) begin   // sync reset - xem ghi chu o khoi outstanding_cnt
         if (!rst_n || sw_reset) begin
             m_axi_wvalid <= 1'b0;
         end else begin
@@ -209,7 +218,7 @@ module s2mm_engine #(
     end
 
     // FSM Sequential
-    always @(posedge clk or negedge rst_n) begin
+    always @(posedge clk) begin   // sync reset - xem ghi chu o khoi outstanding_cnt
         if (!rst_n || sw_reset)
             state <= ST_IDLE;
         else
@@ -221,7 +230,10 @@ module s2mm_engine #(
         next_state = state;
         case (state)
             ST_IDLE:
-                if (run) next_state = ST_PREP_ADDR;
+                // Reject a frame with zero geometry: cfg_vsize-1 would underflow
+                // to 0xFFFF and cfg_hsize=0 would drive a bogus 256-beat burst.
+                if (run && !run_d && (cfg_hsize != 16'h0) && (cfg_vsize != 16'h0))
+                    next_state = ST_PREP_ADDR;
             ST_PREP_ADDR:
                 if (prep_valid) next_state = ST_WAIT_FIFO;
             ST_WAIT_FIFO:
@@ -252,7 +264,7 @@ module s2mm_engine #(
     end
 
     // FSM Datapath
-    always @(posedge clk or negedge rst_n) begin
+    always @(posedge clk) begin   // sync reset - xem ghi chu o khoi outstanding_cnt
         if (!rst_n || sw_reset) begin
             line_addr          <= 0;
             cur_addr           <= 0;
@@ -273,8 +285,12 @@ module s2mm_engine #(
             stat_decerr        <= 1'b0;
             stat_slverr        <= 1'b0;
             stat_lenerr        <= 1'b0;
+            run_d              <= 1'b0;
         end else begin
             prep_in_valid <= 1'b0;
+
+            // Track run for rising-edge frame trigger (one frame per run assertion)
+            run_d <= run;
             // All stat_* are one-shot pulses (see dmac_csr.v "Pulse: (clk_dma domain)"
             // comments) consumed by an edge-triggered CDC toggle synchronizer; they
             // must default low every cycle, not stay asserted as a level.
@@ -302,7 +318,11 @@ module s2mm_engine #(
                     m_axi_awvalid      <= 1'b0;
                     write_burst_active <= 1'b0;
 
-                    if (run) begin
+                    // Launch a frame only on the rising edge of run so a
+                    // non-circular transfer runs exactly once per run assertion.
+                    // Zero geometry is rejected (see next_state guard) to avoid
+                    // vsize-1 underflow and a zero-length burst.
+                    if (run && !run_d && (cfg_hsize != 16'h0) && (cfg_vsize != 16'h0)) begin
                         line_addr       <= cfg_sa;
                         cur_addr        <= cfg_sa;
                         line_bytes_rem  <= cfg_hsize;

@@ -22,9 +22,9 @@
 module axi_dmac_top #(
     parameter ADDR_WIDTH      = 32,
     parameter DATA_WIDTH      = 32,
-    parameter MAX_BURST       = 16,
-    parameter FIFO_DEPTH      = 64,
-    parameter FIFO_ADDR_WIDTH = 6  // must equal log2(FIFO_DEPTH)
+    parameter MAX_BURST       = 256,
+    parameter FIFO_DEPTH      = 512,
+    parameter FIFO_ADDR_WIDTH = 9  // must equal log2(FIFO_DEPTH); FIFO_DEPTH > MAX_BURST required
 )(
     input wire clk,
     input wire rst_n,
@@ -32,7 +32,6 @@ module axi_dmac_top #(
     //----------------------------------------------------------
     // AXI-Lite CSR Interface
     //----------------------------------------------------------
-
     input  wire [31:0] s_axil_awaddr,
     input  wire        s_axil_awvalid,
     output wire        s_axil_awready,
@@ -176,6 +175,11 @@ module axi_dmac_top #(
 
         .mm2s_circular(mm2s_circular),
         .s2mm_circular(s2mm_circular),
+
+        .mm2s_ioc_irq_en(),
+        .mm2s_err_irq_en(),
+        .s2mm_ioc_irq_en(),
+        .s2mm_err_irq_en(),
 
         .mm2s_sa(mm2s_sa),
         .mm2s_hsize(mm2s_hsize),
