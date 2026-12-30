@@ -4,11 +4,12 @@
 // DUT      : s2mm_engine (Stream-to-Memory DMA engine)
 //
 // Test Cases
-//   TC1 - Truyen frame 2D binh thuong  (stat_ioc)
-//   TC2 - Early TLAST trong burst      (stat_lenerr)
-//   TC3 - AXI DECERR response          (stat_decerr)
-//   TC4 - Circular auto-restart         (stat_ioc x2)
-//   TC5 - Software reset mid-transfer   (abort clean)
+//   TC1a - Truyen frame 2D, wready=1 hang ky (stat_ioc, nhanh/xac dinh)
+//   TC1b - Truyen frame 2D, wready=$random   (stat_ioc, stress back-pressure)
+//   TC2  - Early TLAST trong burst           (stat_lenerr)
+//   TC3  - AXI DECERR response               (stat_decerr)
+//   TC4  - Circular auto-restart             (stat_ioc x2)
+//   TC5  - Software reset mid-transfer       (abort clean)
 //==============================================================================
 
 module tb_s2mm_engine;
@@ -18,8 +19,9 @@ module tb_s2mm_engine;
     // -------------------------------------------------------------------------
     parameter ADDR_WIDTH      = 32;
     parameter DATA_WIDTH      = 32;
-    parameter MAX_BURST       = 16;
-    parameter FIFO_DEPTH      = 64;
+    parameter MAX_BURST       = 256;
+    parameter FIFO_DEPTH      = 512;
+    parameter FIFO_ADDR_WIDTH = 9;
     parameter MAX_OUTSTANDING = 4;
 
     localparam BYTES_PER_BEAT = DATA_WIDTH / 8;
@@ -68,6 +70,8 @@ module tb_s2mm_engine;
 
     // TB-only control: makes the AXI slave return DECERR on every B response
     reg inject_decerr;
+    // 0 = wready always-1 (functional/fast), 1 = $random (stress back-pressure)
+    reg tb_wready_mode;
 
     // Loop variable at module scope (Verilog-2001: no mid-block declarations)
     integer j;
@@ -80,6 +84,7 @@ module tb_s2mm_engine;
         .DATA_WIDTH      (DATA_WIDTH),
         .MAX_BURST       (MAX_BURST),
         .FIFO_DEPTH      (FIFO_DEPTH),
+        .FIFO_ADDR_WIDTH (FIFO_ADDR_WIDTH),
         .MAX_OUTSTANDING (MAX_OUTSTANDING)
     ) DUT (
         .clk             (clk),
@@ -147,10 +152,10 @@ module tb_s2mm_engine;
         end
     end
 
-    // W channel: randomised back-pressure stress-tests burst pipelining
+    // W channel: tb_wready_mode=0 → always-ready (TC1a), 1 → random (stress)
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) m_axi_wready <= 1'b0;
-        else        m_axi_wready <= $random & 1;
+        else        m_axi_wready <= tb_wready_mode ? ($random & 1) : 1'b1;
     end
 
     // B channel: delayed by 4 cycles after wlast; inject_decerr overrides bresp
@@ -296,8 +301,9 @@ module tb_s2mm_engine;
     // Assert sw_reset for one cycle then verify engine reached IDLE/HALTED
     task do_sw_reset;
         begin
+            @(negedge clk);
             sw_reset = 1'b1;
-            @(posedge clk);
+            @(negedge clk);
             sw_reset = 1'b0;
             wait_halted(20);
         end
@@ -310,15 +316,16 @@ module tb_s2mm_engine;
         // --- Initialise all inputs ---
         clk           = 1'b0;
         rst_n         = 1'b0;
-        clr_ioc       = 1'b0;
-        run           = 1'b0;
-        sw_reset      = 1'b0;
-        cfg_circular  = 1'b0;
-        inject_decerr = 1'b0;
-        cfg_sa        = 32'h0;
-        cfg_hsize     = 16'd0;
-        cfg_vsize     = 16'd0;
-        cfg_stride    = 16'd0;
+        clr_ioc        = 1'b0;
+        run            = 1'b0;
+        sw_reset       = 1'b0;
+        cfg_circular   = 1'b0;
+        inject_decerr  = 1'b0;
+        tb_wready_mode = 1'b1; // default: random back-pressure for TC1b..TC5
+        cfg_sa         = 32'h0;
+        cfg_hsize      = 16'd0;
+        cfg_vsize      = 16'd0;
+        cfg_stride     = 16'd0;
         s_axis_tdata  = {DATA_WIDTH{1'b0}};
         s_axis_tvalid = 1'b0;
         s_axis_tlast  = 1'b0;
@@ -329,24 +336,54 @@ module tb_s2mm_engine;
         $display("[%0t] --- Reset hoan thanh ---", $time);
 
         // =====================================================================
-        // TC1: Truyen frame 2D binh thuong
-        //      cfg: hsize=64B, vsize=4 -> 256B = 64 beats (4 bursts x 16)
-        //      Mong doi: stat_ioc sau khi ket thuc frame, khong co loi
+        // TC1a: Truyen frame 2D binh thuong, wready=1 (xac dinh / nhanh)
+        //       cfg: hsize=64B, vsize=4 -> 64 beats (4 bursts x 16)
+        //       wready luon = 1 -> IOC den trong ~70 cycles sau run.
+        //       Muc dich: kiem tra correctness khong bi anh huong boi back-pressure.
         // =====================================================================
-        $display("\n[%0t] >>> TC1: Truyen frame 2D binh thuong <<<", $time);
-        cfg_sa    = 32'h1000_0000;
-        cfg_hsize = 16'd64;
-        cfg_vsize = 16'd4;
-        cfg_stride= 16'd128;
+        $display("\n[%0t] >>> TC1a: Frame 2D binh thuong (wready=1, xac dinh) <<<", $time);
+        cfg_sa         = 32'h1000_0000;
+        cfg_hsize      = 16'd64;
+        cfg_vsize      = 16'd4;
+        cfg_stride     = 16'd128;
+        tb_wready_mode = 1'b0; // always-ready
 
-        @(posedge clk);
+        @(negedge clk);
         run = 1'b1;
+        @(posedge clk);
+        send_frame(16'd64, 16'd4);
+        wait_ioc(500);
+
+        if (stat_decerr || stat_slverr || stat_lenerr)
+            $fatal(1, "[%0t] TC1a FAIL: co bit loi khong mong muon", $time);
+        $display("[%0t] [PASS] TC1a: stat_ioc nhan duoc nhanh (wready=1).", $time);
+
+        run = 1'b0;
+        do_sw_reset;
+        repeat(3) @(posedge clk);
+
+        // =====================================================================
+        // TC1b: Truyen frame 2D, wready=$random (stress back-pressure)
+        //       Cung cfg nhu TC1a nhung W-channel co 50% stall moi cycle.
+        //       IOC den ~100 cycles SAU khi send_frame hoan thanh (expected).
+        //       Muc dich: kiem tra engine xu ly dung voi AXI bus cham.
+        // =====================================================================
+        $display("\n[%0t] >>> TC1b: Frame 2D voi AXI back-pressure ($random wready) <<<", $time);
+        cfg_sa         = 32'h1000_0000;
+        cfg_hsize      = 16'd64;
+        cfg_vsize      = 16'd4;
+        cfg_stride     = 16'd128;
+        tb_wready_mode = 1'b1; // random back-pressure
+
+        @(negedge clk);
+        run = 1'b1;
+        @(posedge clk);
         send_frame(16'd64, 16'd4);
         wait_ioc(3000);
 
         if (stat_decerr || stat_slverr || stat_lenerr)
-            $fatal(1, "[%0t] TC1 FAIL: co bit loi khong mong muon", $time);
-        $display("[%0t] [PASS] TC1: stat_ioc nhan duoc, khong co loi.", $time);
+            $fatal(1, "[%0t] TC1b FAIL: co bit loi khong mong muon", $time);
+        $display("[%0t] [PASS] TC1b: stat_ioc nhan duoc voi back-pressure, khong co loi.", $time);
 
         run = 1'b0;
         do_sw_reset;
@@ -365,8 +402,9 @@ module tb_s2mm_engine;
         cfg_vsize = 16'd4;
         cfg_stride= 16'd128;
 
-        @(posedge clk);
+        @(negedge clk);
         run = 1'b1;
+        @(posedge clk);
         // 8 beats = exactly 1 burst worth; TLAST on beat 7 while engine
         // expects 4 lines total -> detected in ST_WRITE_DATA as early TLAST
         send_early_tlast(8);
@@ -390,8 +428,9 @@ module tb_s2mm_engine;
         cfg_stride= 16'd64;
         inject_decerr = 1'b1;
 
-        @(posedge clk);
+        @(negedge clk);
         run = 1'b1;
+        @(posedge clk);
         send_frame(16'd64, 16'd1);
         wait_decerr(2000);
 
@@ -415,8 +454,9 @@ module tb_s2mm_engine;
         cfg_stride   = 16'd64;
         cfg_circular = 1'b1;
 
-        @(posedge clk);
+        @(negedge clk);
         run = 1'b1;
+        @(posedge clk);
 
         send_frame(16'd32, 16'd2);  // Frame 1
         wait_ioc(2000);
@@ -444,8 +484,9 @@ module tb_s2mm_engine;
         cfg_vsize = 16'd8;
         cfg_stride= 16'd128;
 
-        @(posedge clk);
+        @(negedge clk);
         run = 1'b1;
+        @(posedge clk);
 
         // Nap 10 beats vao FIFO (engine dang o ST_WAIT_FIFO cho du 16 beats)
         for (j = 0; j < 10; j = j + 1) begin
@@ -465,7 +506,7 @@ module tb_s2mm_engine;
 
         // =====================================================================
         repeat(10) @(posedge clk);
-        $display("\n[%0t] --- TAT CA 5 TEST CASES DA PASS ---", $time);
+        $display("\n[%0t] --- TAT CA 6 TEST CASES DA PASS ---", $time);
         $finish;
     end
 

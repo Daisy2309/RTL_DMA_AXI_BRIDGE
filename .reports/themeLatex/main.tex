@@ -1,0 +1,166 @@
+% mẫu latex dùng cho đồ án 1, đồ án 2, và luận văn tốt nghiệp
+% trường đại học sư phạm kỹ thuật tp hcm
+% khoa điện điện tử
+% bộ môn máy tính - viễn thông
+% mọi thắc mắc liên hệ: TS. Huỳnh Thế Thiện
+\documentclass[12pt,oneside,a4paper]{book}
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}
+\newcommand{\xmark}{\ding{55}}
+
+% --- UTF-8 input + Vietnamese-capable font encoding (T5), loaded before
+%     hyperref (pulled in by hmcutethesis) so the Vietnamese cover/front-matter
+%     text renders under pdflatex. The English body is unaffected. ---
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{lmodern}
+
+\usepackage{hmcutethesis} % Custom style file for formatting
+\usepackage{setspace}
+% Additional packages
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{amsmath, amssymb}
+\usepackage{hyperref}
+\usepackage{textcomp}
+\usepackage{epsfig}
+\usepackage{subfigure}
+\usepackage{multirow}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% --- Figure search path: official template fig/ plus the per-chapter draft image dirs ---
+\graphicspath{{fig/}{../Chapter1/Images/}{../Chapter2/Images/}{../Chapter3/Images/}{../Chapter4/Images/}{../Chapter5/Images/}{Images/}{./}}
+
+% --- Code listing styles (used by Chapter 3/4 \lstlisting blocks) ---
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codegreen}{rgb}{0,0.5,0}
+\definecolor{codeblue}{rgb}{0.0,0.0,0.6}
+\definecolor{codebg}{rgb}{0.97,0.97,0.97}
+\lstdefinestyle{verilog}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{black}\bfseries,
+    commentstyle=\color{codegray}\itshape,
+    stringstyle=\color{codegray},
+    numberstyle=\tiny\color{codegray},
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    frame=single,
+    rulecolor=\color{codegray},
+    tabsize=2,
+    columns=fullflexible,
+    keepspaces=true,
+    morekeywords={module,endmodule,input,output,inout,wire,reg,assign,
+        always,posedge,negedge,begin,end,if,else,localparam,parameter,
+        case,endcase,default,logic,task,endtask,initial,repeat,for,fork,join,
+        disable,fatal,display,finish,readmemh}
+}
+\lstdefinestyle{ascii}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=false,
+    frame=single,
+    rulecolor=\color{codegray},
+    columns=fullflexible,
+    keepspaces=true,
+    tabsize=2
+}
+\lstset{style=verilog}
+
+% --- Structural labels in English (body language = English; see thesis-writer skill) ---
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+\renewcommand{\chaptername}{Chapter}
+\renewcommand{\baselinestretch}{1.5}
+\renewcommand{\bibname}{References}
+% Bibliography style
+\bibliographystyle{IEEEtran}
+
+% Document layout
+\thesislayout
+\setstretch{1}
+\setlength{\parskip}{1em}
+% --- Custom English cover (matches Thesis_DMA_Cover.pdf). The hmcutethesis
+%     \coverpage is Vietnamese-only, so the title page is built in the shared
+%     cover.tex, \input here and by the single-chapter previews. ---
+
+\begin{document}
+\onehalfspacing
+
+\input{cover.tex}
+
+% Front Matter
+\frontmatter
+\include{chapters/frontmatter} % For introduction, declaration, acknowledgment
+
+% Table of Contents
+\tableofcontents
+\listoffigures
+\listoftables
+
+\begin{abbreviation}
+    \begin{table}[!h]
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{p{3cm} p{11cm}}
+            \textbf{Abbreviation} & \textbf{Definition}                       \\
+            \hline
+            2D                    & Two-Dimensional                           \\
+            AMBA                  & Advanced Microcontroller Bus Architecture \\
+            AXI                   & Advanced eXtensible Interface             \\
+            BFM                   & Bus Functional Model                      \\
+            BRAM                  & Block RAM                                 \\
+            CDC                   & Clock-Domain Crossing                     \\
+            CSR                   & Control/Status Register                   \\
+            DDR                   & Double Data Rate (memory)                 \\
+            DMA                   & Direct Memory Access                      \\
+            DMAC                  & Direct Memory Access Controller           \\
+            DRC                   & Design Rule Check                         \\
+            FF                    & Flip-Flop                                 \\
+            FIFO                  & First-In First-Out                        \\
+            FPGA                  & Field-Programmable Gate Array             \\
+            FSM                   & Finite-State Machine                      \\
+            HD                    & High Definition                           \\
+            HP                    & High-Performance (AXI slave port)         \\
+            IOC                   & Interrupt On Completion                   \\
+            IP                    & Intellectual Property (core)              \\
+            IRQ                   & Interrupt Request                         \\
+            LUT                   & Look-Up Table                             \\
+            MM2S                  & Memory-to-Stream                          \\
+            PIO                   & Programmed Input/Output                   \\
+            PL                    & Programmable Logic                        \\
+            PS                    & Processing System                         \\
+            RTL                   & Register-Transfer Level                   \\
+            S2MM                  & Stream-to-Memory                          \\
+            SoC                   & System-on-Chip                            \\
+            TNS                   & Total Negative Slack                      \\
+            VDMA                  & Video Direct Memory Access                \\
+            W1C                   & Write-1-to-Clear                          \\
+            WNS                   & Worst Negative Slack                      \\
+
+
+            \hline
+        \end{tabular}
+    \end{table}
+\end{abbreviation}
+
+% Main Matter
+\mainmatter
+% All real chapters are managed in their own per-chapter folders
+% (.reports/ChapterN/Report_Structure/) for easy structure management;
+% pulled in here via \input.
+\input{../Chapter1/Report_Structure/Chapter1.tex}
+\input{../Chapter2/Report_Structure/Chapter2.tex}
+\input{../Chapter3/Report_Structure/Chapter3.tex}
+\input{../Chapter4/Report_Structure/Chapter4.tex}
+\input{../Chapter5/Report_Structure/Chapter5.tex}
+% Bibliography
+\bibliography{references}
+
+% Appendices
+\appendix
+\include{chapters/appendix}
+
+\end{document}

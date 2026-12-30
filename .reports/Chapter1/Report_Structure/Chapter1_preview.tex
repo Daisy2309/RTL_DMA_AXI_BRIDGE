@@ -1,0 +1,33 @@
+% =====================================================================
+%  Stand-alone PREVIEW driver for Chapter 1 (single-chapter PDF).
+%  Compile THIS file to preview only Chapter 1:
+%      pdflatex -interaction=nonstopmode Chapter1_preview.tex
+%  Chapter1.tex itself stays clean (\chapter...) so the official build
+%  (../../themeLatex/main.tex) can \input it unchanged.
+%  Cross-refs to other chapters (e.g. chap:theory, chap:dma-verif) show as
+%  '??' here — that is expected in a single-chapter preview.
+% =====================================================================
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}   % Vietnamese-capable, so the cover's "HỒ CHÍ MINH" renders
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Figures (if any) live one level up, in Chapter1/Images/; the cover's logo
+% (if added) lives in ../../themeLatex/fig/ — cover.tex resolves it itself.
+\graphicspath{{../Images/}{./}}
+
+\setcounter{chapter}{0}   % next \chapter renders as Chapter 1
+
+\begin{document}
+% Title page (shared single source of truth with the full thesis build)
+\input{../../themeLatex/cover.tex}
+\input{Chapter1.tex}
+\end{document}

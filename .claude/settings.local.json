@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(claude-api)",
+      "Skill(claude-api:*)",
+      "Read(//d/LVTN_DMA/DMA_MM_S_BRIGDE/**)",
+      "Bash(where vivado *)",
+      "Bash(echo \"exit:$?\")",
+      "Edit(/.claude/skills/thesis-writer/**)",
+      "Skill(artifact-design)",
+      "Skill(artifact-design:*)",
+      "Skill(lecturer)",
+      "Skill(lecturer:*)",
+      "Bash(/c/Users/DAISY/AppData/Local/Pandoc/pandoc \"THESIS_FINAL_DMA_REVISED.docx\" -t markdown -o \"C:/Users/DAISY/AppData/Local/Temp/claude/d--LVTN-DMA-DMA-MM-S-BRIGDE-DMA-MM-S-BRIGDE-srcs/f836ae8e-2353-4c3e-b80a-9fa25e05509f/scratchpad/mapping_src.md\")"
+    ]
+  }
+}

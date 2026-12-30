@@ -1,0 +1,26 @@
+% =====================================================================
+%  Stand-alone PREVIEW driver for Chapter 5 (single-chapter PDF).
+%  Compile THIS file to preview only Chapter 5:
+%      pdflatex -interaction=nonstopmode Chapter5_preview.tex
+%  Chapter5.tex itself stays clean (\chapter...) so the official build
+%  (../../themeLatex/main.tex) can \input it unchanged.
+%  Cross-refs to other chapters and \cite keys show as '??' here —
+%  that is expected in a single-chapter preview (no bibliography).
+% =====================================================================
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../Images/}{./}}
+
+\setcounter{chapter}{4}   % next \chapter renders as Chapter 5
+
+\begin{document}
+\input{Chapter5.tex}
+\end{document}

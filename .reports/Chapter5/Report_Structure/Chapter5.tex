@@ -1,0 +1,104 @@
+% !TEX root = ./Chapter5_preview.tex
+\chapter{CONCLUSION AND FUTURE WORK}
+\label{chap:conclusion}
+
+This chapter summarises the work carried out in this thesis, restates the
+results against the objectives set out at the beginning, and outlines a number
+of directions in which the controller can be extended.
+
+% =====================================================================
+\section{CONCLUSION}
+\label{sec:conclusion}
+
+This thesis set out to design, verify and implement a compact, parameterizable,
+dual-channel AXI Direct Memory Access (DMA) controller for two-dimensional
+image-frame transfer in an edge image-processing system
+(Chapter~\ref{chap:intro}). All of the objectives stated in
+Section~\ref{sec:objectives} have been met within the validation scope defined
+in Section~\ref{sec:scope} --- functional simulation and post-route static
+sign-off:
+
+\begin{itemize}
+  \item \textbf{Architecture and functionality.} The controller provides two
+        independent channels --- Memory-to-Stream (MM2S) and Stream-to-Memory
+        (S2MM) --- that describe any standard frame buffer through the
+        \texttt{HSIZE}/\texttt{VSIZE}/\texttt{STRIDE} geometry parameters. It
+        implements AXI4-Full masters to DDR, an AXI4-Lite slave for software
+        control, and AXI4-Stream interfaces to the processing IP, with
+        4KB-boundary-safe bursting. Software control is exposed through a
+        control/status register map with interrupt-on-completion, write-1-to-clear
+        status and error flags (\texttt{DECERR}/\texttt{SLVERR}/\texttt{LENERR}),
+        and an optional circular auto-restart mode for continuous video
+        (Chapter~\ref{chap:dma-microarch}).
+  \item \textbf{Functional verification.} Every unit and integration testbench
+        passes in simulation, covering the stream FIFO, the CSR block, both
+        engines, and the complete system end-to-end
+        (Chapter~\ref{chap:dma-verif}).
+  \item \textbf{FPGA implementation.} The design was synthesised and implemented
+        on the Xilinx Zynq-7000 (\texttt{xc7z020}) device, meeting the 100~MHz
+        timing target with positive worst-case slack and passing the
+        implementation design-rule checks with no violations, while occupying
+        only a small fraction of the available logic
+        (Chapter~\ref{chap:dma-verif}).
+  \item \textbf{Reusability.} The verified design was packaged as a Vivado IP
+        with its five AXI interfaces, so that it can be reused as a block in a
+        larger SoC.
+  \item \textbf{Analytical performance evaluation.} The achievable bandwidth
+      was evaluated analytically from the implemented design parameters: at
+      100~MHz with 32-bit beats and 256-beat bursts, the controller sustains
+      approximately 395~MB/s per channel, which satisfies real-time Full HD
+      (1080p at 30~fps) image-processing workloads on each channel, and the controller was
+        positioned against the Xilinx AXI~DMA and AXI~VDMA cores through a
+        feature-level comparison (Chapter~\ref{chap:dma-verif}).
+\end{itemize}
+
+Taken together, these results show that a fully open, easily understood DMA
+controller can retain the features essential for edge image processing ---
+native 2D addressing, dual independent channels, interrupt and error reporting,
+and circular auto-restart --- in a small, parameterizable Verilog (IEEE 1364-2005) design,
+offering a lightweight alternative to the larger, closed vendor cores.
+
+% =====================================================================
+\section{FUTURE WORK}
+\label{sec:future-work}
+
+The delivered controller is deliberately scoped (Section~\ref{sec:scope}): it
+implements simple (register-direct) DMA rather than scatter-gather, runs in a
+single clock domain, uses a fixed 32-bit beat size, and provides two channels.
+These choices keep the design small and verifiable, and they also define the
+most natural directions for future work:
+
+\begin{itemize}
+  \item \textbf{Scatter-gather DMA.} Adding descriptor-chain support would allow
+        the controller to handle fragmented or list-based buffers, as offered by
+        feature-rich commercial cores~\cite{xilinx_pg021}, broadening
+        applicability beyond fixed-stride frame buffers.
+  \item \textbf{Multi-clock operation.} The clock-domain-crossing infrastructure
+        is already present but unused; activating it would let the
+        memory-mapped and streaming sides run at independent frequencies.
+  \item \textbf{Wider and converting data path.} Supporting 64- or 128-bit AXI
+        data widths and integrating width converters would raise the peak DDR
+        bandwidth for higher-resolution or higher-frame-rate workloads.
+  \item \textbf{More channels and arbitration.} Scaling beyond two channels with
+        fair arbitration would support multi-stream pipelines.
+  \item \textbf{Memory-efficiency tuning.} Deeper outstanding-transaction
+        support and read-data reordering would better hide DDR latency and
+        improve sustained throughput.
+  \item \textbf{Larger and richer formats.} Native handling of additional pixel
+        formats and higher resolutions (for example 4K frames) would extend the
+        controller to more demanding applications.
+  \item \textbf{On-board benchmarking and system integration.} This thesis
+        validates the controller by simulation and post-route static analysis
+        (Section~\ref{sec:scope}). Measuring the delivered throughput and
+        latency on a physical board (e.g.\ the ZedBoard), benchmarking the
+        result against the Xilinx AXI~DMA and AXI~VDMA cores on a full-HD
+        video workload, and integrating the controller into a complete
+        edge-AI image pipeline alongside a processing accelerator would
+        demonstrate its end-to-end value.
+  \item \textbf{Portability.} Porting the technology-independent RTL to other
+        FPGA families and to an ASIC flow would widen its deployment options.
+\end{itemize}
+
+In summary, this thesis delivers a verified, synthesizable and reusable
+dual-channel 2D AXI DMA controller for edge image processing, and establishes a
+solid foundation on which the extensions above can be built.

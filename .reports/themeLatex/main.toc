@@ -1,0 +1,230 @@
+\contentsline {chapter}{\numberline {1}INTRODUCTION}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}MOTIVATION}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}OBJECTIVES}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}RELATED WORK}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}SCOPE AND LIMITATIONS}{4}{section.1.4}%
+\contentsline {section}{\numberline {1.5}RESEARCH METHODOLOGY}{4}{section.1.5}%
+\contentsline {section}{\numberline {1.6}THESIS OUTLINE}{5}{section.1.6}%
+\contentsline {chapter}{\numberline {2}THEORETICAL FOUNDATIONS}{6}{chapter.2}%
+\contentsline {section}{\numberline {2.1}FPGA AND SOC FUNDAMENTALS}{6}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Field-Programmable Gate Arrays and the SoC Paradigm}{6}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Target Platform: Xilinx Zynq-7000}{7}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.3}On-Chip Memory and the Data-Movement Problem}{7}{subsection.2.1.3}%
+\contentsline {section}{\numberline {2.2}AMBA AXI PROTOCOL FUNDAMENTALS}{8}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Overview of AMBA and AXI}{8}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}AXI4-Full}{8}{subsection.2.2.2}%
+\contentsline {subsubsection}{Five Independent Channels}{8}{section*.8}%
+\contentsline {subsubsection}{Valid/Ready Handshake}{9}{section*.9}%
+\contentsline {subsubsection}{Burst Transfer}{10}{section*.10}%
+\contentsline {subsubsection}{Response Codes (RESP)}{11}{section*.11}%
+\contentsline {subsection}{\numberline {2.2.3}AXI4-Lite}{11}{subsection.2.2.3}%
+\contentsline {subsection}{\numberline {2.2.4}AXI4-Stream}{11}{subsection.2.2.4}%
+\contentsline {subsubsection}{Packet Semantics and TLAST}{12}{section*.12}%
+\contentsline {subsubsection}{Backpressure and the Role of the Stream FIFO}{12}{section*.13}%
+\contentsline {subsubsection}{Absence of an Address Channel}{13}{section*.14}%
+\contentsline {subsection}{\numberline {2.2.5}Comparison of the Three AXI Variants}{13}{subsection.2.2.5}%
+\contentsline {subsection}{\numberline {2.2.6}The 4KB Boundary Constraint}{13}{subsection.2.2.6}%
+\contentsline {section}{\numberline {2.3}DMA CONTROLLER THEORY}{14}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}What is DMA and Why is it Needed}{14}{subsection.2.3.1}%
+\contentsline {paragraph}{Comparison of two data transfer methods.}{14}{section*.15}%
+\contentsline {paragraph}{Benefits in FPGA image-processing applications.}{14}{section*.16}%
+\contentsline {subsection}{\numberline {2.3.2}DMA Classification}{15}{subsection.2.3.2}%
+\contentsline {subsubsection}{Simple DMA (used in this design)}{15}{section*.17}%
+\contentsline {subsubsection}{Scatter-Gather DMA}{15}{section*.18}%
+\contentsline {subsection}{\numberline {2.3.3}2D DMA and Image-Frame Addressing}{15}{subsection.2.3.3}%
+\contentsline {subsubsection}{The 2D DMA Concept}{15}{section*.19}%
+\contentsline {subsubsection}{Three Core Parameters}{16}{section*.20}%
+\contentsline {subsubsection}{2D Addressing Formulae}{16}{section*.21}%
+\contentsline {subsection}{\numberline {2.3.4}MM2S and S2MM Channels}{17}{subsection.2.3.4}%
+\contentsline {subsubsection}{MM2S (Memory-to-Stream)}{17}{section*.22}%
+\contentsline {subsubsection}{S2MM (Stream-to-Memory)}{17}{section*.23}%
+\contentsline {subsubsection}{Parallel Operation}{17}{section*.24}%
+\contentsline {subsection}{\numberline {2.3.5}Interrupt on Completion (IOC) and W1C}{18}{subsection.2.3.5}%
+\contentsline {subsubsection}{Interrupt Mechanism}{18}{section*.25}%
+\contentsline {subsubsection}{W1C (Write-1-to-Clear)}{18}{section*.26}%
+\contentsline {subsection}{\numberline {2.3.6}Circular Mode (Auto-Restart)}{18}{subsection.2.3.6}%
+\contentsline {subsubsection}{The Problem with Single-Shot Mode}{18}{section*.27}%
+\contentsline {subsubsection}{Circular Mode Solves the Problem}{18}{section*.28}%
+\contentsline {subsection}{\numberline {2.3.7}Error Flags and Classification}{19}{subsection.2.3.7}%
+\contentsline {chapter}{\numberline {3}MICRO-ARCHITECTURE DESIGN OF THE DMA CONTROLLER}{20}{chapter.3}%
+\contentsline {section}{\numberline {3.1}OVERALL SYSTEM ARCHITECTURE}{20}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Top-Level Module Overview}{20}{subsection.3.1.1}%
+\contentsline {subsection}{\numberline {3.1.2}Design Parameters}{21}{subsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.1.3}Five AXI Interfaces}{21}{subsection.3.1.3}%
+\contentsline {subsection}{\numberline {3.1.4}Three Internal Sub-modules}{21}{subsection.3.1.4}%
+\contentsline {subsection}{\numberline {3.1.5}Internal Signal Bus}{22}{subsection.3.1.5}%
+\contentsline {subsubsection}{Configuration Signals (CSR $\rightarrow $ Engines)}{22}{section*.29}%
+\contentsline {subsubsection}{Status Signals (Engines $\rightarrow $ CSR)}{23}{section*.30}%
+\contentsline {subsubsection}{Interrupt Signal}{23}{section*.31}%
+\contentsline {subsection}{\numberline {3.1.6}Clock Domain}{23}{subsection.3.1.6}%
+\contentsline {subsection}{\numberline {3.1.7}General Operation Flow}{24}{subsection.3.1.7}%
+\contentsline {paragraph}{Step 1 --- CPU configuration (via S\_AXI\_LITE).}{24}{section*.32}%
+\contentsline {paragraph}{Step 2 --- DMA operates autonomously.}{24}{section*.33}%
+\contentsline {paragraph}{Step 3 --- CPU receives interrupt.}{24}{section*.34}%
+\contentsline {section}{\numberline {3.2}CONTROL/STATUS REGISTER BLOCK --- dmac\_csr}{24}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Overview}{24}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Complete Register Map}{25}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Bit Fields --- MM2S\_DMACR (0x00)}{25}{subsection.3.2.3}%
+\contentsline {subsection}{\numberline {3.2.4}Bit Fields --- MM2S\_DMASR (0x04)}{25}{subsection.3.2.4}%
+\contentsline {subsection}{\numberline {3.2.5}Bit Fields --- S2MM\_DMASR (0x34)}{25}{subsection.3.2.5}%
+\contentsline {subsection}{\numberline {3.2.6}Configuration Register Write Protection}{26}{subsection.3.2.6}%
+\contentsline {subsection}{\numberline {3.2.7}AXI4-Lite Slave Protocol}{27}{subsection.3.2.7}%
+\contentsline {subsubsection}{Decoupled AW and W Handshake}{27}{section*.35}%
+\contentsline {subsubsection}{Register Read}{27}{section*.36}%
+\contentsline {subsection}{\numberline {3.2.8}W1C Logic and Race-Condition Handling}{27}{subsection.3.2.8}%
+\contentsline {subsection}{\numberline {3.2.9}CDC Pulse Synchroniser (dmac\_pulse\_cdc)}{28}{subsection.3.2.9}%
+\contentsline {subsubsection}{Problem}{28}{section*.37}%
+\contentsline {subsubsection}{Solution: Toggle Synchroniser}{28}{section*.38}%
+\contentsline {subsection}{\numberline {3.2.10}Interrupt Logic (IRQ)}{29}{subsection.3.2.10}%
+\contentsline {subsection}{\numberline {3.2.11}dmac\_csr Block Diagram}{29}{subsection.3.2.11}%
+\contentsline {section}{\numberline {3.3}MM2S ENGINE --- MEMORY READ TO STREAM}{30}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Functional Overview}{30}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Parameters and Ports}{30}{subsection.3.3.2}%
+\contentsline {subsection}{\numberline {3.3.3}Finite State Machine}{30}{subsection.3.3.3}%
+\contentsline {subsubsection}{Six States}{30}{section*.39}%
+\contentsline {subsubsection}{State Transition Diagram}{31}{section*.40}%
+\contentsline {subsection}{\numberline {3.3.4}2D Addressing}{31}{subsection.3.3.4}%
+\contentsline {subsubsection}{Example: 640$\times $480 Frame, stride = 4096}{32}{section*.41}%
+\contentsline {subsection}{\numberline {3.3.5}AXI4-Full Read Master}{33}{subsection.3.3.5}%
+\contentsline {subsubsection}{AR Channel (Read Address)}{33}{section*.42}%
+\contentsline {subsubsection}{R Channel (Read Data)}{33}{section*.43}%
+\contentsline {subsubsection}{TLAST on AXI-Stream}{33}{section*.44}%
+\contentsline {subsection}{\numberline {3.3.6}Internal FIFO}{33}{subsection.3.3.6}%
+\contentsline {subsection}{\numberline {3.3.7}Circular Mode}{34}{subsection.3.3.7}%
+\contentsline {subsection}{\numberline {3.3.8}stat\_* Signals --- One-Cycle Pulses}{34}{subsection.3.3.8}%
+\contentsline {subsection}{\numberline {3.3.9}Run Rising-Edge Detection}{35}{subsection.3.3.9}%
+\contentsline {section}{\numberline {3.4}S2MM ENGINE --- STREAM WRITE TO MEMORY}{35}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Functional Overview}{35}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Parameters and Unique Ports}{35}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}FSM --- Eight States}{35}{subsection.3.4.3}%
+\contentsline {subsection}{\numberline {3.4.4}AXI4-Full Write Master}{36}{subsection.3.4.4}%
+\contentsline {subsubsection}{AW Channel (Write Address)}{36}{section*.45}%
+\contentsline {subsubsection}{W Channel (Write Data)}{37}{section*.46}%
+\contentsline {subsubsection}{B Channel (Write Response)}{37}{section*.47}%
+\contentsline {subsection}{\numberline {3.4.5}Outstanding Burst Mechanism}{37}{subsection.3.4.5}%
+\contentsline {subsubsection}{Problem to Solve}{37}{section*.48}%
+\contentsline {subsubsection}{Solution: Outstanding Counter}{38}{section*.49}%
+\contentsline {subsubsection}{ST\_WAIT\_FIFO State}{38}{section*.50}%
+\contentsline {subsection}{\numberline {3.4.6}LENERR Detection}{38}{subsection.3.4.6}%
+\contentsline {subsection}{\numberline {3.4.7}Internal FIFO --- Opposite Direction from MM2S}{39}{subsection.3.4.7}%
+\contentsline {subsection}{\numberline {3.4.8}MM2S vs S2MM Comparison}{39}{subsection.3.4.8}%
+\contentsline {section}{\numberline {3.5}4KB ADDRESS COMPUTATION BLOCK --- addr\_prep\_4kb}{39}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Overview and Motivation}{39}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Parameters}{40}{subsection.3.5.2}%
+\contentsline {subsection}{\numberline {3.5.3}Interface}{40}{subsection.3.5.3}%
+\contentsline {subsection}{\numberline {3.5.4}Triple-Clamp Algorithm}{40}{subsection.3.5.4}%
+\contentsline {subsubsection}{Step 1: Compute bytes to the next 4KB boundary}{40}{section*.51}%
+\contentsline {subsubsection}{Step 2: Apply three simultaneous constraints}{41}{section*.52}%
+\contentsline {subsubsection}{Step 3: Convert bytes $\rightarrow $ ARLEN}{41}{section*.53}%
+\contentsline {subsubsection}{Step 4: Pipeline register (1 cycle latency)}{42}{section*.54}%
+\contentsline {subsection}{\numberline {3.5.5}Numerical Examples}{43}{subsection.3.5.5}%
+\contentsline {subsection}{\numberline {3.5.6}Burst Split Example at a 4KB Boundary}{43}{subsection.3.5.6}%
+\contentsline {subsection}{\numberline {3.5.7}Integration with Engines}{44}{subsection.3.5.7}%
+\contentsline {subsection}{\numberline {3.5.8}Synthesis Optimisation}{44}{subsection.3.5.8}%
+\contentsline {section}{\numberline {3.6}AXI-STREAM FIFO --- axi\_stream\_fifo}{44}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Purpose and Position}{44}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}Parameters}{45}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Interface}{45}{subsection.3.6.3}%
+\contentsline {subsection}{\numberline {3.6.4}Two-Stage FIFO Architecture}{45}{subsection.3.6.4}%
+\contentsline {subsubsection}{BRAM Memory}{45}{section*.55}%
+\contentsline {subsubsection}{Dual-Pointer with MSB Wrap}{46}{section*.56}%
+\contentsline {subsubsection}{Output Pipeline Stage (BRAM $\rightarrow $ Output Register)}{46}{section*.57}%
+\contentsline {subsection}{\numberline {3.6.5}Read/Write Control Logic}{47}{subsection.3.6.5}%
+\contentsline {subsection}{\numberline {3.6.6}Occupancy Calculation}{47}{subsection.3.6.6}%
+\contentsline {subsection}{\numberline {3.6.7}TLAST Handling}{48}{subsection.3.6.7}%
+\contentsline {subsection}{\numberline {3.6.8}Almost-Full/Empty Signals}{48}{subsection.3.6.8}%
+\contentsline {subsection}{\numberline {3.6.9}Error Statistics (Sticky Flags)}{48}{subsection.3.6.9}%
+\contentsline {subsection}{\numberline {3.6.10}Inferred BRAM}{48}{subsection.3.6.10}%
+\contentsline {section}{\numberline {3.7}DATA FLOW REPORT}{49}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}MM2S Flow --- Memory to Stream}{49}{subsection.3.7.1}%
+\contentsline {subsubsection}{Overview}{49}{section*.58}%
+\contentsline {subsubsection}{Phase 1: CPU Configuration (via S\_AXI\_LITE)}{50}{section*.59}%
+\contentsline {subsubsection}{Phase 2: Engine Start}{50}{section*.60}%
+\contentsline {subsubsection}{Phase 3: AXI Read Transaction}{50}{section*.61}%
+\contentsline {subsubsection}{Phase 4: FIFO $\rightarrow $ Stream Output}{50}{section*.62}%
+\contentsline {subsubsection}{Phase 5: Frame End and Interrupt}{51}{section*.63}%
+\contentsline {subsection}{\numberline {3.7.2}S2MM Flow --- Stream to Memory}{51}{subsection.3.7.2}%
+\contentsline {subsubsection}{Overview}{51}{section*.64}%
+\contentsline {subsubsection}{Phase 1: CPU Configuration}{52}{section*.65}%
+\contentsline {subsubsection}{Phase 2: Engine Start + Incoming Stream Data}{52}{section*.66}%
+\contentsline {subsubsection}{Phase 3: Wait for FIFO to Accumulate Data}{52}{section*.67}%
+\contentsline {subsubsection}{Phase 4: AXI Write Transaction}{52}{section*.68}%
+\contentsline {subsubsection}{Phase 5: Row and Frame Completion}{53}{section*.69}%
+\contentsline {subsubsection}{Phase 6: LENERR Detection (if applicable)}{53}{section*.70}%
+\contentsline {subsection}{\numberline {3.7.3}Interrupt Flow (IRQ)}{53}{subsection.3.7.3}%
+\contentsline {subsubsection}{From Engine to CPU}{53}{section*.71}%
+\contentsline {subsubsection}{W1C Race-Condition Analysis}{54}{section*.72}%
+\contentsline {subsubsection}{Interrupt Timeline}{54}{section*.73}%
+\contentsline {subsection}{\numberline {3.7.4}Register Write-Protection Flow}{54}{subsection.3.7.4}%
+\contentsline {subsection}{\numberline {3.7.5}Circular Mode Flow}{55}{subsection.3.7.5}%
+\contentsline {subsection}{\numberline {3.7.6}4KB Boundary Split Flow}{55}{subsection.3.7.6}%
+\contentsline {subsection}{\numberline {3.7.7}Summary of Key Signal Paths}{55}{subsection.3.7.7}%
+\contentsline {chapter}{\numberline {4}FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF THE DMA CONTROLLER}{57}{chapter.4}%
+\contentsline {section}{\numberline {4.1}SIMULATION ENVIRONMENT}{57}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Tool and Methodology}{57}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}Edge-Driving Convention for run/sw\_reset}{58}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}Testbench Architecture}{58}{subsection.4.1.3}%
+\contentsline {subsection}{\numberline {4.1.4}Common Verification Infrastructure}{58}{subsection.4.1.4}%
+\contentsline {subsection}{\numberline {4.1.5}Simulation Parameters}{60}{subsection.4.1.5}%
+\contentsline {section}{\numberline {4.2}VERIFICATION OF THE STREAM FIFO}{61}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Testbench Overview}{61}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Test Case Summary}{61}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}TC1 --- Basic Push/Pop}{61}{subsection.4.2.3}%
+\contentsline {subsection}{\numberline {4.2.4}TC2 --- Fill to Capacity}{62}{subsection.4.2.4}%
+\contentsline {subsection}{\numberline {4.2.5}TC3 --- Drain to Empty}{62}{subsection.4.2.5}%
+\contentsline {subsection}{\numberline {4.2.6}TC4 --- TLAST Propagation Across Packets}{62}{subsection.4.2.6}%
+\contentsline {subsection}{\numberline {4.2.7}TC5 --- Read-Side Back-Pressure}{63}{subsection.4.2.7}%
+\contentsline {subsection}{\numberline {4.2.8}TC6 --- Flush Mid-Stream}{64}{subsection.4.2.8}%
+\contentsline {subsection}{\numberline {4.2.9}TC7 --- Overflow Detection}{64}{subsection.4.2.9}%
+\contentsline {subsection}{\numberline {4.2.10}Results and a Known Boundary Corner}{64}{subsection.4.2.10}%
+\contentsline {section}{\numberline {4.3}VERIFICATION OF THE CONTROL/STATUS REGISTERS}{65}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Dual-Clock Setup and the CDC Path}{65}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Test Case Summary}{65}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}TC1 --- Register Configuration Read-Back}{66}{subsection.4.3.3}%
+\contentsline {subsection}{\numberline {4.3.4}TC2 --- IOC Interrupt via the CDC Path}{66}{subsection.4.3.4}%
+\contentsline {subsection}{\numberline {4.3.5}TC3 --- Write-1-to-Clear of the Sticky Bit}{67}{subsection.4.3.5}%
+\contentsline {subsection}{\numberline {4.3.6}TC4 --- S2MM Error Interrupts and Byte-Addressed W1C}{67}{subsection.4.3.6}%
+\contentsline {subsection}{\numberline {4.3.7}TC5 --- Hardware Security Lock (Write-While-Running)}{67}{subsection.4.3.7}%
+\contentsline {subsection}{\numberline {4.3.8}Pre-existing Testbench Fix}{67}{subsection.4.3.8}%
+\contentsline {section}{\numberline {4.4}VERIFICATION OF THE S2MM ENGINE}{68}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}AXI4 Write Slave BFM}{68}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Test Case Summary}{68}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}TC1 --- Normal 2D Frame}{68}{subsection.4.4.3}%
+\contentsline {subsection}{\numberline {4.4.4}TC2 --- Early TLAST (Length Mismatch)}{69}{subsection.4.4.4}%
+\contentsline {subsection}{\numberline {4.4.5}TC3 --- AXI Write Decode Error (DECERR)}{70}{subsection.4.4.5}%
+\contentsline {subsection}{\numberline {4.4.6}TC4 --- Circular Mode (Two Frames)}{70}{subsection.4.4.6}%
+\contentsline {subsection}{\numberline {4.4.7}TC5 --- Software-Reset Abort}{70}{subsection.4.4.7}%
+\contentsline {subsection}{\numberline {4.4.8}Pre-existing Testbench Fix}{71}{subsection.4.4.8}%
+\contentsline {section}{\numberline {4.5}VERIFICATION OF THE MM2S ENGINE}{71}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Counter-Based Read Slave and Stream Scoreboard}{71}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Test Case Summary}{72}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}TC1 --- Normal 2D Read}{72}{subsection.4.5.3}%
+\contentsline {subsection}{\numberline {4.5.4}TC2 --- AXI Read Decode Error (DECERR)}{72}{subsection.4.5.4}%
+\contentsline {subsection}{\numberline {4.5.5}TC3 --- AXI Read Slave Error (SLVERR)}{74}{subsection.4.5.5}%
+\contentsline {subsection}{\numberline {4.5.6}TC4 --- Circular Mode (Two Frames)}{74}{subsection.4.5.6}%
+\contentsline {subsection}{\numberline {4.5.7}TC5 --- Software-Reset Mid-Transfer}{74}{subsection.4.5.7}%
+\contentsline {subsection}{\numberline {4.5.8}TC6 --- 4KB Page-Boundary Burst Split}{74}{subsection.4.5.8}%
+\contentsline {subsection}{\numberline {4.5.9}FSM State Trace}{75}{subsection.4.5.9}%
+\contentsline {section}{\numberline {4.6}INTEGRATION VERIFICATION OF TOP MODULE}{76}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Stream Loopback Architecture}{76}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Test Case Summary}{76}{subsection.4.6.2}%
+\contentsline {subsection}{\numberline {4.6.3}TC1 --- Basic Contiguous 2D Transfer}{76}{subsection.4.6.3}%
+\contentsline {subsection}{\numberline {4.6.4}TC2 --- Non-Contiguous Stride Transfer}{77}{subsection.4.6.4}%
+\contentsline {subsection}{\numberline {4.6.5}TC3 --- Single-Line Burst (VSIZE=1)}{77}{subsection.4.6.5}%
+\contentsline {subsection}{\numberline {4.6.6}TC4 --- Halt, Reset and Restart}{78}{subsection.4.6.6}%
+\contentsline {subsection}{\numberline {4.6.7}Significance}{78}{subsection.4.6.7}%
+\contentsline {section}{\numberline {4.7}SYNTHESIS}{79}{section.4.7}%
+\contentsline {subsection}{\numberline {4.7.1}Target Device and Flow}{79}{subsection.4.7.1}%
+\contentsline {subsection}{\numberline {4.7.2}Resource Utilisation}{79}{subsection.4.7.2}%
+\contentsline {subsection}{\numberline {4.7.3}Timing Analysis}{80}{subsection.4.7.3}%
+\contentsline {subsection}{\numberline {4.7.4}Achievable Data Bandwidth}{80}{subsection.4.7.4}%
+\contentsline {subsection}{\numberline {4.7.5}Comparison with the Vendor DMA Cores}{82}{subsection.4.7.5}%
+\contentsline {subsection}{\numberline {4.7.6}Synthesis and Sign-off Checks}{83}{subsection.4.7.6}%
+\contentsline {section}{\numberline {4.8}IMPLEMENTATION AND IP PACKAGING}{83}{section.4.8}%
+\contentsline {subsection}{\numberline {4.8.1}IO Constraints (ZedBoard)}{83}{subsection.4.8.1}%
+\contentsline {subsection}{\numberline {4.8.2}Place-and-Route and Power}{83}{subsection.4.8.2}%
+\contentsline {subsection}{\numberline {4.8.3}IP Packaging}{84}{subsection.4.8.3}%
+\contentsline {section}{\numberline {4.9}SUMMARY}{85}{section.4.9}%
+\contentsline {chapter}{\numberline {5}CONCLUSION AND FUTURE WORK}{87}{chapter.5}%
+\contentsline {section}{\numberline {5.1}CONCLUSION}{87}{section.5.1}%
+\contentsline {section}{\numberline {5.2}FUTURE WORK}{88}{section.5.2}%

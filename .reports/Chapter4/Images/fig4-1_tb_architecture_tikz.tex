@@ -1,0 +1,66 @@
+% =====================================================================
+%  Fig. 4.1 — Testbench architecture: DUT + BFM topology
+%  Shares the Chapter 3 TikZ styles; tikzstyles.tex is one level up.
+% =====================================================================
+\documentclass[border=6pt]{standalone}
+\usepackage{tikz}
+\usepackage{amsmath}
+\input{../../Chapter3/Images/tikzstyles}
+
+\begin{document}
+\begin{tikzpicture}[node distance=14mm]
+
+  % ---- DUT (center, the only synthesizable block) ----
+  \node[engine, minimum width=36mm, minimum height=22mm] (dut)
+    {\texttt{DUT}\\\textbf{axi\_dmac\_top}\\\scriptsize MM2S $+$ S2MM engines};
+
+  % ---- CPU BFM (top-left) : AXI4-Lite control ----
+  \node[io, above=16mm of dut, xshift=-30mm, minimum width=30mm] (cpu)
+    {\textbf{CPU BFM}\\\scriptsize \texttt{axi\_lite\_write/read}};
+
+  % ---- Assertions / scoreboard (top-right) : checks ----
+  \node[block, draw=clrAccent, fill=clrAccent!8, above=16mm of dut, xshift=30mm,
+        minimum width=32mm, minimum height=13mm] (sb)
+    {\textbf{Assertions \& Scoreboard}\\\scriptsize \texttt{\$fatal} · \texttt{verify\_mem}};
+
+  % ---- MM2S read slave + source memory (left) ----
+  \node[mem, left=24mm of dut, minimum width=26mm] (rdslv)
+    {\textbf{MM2S read slave}\\\scriptsize DDR model · \texttt{src\_mem}};
+
+  % ---- S2MM write slave + destination memory (right) ----
+  \node[mem, right=24mm of dut, minimum width=26mm] (wrslv)
+    {\textbf{S2MM write slave}\\\scriptsize DDR model · \texttt{dst\_mem}};
+
+  % ---- Stream source / sink (bottom) : AXI4-Stream BFM ----
+  \node[io, below=18mm of dut, minimum width=50mm] (stream)
+    {\textbf{Stream source / sink}\\\scriptsize \texttt{send\_frame} · \texttt{push}/\texttt{pop} · loopback};
+
+  % ============== Connections ==============
+  % CPU control bus
+  \draw[bus] (cpu.south) -- node[left,lbl,pos=0.45]{S\_AXI\_LITE} (dut.north west);
+
+  % Memory-mapped read / write buses (bidirectional AXI4-Full)
+  \draw[{Stealth[round]}-{Stealth[round]}, line width=1.1pt, draw=clrBlockB]
+        (rdslv.east) -- node[above,lbl]{M\_AXI\_MM2S} (dut.west);
+  \draw[{Stealth[round]}-{Stealth[round]}, line width=1.1pt, draw=clrBlockB]
+        (dut.east) -- node[above,lbl]{M\_AXI\_S2MM} (wrslv.west);
+
+  % AXI4-Stream out (MM2S) and in (S2MM)
+  \draw[bus] (dut.south west) -- node[left,lbl,pos=0.55]{M\_AXIS\_MM2S}
+        ($(stream.north)+(-12mm,0)$);
+  \draw[bus] ($(stream.north)+(12mm,0)$) -- node[right,lbl,pos=0.45]{S\_AXIS\_S2MM}
+        (dut.south east);
+
+  % Observation (dashed): status/irq and memory contents -> scoreboard
+  \draw[flowd] (dut.north east) -- node[right,lbl,pos=0.5]{stat\_* / irq} (sb.south);
+  \draw[flowd] (wrslv.north) |- ($(sb.east)+(0,-2mm)$);
+  \draw[flowd] (rdslv.north) |- ($(sb.west)+(0,2mm)$);
+
+  % ---- enclosing testbench box (everything except DUT is the environment) ----
+  \begin{scope}[on background layer]
+    \node[grp, fit=(cpu)(sb)(rdslv)(wrslv)(stream)(dut),
+      label={[font=\bfseries]above:Testbench \texttt{tb\_axi\_dmac\_top} (BFM environment)}] {};
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,613 @@
+% !TEX root = ./Chapter2_preview.tex
+\chapter{THEORETICAL FOUNDATIONS}
+\label{chap:theory}
+
+This chapter establishes the theoretical foundations on which the rest of the
+thesis builds. It first introduces the field-programmable gate array (FPGA) and
+the System-on-Chip (SoC) platform that host the controller, together with the
+data-movement problem that arises in an embedded edge image-processing system
+(Section~\ref{sec:fpga-soc}). It then presents the AMBA~AXI protocol family that
+defines every external interface of the design (Section~\ref{sec:axi-theory}),
+and finally the general theory of Direct Memory Access (DMA) --- including the
+two-dimensional image-frame addressing model, the interrupt-on-completion and
+error-reporting mechanisms, and the circular auto-restart mode that the engines
+implement (Section~\ref{sec:dma-theory}). The detailed register-transfer-level
+realisation of these concepts is deferred to
+Chapter~\ref{chap:dma-microarch}.
+
+% =====================================================================
+\section{FPGA AND SOC FUNDAMENTALS}
+\label{sec:fpga-soc}
+
+\subsection{Field-Programmable Gate Arrays and the SoC Paradigm}
+
+A field-programmable gate array (FPGA) is a reconfigurable integrated circuit
+built from a regular array of logic resources whose function is defined after
+manufacturing by a configuration bitstream. The principal resources are
+look-up tables (LUTs) and flip-flops (FFs) --- grouped into configurable logic
+blocks --- together with dedicated block RAM (BRAM), arithmetic DSP slices, a
+programmable routing fabric, and configurable I/O. A digital design described
+at register-transfer level (RTL) in a hardware-description language such as
+Verilog is synthesised, placed and routed onto these resources, then loaded as
+a bitstream.
+
+For embedded edge image processing the FPGA is attractive because it offers
+fine-grained spatial parallelism, deterministic (cycle-accurate) latency, and
+high energy efficiency relative to a general-purpose CPU or GPU. A custom
+data-path can process one or more pixels per clock cycle in a fully pipelined
+fashion, which is well matched to the streaming nature of image and video
+data~\cite{bovik2005handbook}. Modern
+devices fuse a hard processor with this programmable fabric to form a
+System-on-Chip (SoC), so that control-oriented software and data-plane hardware
+coexist on a single die.
+
+\subsection{Target Platform: Xilinx Zynq-7000}
+
+The controller in this thesis targets a Xilinx Zynq-7000 SoC, specifically the
+\texttt{xc7z020clg484-1} device. The Zynq-7000 architecture combines a
+Processing System (PS) --- a dual-core ARM Cortex-A9 application processor with
+its memory controllers and peripherals --- and Programmable Logic (PL) of the
+Artix-7 family, joined by a set of AMBA~AXI interconnect ports~\cite{xilinx_ug585}.
+This partitioning maps naturally onto the present design: the software running
+on the PS configures the DMA controller through a low-bandwidth control
+interface, while the controller itself, instantiated in the PL, moves image
+frames between external DDR memory and an on-chip processing data-path at full
+hardware bandwidth.
+
+The programmable-logic resources available on the target device are summarised
+in Table~\ref{tab:device-resources}; they bound the size of the design reported
+in Chapter~\ref{chap:dma-verif}.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Programmable-logic resources of the target device (\texttt{xc7z020clg484-1}).}
+  \begin{tabular}{|p{4cm}|p{5cm}|p{3cm}|}
+    \hline
+    \textbf{Resource} & \textbf{Primitive}    & \textbf{Available} \\ \hline
+    Look-up table     & 6-input LUT           & 53\,200            \\ \hline
+    Flip-flop         & Register (FF)         & 106\,400           \\ \hline
+    Block RAM         & RAMB36E1 (36~Kb each) & 140                \\ \hline
+    DSP slice         & DSP48E1               & 220                \\ \hline
+  \end{tabular}
+  \label{tab:device-resources}
+\end{table}
+
+\subsection{On-Chip Memory and the Data-Movement Problem}
+
+Two memory tiers are relevant to the design. External DDR memory,
+attached to the PS memory controller, stores complete image frames; it offers
+large capacity but is shared and accessed over a high-latency, burst-oriented
+interface. On-chip block RAM (RAMB36E1, 36~Kb each) provides small,
+single-cycle-latency buffers inside the PL and is used in this design to
+implement the elastic stream FIFO that decouples the burst-based memory side
+from the beat-by-beat streaming side~\cite{xilinx_ug473}.
+
+The central problem is therefore one of \emph{data movement}: image frames must
+be transported between DDR and the streaming processing data-path continuously
+and at high bandwidth, without consuming processor cycles for every pixel. A
+single high-definition frame ($1920\times1080$, 32-bit) already amounts to
+roughly 8~MB, and sustaining a real-time frame rate multiplies this into a
+continuous bandwidth that a processor cannot service by software copy loops.
+This motivates a dedicated Direct Memory Access engine, whose theory is
+developed in Section~\ref{sec:dma-theory}, communicating through the AMBA~AXI
+interfaces introduced next in Section~\ref{sec:axi-theory}.
+
+% =====================================================================
+\section{AMBA AXI PROTOCOL FUNDAMENTALS}
+\label{sec:axi-theory}
+
+\subsection{Overview of AMBA and AXI}
+
+AMBA (Advanced Microcontroller Bus Architecture) is an on-chip bus standard
+developed by ARM, widely used in SoC (System-on-Chip) designs and FPGAs. AXI
+(Advanced eXtensible Interface), defined in AMBA~3 and extended in AMBA~4, is
+the highest-performance protocol in the AMBA family, designed for
+high-bandwidth, low-latency interconnects between masters and
+slaves~\cite{arm_axi, arm_axi_intro}. Its separate address/data channels and
+burst-based transactions have made it the de-facto on-chip interconnect for
+high-throughput SoC and FPGA designs~\cite{arm_axi_intro}.
+
+This design simultaneously uses three AXI variants, summarised in
+Table~\ref{tab:axi-usage}.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{AXI variants used in the design.}
+  \begin{tabular}{|p{4cm}|p{9cm}|}
+    \hline
+    \textbf{Variant} & \textbf{Usage}                                                              \\ \hline
+    AXI4-Full        & DMA master reads/writes DDR (M\_AXI\_MM2S, M\_AXI\_S2MM)                    \\ \hline
+    AXI4-Lite        & CPU accesses control registers (S\_AXI\_LITE)                               \\ \hline
+    AXI4-Stream      & Pipeline data transfer to/from processing IP (M\_AXIS\_MM2S, S\_AXIS\_S2MM) \\ \hline
+  \end{tabular}
+  \label{tab:axi-usage}
+\end{table}
+
+\subsection{AXI4-Full}
+
+\subsubsection{Five Independent Channels}
+
+AXI4-Full uses a separate-channel model between address and data, enabling
+pipelining and increased throughput. The five channels carry the following
+signals:
+
+\begin{itemize}
+  \item Write Address (AW): \texttt{awaddr}, \texttt{awlen}, \texttt{awsize}, \texttt{awburst}, \texttt{awvalid}, \texttt{awready}.
+  \item Write Data (W): \texttt{wdata}, \texttt{wstrb}, \texttt{wlast}, \texttt{wvalid}, \texttt{wready}.
+  \item Write Response (B): \texttt{bresp}, \texttt{bvalid}, \texttt{bready}.
+  \item Read Address (AR): \texttt{araddr}, \texttt{arlen}, \texttt{arsize}, \texttt{arburst}, \texttt{arvalid}, \texttt{arready}.
+  \item Read Data (R): \texttt{rdata}, \texttt{rresp}, \texttt{rlast}, \texttt{rvalid}, \texttt{rready}.
+\end{itemize}
+
+The separation of write address and write data into distinct channels (AW and W)
+is a deliberate architectural choice that enables pipelining: a master may issue
+the next write address before the corresponding data beats have finished
+transferring, allowing the interconnect to queue addresses independently of data
+routing. The Write Response channel (B) closes the transaction loop by returning
+a completion status from the slave; the slave echoes the transaction identifier
+(\texttt{BID}) in its response so that the master can match completions to
+outstanding writes. In this DMA design all write transactions use a single fixed
+identifier (\texttt{WID\,=\,0}), so responses always return in order and no
+out-of-order matching logic is required.
+
+On the read side, the AXI4 specification guarantees in-order data only within
+the same \texttt{ARID} value. A master may have several read-address
+transactions outstanding simultaneously (potentially with different IDs) and
+receive the corresponding R-channel data out of issue order. The MM2S engine
+exploits this property by overlapping the address-handshake latency of one burst
+with the returning data of the previous one, improving utilisation of the
+available DDR bandwidth.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig2-1_axi4full_channels.png}
+  \caption{AXI4-Full channel structure (five channels).}
+  \label{fig:2-1}
+\end{figure}
+
+\subsubsection{Valid/Ready Handshake}
+
+Every AXI channel uses a \texttt{valid}/\texttt{ready} signal pair for
+synchronisation:
+\begin{itemize}
+  \item The sender asserts \texttt{valid} when data is valid and ready to be sent.
+  \item The receiver asserts \texttt{ready} when it can accept data.
+  \item A transfer occurs at the rising clock edge when both signals are simultaneously high.
+\end{itemize}
+
+\emph{Key rule}: a master must not de-assert \texttt{valid} once asserted,
+until \texttt{ready} is received. The slave may hold \texttt{ready} low to
+apply backpressure.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.7\linewidth]{fig2-2_handshake_timing.png}
+  \caption{Valid/ready handshake timing protocol.}
+  \label{fig:2-2}
+\end{figure}
+
+\subsubsection{Burst Transfer}
+
+AXI4-Full supports burst transfers --- multiple data beats per address
+transaction (Table~\ref{tab:burst-signals}).
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{AXI burst control signals.}
+  \begin{tabular}{|p{4cm}|p{9cm}|}
+    \hline
+    \textbf{Signal}       & \textbf{Meaning}                                            \\ \hline
+    \texttt{ARLEN[7:0]}   & Number of beats $=$ ARLEN $+ 1$ (0 = 1 beat, 15 = 16 beats) \\ \hline
+    \texttt{ARSIZE[2:0]}  & Beat size: \texttt{3'b010} = 4 bytes (32-bit)               \\ \hline
+    \texttt{ARBURST[1:0]} & Burst type: \texttt{2'b01} = INCR (incrementing address)    \\ \hline
+    \texttt{RLAST}        & Last beat of a read burst                                   \\ \hline
+    \texttt{WLAST}        & Last beat of a write burst                                  \\ \hline
+  \end{tabular}
+  \label{tab:burst-signals}
+\end{table}
+
+In this design, $\mathtt{ARSIZE} = \mathtt{AWSIZE} = \mathtt{3'b010}$ (fixed
+4~bytes/beat) and $\mathtt{ARBURST} = \mathtt{AWBURST} = \mathtt{2'b01}$
+(INCR).
+
+\subsubsection{Response Codes (RESP)}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{AXI response codes.}
+  \begin{tabular}{|p{2.5cm}|p{2.5cm}|p{8cm}|}
+    \hline
+    \textbf{Code}  & \textbf{Name} & \textbf{Meaning}                                \\ \hline
+    \texttt{2'b00} & OKAY          & Transaction successful                          \\ \hline
+    \texttt{2'b01} & EXOKAY        & Exclusive access successful (not used)          \\ \hline
+    \texttt{2'b10} & SLVERR        & Slave Error --- slave reports an internal error \\ \hline
+    \texttt{2'b11} & DECERR        & Decode Error --- invalid address                \\ \hline
+  \end{tabular}
+  \label{tab:resp-codes}
+\end{table}
+
+The design detects \texttt{SLVERR} and \texttt{DECERR} and reports them to the
+CPU via status registers.
+
+\subsection{AXI4-Lite}
+
+AXI4-Lite is a simplified subset of AXI4-Full~\cite{arm_axi}, intended for
+low-bandwidth configuration/control connections (such as CSR registers), as
+compared in Table~\ref{tab:axi-lite}.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{AXI4-Full versus AXI4-Lite.}
+  \begin{tabular}{|p{4cm}|p{4.5cm}|p{4.5cm}|}
+    \hline
+    \textbf{Feature} & \textbf{AXI4-Full}      & \textbf{AXI4-Lite}            \\ \hline
+    Burst            & Supported (ARLEN $>$ 0) & Not supported (always 1 beat) \\ \hline
+    ARLEN/ARSIZE     & Present                 & Not needed                    \\ \hline
+    Byte strobe      & Yes                     & Yes                           \\ \hline
+    Use case         & DDR, SRAM               & CSR, registers                \\ \hline
+  \end{tabular}
+  \label{tab:axi-lite}
+\end{table}
+
+The channel structure is identical to AXI4-Full but each transaction is
+limited to a single beat. The CSR module (\texttt{dmac\_csr}) in this design
+is an AXI4-Lite slave.
+
+\subsection{AXI4-Stream}
+
+AXI4-Stream is a unidirectional protocol for continuous data streaming with no
+concept of addresses~\cite{arm_axi_intro}. The producer (master) drives \texttt{TDATA},
+\texttt{TVALID}, \texttt{TLAST} and \texttt{TKEEP} towards the consumer
+(slave), while the consumer drives \texttt{TREADY} back as backpressure.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{AXI4-Stream signals.}
+  \begin{tabular}{|p{3cm}|p{10cm}|}
+    \hline
+    \textbf{Signal} & \textbf{Meaning}                        \\ \hline
+    \texttt{TDATA}  & Data payload                            \\ \hline
+    \texttt{TVALID} & Producer has valid data                 \\ \hline
+    \texttt{TREADY} & Consumer is ready to receive            \\ \hline
+    \texttt{TLAST}  & Last beat of a packet/frame             \\ \hline
+    \texttt{TKEEP}  & Which byte lanes are valid in this beat \\ \hline
+  \end{tabular}
+  \label{tab:axis-signals}
+\end{table}
+
+\emph{Handshake}: a transfer occurs when $\mathtt{TVALID} \wedge
+  \mathtt{TREADY}$ are both high in the same clock cycle.
+
+\emph{TLAST} plays a critical role in DMA design: the S2MM engine uses
+\texttt{TLAST} to detect end-of-data from the upstream source. If
+\texttt{TLAST} arrives before $\mathtt{HSIZE} \times \mathtt{VSIZE}$ bytes
+have been received, the engine reports a \texttt{LENERR} error.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig2-3_axi4stream.png}
+  \caption{AXI4-Stream channel structure.}
+  \label{fig:2-3}
+\end{figure}
+
+\subsubsection{Packet Semantics and TLAST}
+
+Unlike AXI4-Full, which structures data into burst transactions of up to 256
+beats with an explicit address, AXI4-Stream defines two levels of transfer
+granularity. A \emph{transfer} is a single data beat --- one clock cycle in
+which $\mathtt{TVALID} \wedge \mathtt{TREADY} = 1$. A \emph{packet} is a
+sequence of one or more consecutive transfers terminated by a cycle in which
+\texttt{TLAST\,=\,1}. In the context of image DMA, each complete video frame
+constitutes one packet: the MM2S engine asserts \texttt{TLAST} on the very
+last beat of $\mathtt{HSIZE} \times \mathtt{VSIZE}$ bytes, signalling to
+the downstream image-processing IP that the frame boundary has been reached.
+The IP can therefore detect the start of each new frame as any beat that
+follows a cycle with \texttt{TLAST\,=\,1}, without relying on a separate
+side-band framing signal.
+
+\subsubsection{Backpressure and the Role of the Stream FIFO}
+
+Because AXI4-Stream carries no address information, there is no mechanism for
+the producer to skip ahead or retry at a different location when the consumer
+is temporarily unable to receive data. The protocol relies entirely on
+backpressure: when the consumer asserts \texttt{TREADY\,=\,0}, the producer
+must hold \texttt{TVALID} and the current \texttt{TDATA} stable across clock
+edges until the consumer recovers. There is no built-in timeout; the link
+stalls indefinitely if the consumer never re-asserts \texttt{TREADY}. In the
+DMA design, DDR bursts arrive at a block-oriented, bursty rate dictated by
+the AXI4-Full memory controller, while the downstream processing IP consumes
+data one beat at a time at its own pace. The elastic stream FIFO
+(Section~\ref{sec:fifo}) absorbs this burst-to-stream rate mismatch, ensuring
+that \texttt{TVALID} is sustained continuously during frame transmission and
+that backpressure from the IP does not stall the memory-side burst channel.
+
+\subsubsection{Absence of an Address Channel}
+
+Streaming data does not carry a destination address because the consumer
+processes each beat in arrival order. Removing the AW and AR channels reduces
+the signal count from the thirty-plus wires of AXI4-Full to the five signals
+in Table~\ref{tab:axis-signals}, greatly simplifying the interface. The
+\texttt{TKEEP} signal provides per-byte validity flags, useful when the final
+transfer of a line contains fewer valid bytes than the bus width. In this
+design the data width is fixed at 32~bits and all transfers are aligned to
+4-byte boundaries, so \texttt{TKEEP} is effectively tied to \texttt{4'b1111}
+and is not actively decoded by the engines.
+
+\subsection{Comparison of the Three AXI Variants}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Comparison of AXI4-Full, AXI4-Lite and AXI4-Stream.}
+  \begin{tabular}{|p{3cm}|p{3.2cm}|p{3.2cm}|p{3.2cm}|}
+    \hline
+    \textbf{Criterion} & \textbf{AXI4-Full} & \textbf{AXI4-Lite} & \textbf{AXI4-Stream} \\ \hline
+    Number of channels & 5 (AW/W/B/AR/R)    & 5                  & 1                    \\ \hline
+    Address            & Yes                & Yes                & No                   \\ \hline
+    Burst              & Supported          & No                 & N/A (continuous)     \\ \hline
+    Backpressure       & Yes (valid/ready)  & Yes                & Yes (TREADY)         \\ \hline
+    Use case           & Memory, high-BW    & CSR, registers     & Data pipeline        \\ \hline
+    In this design     & M\_AXI\_MM2S/S2MM  & S\_AXI\_LITE       & M/S\_AXIS\_MM2S/S2MM \\ \hline
+  \end{tabular}
+  \label{tab:axi-compare}
+\end{table}
+
+\subsection{The 4KB Boundary Constraint}
+\label{subsec:4kb-intro}
+
+The AXI4 specification mandates that a burst must not cross a 4KB
+boundary (4096~bytes)~\cite{arm_axi}. This simplifies the interconnect design
+since each burst only needs to reference at most one page in the physical
+address map.
+
+As an example of a violation, a burst starting at address \texttt{0x00000FF0}
+of 16 beats $\times$ 4 bytes $=$ 64 bytes would end at address \texttt{0x0000102F},
+crossing the \texttt{0x1000} (4KB) boundary and thereby violating the AXI4
+specification.
+
+To comply with this constraint, the design includes the
+\texttt{addr\_prep\_4kb} module, which automatically computes the maximum
+valid burst length before each transaction. The algorithm is described in
+detail in Section~\ref{sec:addr-prep}.
+
+% =====================================================================
+\section{DMA CONTROLLER THEORY}
+\label{sec:dma-theory}
+
+\subsection{What is DMA and Why is it Needed}
+
+DMA (Direct Memory Access) is a mechanism that allows a dedicated peripheral
+or controller to transfer data directly between memory and I/O devices without
+CPU intervention~\cite{wadekar2011universal}. The CPU only needs to configure the
+parameters and receive an interrupt upon completion. DMA controllers are a
+fundamental building block of modern SoCs precisely because they remove this
+data-movement load from the processor~\cite{bhagwat2025dma}.
+
+\paragraph{Comparison of two data transfer methods.}
+With the programmed-I/O (PIO) method, the CPU reads each word from memory into
+a register and then writes it to the peripheral, costing $N \times (\text{load}
+  + \text{store})$ cycles while keeping the CPU fully occupied during the
+transfer. With the DMA method, the CPU only configures the DMA (address, size)
+and issues a start command, after which the DMA autonomously transfers the $N$
+words over the bus and raises an interrupt on completion, freeing the CPU to do
+other work~\cite{wadekar2011universal}.
+
+\paragraph{Benefits in FPGA image-processing applications.}
+In real-time multimedia and image-processing systems the volume of pixel data,
+rather than the computation, frequently dominates the workload, so the transfer
+is delegated to a DMA engine to sustain the required throughput~\cite{yu2007mdmac,
+  bovik2005handbook}.
+\begin{itemize}
+  \item An HD frame ($1920\times1080$, 32-bit) $\approx 8$~MB/frame.
+  \item At 30~fps $\rightarrow \approx 240$~MB/s continuous bandwidth.
+  \item The CPU cannot handle this via PIO; DMA offloads the entire transfer.
+\end{itemize}
+
+\subsection{DMA Classification}
+
+\subsubsection{Simple DMA (used in this design)}
+
+Transfers a contiguous block of data from a source address to a destination
+address. The parameters are the source/destination address and the transfer
+size in bytes; the CPU reconfigures the engine after each frame.
+
+\subsubsection{Scatter-Gather DMA}
+
+Uses a descriptor table in memory. Each descriptor specifies a non-contiguous
+data segment. This is suitable for fragmented data transfers but is more
+complex. Descriptor-based scatter-gather is offered by feature-rich commercial
+cores such as the Xilinx AXI~DMA~\cite{xilinx_pg021}; the additional logic and
+configuration overhead, however, can be unattractive for resource-constrained
+embedded nodes, which favour a smaller fixed-function engine~\cite{bhagwat2025dma}.
+
+This design uses Simple DMA because:
+\begin{itemize}
+  \item Image frames in DDR are stored contiguously or with a fixed stride.
+  \item The 2D structure (HSIZE/VSIZE/STRIDE) is sufficient to describe any standard frame buffer.
+  \item It has lower complexity, appropriate for a graduation thesis.
+\end{itemize}
+
+\subsection{2D DMA and Image-Frame Addressing}
+
+\subsubsection{The 2D DMA Concept}
+
+Dedicated two-dimensional DMA engines that understand image geometry have been
+shown to transfer image blocks substantially faster than one-dimensional designs
+that move the same region row by row~\cite{yu2007mdmac}. In most image-processing
+systems, data stored in DDR is not always laid out as
+perfectly sequential pixels. Frame buffers typically have a stride
+--- the byte distance from the start of one row to the start of the next ---
+that is larger than the actual image width. For example, a $640\times480$
+image with a 4096-byte stride and 32-bit pixels has $\mathtt{HSIZE} = 640
+  \times 4 = 2560$~bytes per row, $\mathtt{VSIZE} = 480$~rows, and
+$\mathtt{STRIDE} = 4096$~bytes (1536 padding bytes per row). The useful data
+is $2560 \times 480 = 1.2$~MB, while the memory footprint is $4096 \times 480
+  = 1.87$~MB.
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig2-4_2d_frame.png}
+  \caption{2D image frame with HSIZE, VSIZE and STRIDE.}
+  \label{fig:2-4}
+\end{figure}
+
+\subsubsection{Three Core Parameters}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{The three core 2D-DMA geometry parameters.}
+  \begin{tabular}{|p{2.5cm}|p{4.5cm}|p{6cm}|}
+    \hline
+    \textbf{Parameter} & \textbf{Register}           & \textbf{Meaning}                                    \\ \hline
+    HSIZE              & MM2S\_HSIZE / S2MM\_HSIZE   & Useful bytes per row                                \\ \hline
+    VSIZE              & MM2S\_VSIZE / S2MM\_VSIZE   & Number of rows per frame                            \\ \hline
+    STRIDE             & MM2S\_STRIDE / S2MM\_STRIDE & Bytes from start of row $N$ to start of row $N{+}1$ \\ \hline
+  \end{tabular}
+  \label{tab:2d-params}
+\end{table}
+
+When $\mathtt{STRIDE} = \mathtt{HSIZE}$ the frame buffer is contiguous in
+memory (no padding). When $\mathtt{STRIDE} > \mathtt{HSIZE}$ the frame buffer
+has padding and the DMA automatically skips the padding region.
+
+\subsubsection{2D Addressing Formulae}
+
+The start address of row $i$, the address of byte $j$ in row $i$, and the total
+amount of useful data are given by Eq.~(\ref{eq:line-addr}),
+Eq.~(\ref{eq:byte-addr}) and Eq.~(\ref{eq:total-bytes}):
+\begin{equation}
+  \mathrm{line\_addr}[i] = \mathrm{base\_addr} + i \times \mathrm{STRIDE}
+  \label{eq:line-addr}
+\end{equation}
+\begin{equation}
+  \mathrm{addr}[i][j] = \mathrm{base\_addr} + i \times \mathrm{STRIDE} + j
+  \label{eq:byte-addr}
+\end{equation}
+\begin{equation}
+  \mathrm{total} = \mathrm{HSIZE} \times \mathrm{VSIZE}\ \text{bytes}
+  \label{eq:total-bytes}
+\end{equation}
+
+\subsection{MM2S and S2MM Channels}
+
+\subsubsection{MM2S (Memory-to-Stream)}
+
+Data flow: reads from DDR $\rightarrow$ outputs on AXI4-Stream:
+\begin{itemize}
+  \item Source: input image frame in DDR (from camera, file, or pre-processed data).
+  \item Destination: image-processing IP (resize, filter, codec) receiving via M\_AXIS\_MM2S.
+  \item AXI master: read master (uses AR/R channels only).
+\end{itemize}
+The data path is: DDR $\rightarrow$ AXI read $\rightarrow$ \texttt{mm2s\_engine}
+$\rightarrow$ FIFO $\rightarrow$ M\_AXIS\_MM2S $\rightarrow$ processing IP.
+
+\subsubsection{S2MM (Stream-to-Memory)}
+
+Data flow: receives from AXI4-Stream $\rightarrow$ writes to DDR:
+\begin{itemize}
+  \item Source: image-processing IP outputs results via S\_AXIS\_S2MM.
+  \item Destination: result frame buffer in DDR (for display or further processing).
+  \item AXI master: write master (uses AW/W/B channels).
+\end{itemize}
+The data path is: processing IP $\rightarrow$ S\_AXIS\_S2MM $\rightarrow$ FIFO
+$\rightarrow$ \texttt{s2mm\_engine} $\rightarrow$ AXI write $\rightarrow$ DDR.
+
+\subsubsection{Parallel Operation}
+
+The MM2S and S2MM channels operate completely independently and can
+run simultaneously. In an image-processing pipeline:
+\begin{enumerate}
+  \item MM2S reads frame $N$ from DDR and sends it to the IP.
+  \item The IP processes frame $N$ and returns results via S2MM.
+  \item S2MM writes the results of frame $N$ to DDR.
+  \item Meanwhile MM2S may have already started reading frame $N{+}1$ (circular mode).
+\end{enumerate}
+
+\subsection{Interrupt on Completion (IOC) and W1C}
+
+\subsubsection{Interrupt Mechanism}
+
+After the engine completes the transfer of a full frame, it asserts the
+one-cycle \texttt{stat\_ioc} pulse (Interrupt on Completion). The CSR captures
+this pulse into a sticky bit in the status register (DMASR[12]), and if the
+corresponding enable bit is set (DMACR[12]), the \texttt{irq} signal is
+asserted to the CPU. The chain is: frame done $\rightarrow$ \texttt{stat\_ioc}
+pulse $\rightarrow$ DMASR[IOC]$=1$ $\rightarrow$ (if IOC\_IRQ\_EN$=1$)
+$\rightarrow$ \texttt{irq}$=1$ $\rightarrow$ CPU ISR.
+
+\subsubsection{W1C (Write-1-to-Clear)}
+
+The error and IOC bits in DMASR are W1C type: the CPU must write
+\texttt{1} to the bit to clear it; writing \texttt{0} has no effect. In its
+interrupt service routine the CPU reads DMASR to identify the cause, writes
+\texttt{1} to the relevant bit to clear the flag, and the \texttt{irq} signal
+automatically de-asserts.
+
+The design handles the race condition: if the engine simultaneously asserts a
+new \texttt{stat\_ioc} pulse while the CPU is clearing the bit, the new pulse
+is not lost (set wins over clear).
+
+\subsection{Circular Mode (Auto-Restart)}
+
+\subsubsection{The Problem with Single-Shot Mode}
+
+In video streaming (30/60~fps), after each frame the CPU must: (1)~receive the
+IOC interrupt, (2)~check status, (3)~reconfigure the address (if needed), and
+(4)~write DMACR[RS]$=1$ to start the next frame. This latency can cause frame
+drops at high frame rates.
+
+\subsubsection{Circular Mode Solves the Problem}
+
+When $\mathtt{DMACR[CIRCULAR\_EN]}=1$:
+\begin{itemize}
+  \item The engine automatically reloads the frame address and size upon completion.
+  \item It does not return to \texttt{ST\_IDLE}; no CPU intervention is needed between frames.
+  \item \texttt{stat\_ioc} still pulses every frame, so the CPU still receives an interrupt to monitor progress.
+  \item It only requires \texttt{run} (DMACR[RS]) to remain asserted.
+\end{itemize}
+
+To exit circular mode, the CPU writes $\mathtt{DMACR[RS]}=0$. The engine
+completes the current frame and then halts at \texttt{ST\_IDLE}.
+
+\subsection{Error Flags and Classification}
+
+Reporting transfer faults back to software is increasingly important for reliable
+embedded operation, which has motivated DMA designs that integrate explicit error
+detection and reporting~\cite{bhagwat2025dma}. The controller in this thesis
+classifies completion and error conditions through its status register, as listed
+in Table~\ref{tab:error-flags}.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Error and completion flags.}
+  \begin{tabular}{|p{1.8cm}|p{1.8cm}|p{6.4cm}|p{2.5cm}|}
+    \hline
+    \textbf{Flag} & \textbf{DMASR Bit} & \textbf{Cause}                                                         & \textbf{Channel} \\ \hline
+    IOC           & [12]               & Frame completed normally                                               & MM2S, S2MM       \\ \hline
+    DECERR        & [14]               & AXI slave returned DECERR (invalid address)                            & MM2S, S2MM       \\ \hline
+    SLVERR        & [15]               & AXI slave returned SLVERR (internal slave error)                       & MM2S, S2MM       \\ \hline
+    LENERR        & [16]               & Stream tlast arrived too early ($<\mathrm{HSIZE}\times\mathrm{VSIZE}$) & S2MM only        \\ \hline
+  \end{tabular}
+  \label{tab:error-flags}
+\end{table}
+
+All error flags are W1C and can generate an interrupt if \texttt{ERR\_IRQ\_EN}
+(DMACR[14]) is set.
+

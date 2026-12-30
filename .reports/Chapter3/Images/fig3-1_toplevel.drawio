@@ -1,0 +1,74 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="fig3-1" name="fig3-1_toplevel">
+    <mxGraphModel dx="1000" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="650" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="top" value="axi_dmac_top" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=13;fontStyle=1;dashed=1;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="200" y="60" width="560" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="csr" value="dmac_csr&lt;br&gt;(AXI4-Lite CSR)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="110" width="150" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="mm2s" value="mm2s_engine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;fontStyle=1;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="450" y="110" width="270" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="mm2sPrep" value="addr_prep_4kb" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="470" y="205" width="115" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="mm2sFifo" value="axi_stream_fifo" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="600" y="205" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s2mm" value="s2mm_engine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;fontColor=#000000;fontSize=12;fontStyle=1;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="450" y="350" width="270" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="s2mmPrep" value="addr_prep_4kb" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="470" y="445" width="115" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="s2mmFifo" value="axi_stream_fifo" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="600" y="445" width="105" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="eLite" value="S_AXI_LITE&lt;br&gt;(from CPU)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" target="csr">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="137" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eIrq" value="irq (to CPU)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;exitX=0;exitY=0.7;exitDx=0;exitDy=0;" edge="1" parent="1" source="csr">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="173" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eCfg1" value="cfg_* / stat_*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="csr" target="mm2s">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eCfg2" value="cfg_* / stat_*" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="csr" target="s2mm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="315" y="401" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eMaxiR" value="M_AXI_MM2S&lt;br&gt;(DDR read)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.3;exitDx=0;exitDy=0;" edge="1" parent="1" source="mm2s">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="161" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eAxisOut" value="M_AXIS_MM2S&lt;br&gt;(to processing IP)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.75;exitDx=0;exitDy=0;" edge="1" parent="1" source="mm2s">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="238" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eMaxiW" value="M_AXI_S2MM&lt;br&gt;(DDR write)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;exitX=1;exitY=0.3;exitDx=0;exitDy=0;" edge="1" parent="1" source="s2mm">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="401" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eAxisIn" value="S_AXIS_S2MM&lt;br&gt;(from processing IP)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" target="s2mm">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="900" y="478" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

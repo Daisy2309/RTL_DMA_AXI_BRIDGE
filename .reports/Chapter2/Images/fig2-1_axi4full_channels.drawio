@@ -1,0 +1,34 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="fig2-1" name="fig2-1_axi4full_channels">
+    <mxGraphModel dx="900" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="550" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="master" value="AXI Master" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=13;fontStyle=1;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="150" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="slave" value="AXI Slave" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=13;fontStyle=1;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="640" y="60" width="150" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="eAW" value="Write Address (AW)&lt;br&gt;AWADDR, AWLEN, AWSIZE, AWBURST" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.1;exitDx=0;exitDy=0;entryX=0;entryY=0.1;entryDx=0;entryDy=0;" edge="1" parent="1" source="master" target="slave">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eW" value="Write Data (W)&lt;br&gt;WDATA, WSTRB, WLAST" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" edge="1" parent="1" source="master" target="slave">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eB" value="Write Response (B)&lt;br&gt;BRESP" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="slave" target="master">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eAR" value="Read Address (AR)&lt;br&gt;ARADDR, ARLEN, ARSIZE, ARBURST" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" edge="1" parent="1" source="master" target="slave">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eR" value="Read Data (R)&lt;br&gt;RDATA, RRESP, RLAST" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;exitX=0;exitY=0.9;exitDx=0;exitDy=0;entryX=1;entryY=0.9;entryDx=0;entryDy=0;" edge="1" parent="1" source="slave" target="master">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" value="Every channel uses the VALID / READY handshake" style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=11;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="275" y="480" width="300" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

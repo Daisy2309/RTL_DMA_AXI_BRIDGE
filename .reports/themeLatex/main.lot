@@ -1,0 +1,51 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Programmable-logic resources of the target device (\texttt {xc7z020clg484-1}).}}{7}{table.2.1}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces AXI variants used in the design.}}{8}{table.2.2}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces AXI burst control signals.}}{10}{table.2.3}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces AXI response codes.}}{11}{table.2.4}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces AXI4-Full versus AXI4-Lite.}}{11}{table.2.5}%
+\contentsline {table}{\numberline {2.6}{\ignorespaces AXI4-Stream signals.}}{12}{table.2.6}%
+\contentsline {table}{\numberline {2.7}{\ignorespaces Comparison of AXI4-Full, AXI4-Lite and AXI4-Stream.}}{13}{table.2.7}%
+\contentsline {table}{\numberline {2.8}{\ignorespaces The three core 2D-DMA geometry parameters.}}{16}{table.2.8}%
+\contentsline {table}{\numberline {2.9}{\ignorespaces Error and completion flags.}}{19}{table.2.9}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces System design parameters.}}{21}{table.3.1}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Interface descriptions.}}{21}{table.3.2}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Clock and reset connections in \texttt {axi\_dmac\_top}.}}{23}{table.3.3}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Complete register map.}}{25}{table.3.4}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces MM2S\_DMACR bit fields.}}{26}{table.3.5}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces MM2S\_DMASR bit fields (W1C).}}{26}{table.3.6}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces S2MM\_DMASR additional bit field (LENERR).}}{26}{table.3.7}%
+\contentsline {table}{\numberline {3.8}{\ignorespaces mm2s\_engine parameters.}}{30}{table.3.8}%
+\contentsline {table}{\numberline {3.9}{\ignorespaces mm2s\_engine key ports.}}{31}{table.3.9}%
+\contentsline {table}{\numberline {3.10}{\ignorespaces mm2s\_engine FSM state descriptions.}}{32}{table.3.10}%
+\contentsline {table}{\numberline {3.11}{\ignorespaces S2MM-specific ports (relative to MM2S).}}{35}{table.3.11}%
+\contentsline {table}{\numberline {3.12}{\ignorespaces s2mm\_engine FSM state descriptions.}}{36}{table.3.12}%
+\contentsline {table}{\numberline {3.13}{\ignorespaces LENERR detection scenarios.}}{39}{table.3.13}%
+\contentsline {table}{\numberline {3.14}{\ignorespaces MM2S versus S2MM feature comparison.}}{40}{table.3.14}%
+\contentsline {table}{\numberline {3.15}{\ignorespaces addr\_prep\_4kb parameters.}}{40}{table.3.15}%
+\contentsline {table}{\numberline {3.16}{\ignorespaces addr\_prep\_4kb interface.}}{41}{table.3.16}%
+\contentsline {table}{\numberline {3.17}{\ignorespaces Numerical examples for the 4KB clamp computation ($\mathrm {MAX\_BURST}=16$).}}{43}{table.3.17}%
+\contentsline {table}{\numberline {3.18}{\ignorespaces axi\_stream\_fifo parameters.}}{45}{table.3.18}%
+\contentsline {table}{\numberline {3.19}{\ignorespaces axi\_stream\_fifo interface signals.}}{46}{table.3.19}%
+\contentsline {table}{\numberline {3.20}{\ignorespaces Summary of key signal paths.}}{56}{table.3.20}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Bus-functional-model roles used across the testbenches.}}{59}{table.4.1}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces AXI interface protocol verification coverage across the test suite.}}{60}{table.4.2}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Simulation environment parameters.}}{61}{table.4.3}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces \texttt {tb\_axi\_stream\_fifo} test case summary (7 test cases, all PASS).}}{62}{table.4.4}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces \texttt {tb\_dmac\_csr} test case summary (5 test cases, all PASS).}}{65}{table.4.5}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces \texttt {tb\_s2mm\_engine} test case summary (5 test cases, all PASS).}}{69}{table.4.6}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces \texttt {tb\_mm2s\_engine} test case summary (6 test cases, all PASS).}}{72}{table.4.7}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces MM2S engine FSM states.}}{75}{table.4.8}%
+\contentsline {table}{\numberline {4.9}{\ignorespaces \texttt {tb\_axi\_dmac\_top} integration test summary (4 test cases, all PASS).}}{76}{table.4.9}%
+\contentsline {table}{\numberline {4.10}{\ignorespaces Synthesis/implementation target.}}{79}{table.4.10}%
+\contentsline {table}{\numberline {4.11}{\ignorespaces Post-route resource utilisation (design\_bram validation system, \texttt {MAX\_BURST}=256).}}{79}{table.4.11}%
+\contentsline {table}{\numberline {4.12}{\ignorespaces Post-route timing closure summary.}}{80}{table.4.12}%
+\contentsline {table}{\numberline {4.13}{\ignorespaces Bandwidth requirements for representative image-processing workloads vs.\ achievable DMA throughput (MAX\_BURST=256, DATA\_WIDTH=32).}}{81}{table.4.13}%
+\contentsline {table}{\numberline {4.14}{\ignorespaces Feature comparison with the Xilinx AXI DMA~\cite {xilinx_pg021} and AXI VDMA~\cite {xilinx_pg020} cores.}}{82}{table.4.14}%
+\contentsline {table}{\numberline {4.15}{\ignorespaces IO constraint assignments (ZedBoard standalone validation).}}{83}{table.4.15}%
+\contentsline {table}{\numberline {4.16}{\ignorespaces Post-route power estimate (design\_bram validation system).}}{84}{table.4.16}%
+\contentsline {table}{\numberline {4.17}{\ignorespaces AXI interfaces of the packaged IP.}}{84}{table.4.17}%
+\addvspace {10\p@ }

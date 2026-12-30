@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit(sources_1/new/*.v)",
+      "Edit(sim_1/new/*.v)",
+      "Edit(tcl/*.tcl)",
+      "Edit(CLAUDE.md)",
+      "Write(sources_1/new/*.v)",
+      "Write(sim_1/new/*.v)",
+      "Write(tcl/*.tcl)"
+    ]
+  }
+}

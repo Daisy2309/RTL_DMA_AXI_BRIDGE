@@ -1,0 +1,77 @@
+{
+  "design": {
+    "design_info": {
+      "boundary_crc": "0x0",
+      "device": "xc7z020clg484-1",
+      "gen_directory": "../../../../DMA_MM_S_BRIGDE.gen/sources_1/bd/design_1",
+      "name": "design_1",
+      "rev_ctrl_bd_flag": "RevCtrlBdOff",
+      "synth_flow_mode": "Hierarchical",
+      "tool_version": "2025.1"
+    },
+    "design_tree": {
+      "axi_dmac_top_0": ""
+    },
+    "components": {
+      "axi_dmac_top_0": {
+        "vlnv": "LVTN:dma:axi_dmac_top:1.0",
+        "ip_revision": "5",
+        "xci_name": "design_1_axi_dmac_top_0_0",
+        "xci_path": "ip\\design_1_axi_dmac_top_0_0_1\\design_1_axi_dmac_top_0_0.xci",
+        "inst_hier_path": "axi_dmac_top_0",
+        "has_run_ip_tcl": "true",
+        "interface_ports": {
+          "m_axi_mm2s": {
+            "bd_attributes": {
+              "TYPE": {
+                "value": "END_POINT",
+                "value_src": "auto"
+              }
+            },
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "mode": "Master",
+            "address_space_ref": "m_axi_mm2s",
+            "base_address": {
+              "minimum": "0x00000000",
+              "maximum": "0xFFFFFFFF",
+              "width": "32"
+            }
+          },
+          "m_axi_s2mm": {
+            "bd_attributes": {
+              "TYPE": {
+                "value": "END_POINT",
+                "value_src": "auto"
+              }
+            },
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "mode": "Master",
+            "address_space_ref": "m_axi_s2mm",
+            "base_address": {
+              "minimum": "0x00000000",
+              "maximum": "0xFFFFFFFF",
+              "width": "32"
+            }
+          },
+          "s_axil": {
+            "vlnv": "xilinx.com:interface:aximm_rtl:1.0",
+            "mode": "Slave",
+            "memory_map_ref": "s_axil"
+          }
+        },
+        "addressing": {
+          "address_spaces": {
+            "m_axi_mm2s": {
+              "range": "4G",
+              "width": "32"
+            },
+            "m_axi_s2mm": {
+              "range": "4G",
+              "width": "32"
+            }
+          }
+        }
+      }
+    }
+  }
+}

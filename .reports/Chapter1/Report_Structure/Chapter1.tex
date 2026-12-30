@@ -1,0 +1,206 @@
+% !TEX root = ./Chapter1_preview.tex
+\chapter{INTRODUCTION}
+\label{chap:intro}
+
+% =====================================================================
+\section{MOTIVATION}
+\label{sec:intro-motivation}
+
+Embedded image-processing systems are increasingly deployed at the
+\emph{edge} --- in cameras, drones, industrial inspection units and
+driver-assistance modules --- where video frames must be analysed locally,
+under tight latency and power budgets, instead of being streamed to a remote
+server. Field-programmable gate arrays (FPGAs) and the System-on-Chip (SoC)
+devices that embed them are a natural fit for such workloads: their spatial
+parallelism and deterministic timing allow a pixel pipeline to sustain
+real-time throughput at a fraction of the energy of a general-purpose
+processor.
+
+In these systems the computation is rarely the bottleneck; the \emph{movement
+of data} is. Image frames reside in external DDR memory, while the
+processing logic consumes and produces continuous pixel streams inside the
+programmable fabric. A single high-definition frame ($1920\times1080$ pixels,
+32~bits each) already occupies on the order of 8~MB, and sustaining a video
+frame rate turns this into a continuous, multi-hundred-megabyte-per-second
+transfer between memory and the pipeline. If a processor were to copy this
+data word by word through programmed I/O, it would be fully occupied by the
+transfer alone and could not meet real-time deadlines.
+
+A \textbf{Direct Memory Access (DMA)} controller resolves this tension by
+moving data between memory and the streaming data-path autonomously, leaving
+the processor free to perform control tasks and signalling completion through
+an interrupt. For two-dimensional image data the controller must additionally
+understand the \emph{geometry} of a frame buffer --- its line width, line
+count and the memory stride between successive lines --- so that it can fetch
+or store a rectangular region embedded in a larger memory layout. This thesis
+addresses exactly this need: the design, verification and FPGA implementation
+of a compact, parameterizable, dual-channel AXI DMA controller tailored to
+edge image-processing pipelines.
+
+% =====================================================================
+\section{OBJECTIVES}
+\label{sec:objectives}
+
+The objective of this thesis is to design, verify and implement on an FPGA a
+basic but complete DMA controller suitable for two-dimensional image-frame
+transfer in an edge image-processing system. The work is broken down into the
+following concrete goals:
+
+\begin{enumerate}
+  \item \textbf{Dual-channel architecture.} Provide two independent channels
+        --- Memory-to-Stream (MM2S), which reads a frame from DDR and emits it
+        as an AXI4-Stream, and Stream-to-Memory (S2MM), which receives an
+        AXI4-Stream and writes it back to DDR --- that can operate
+        simultaneously to support a read--process--write pipeline.
+  \item \textbf{Two-dimensional addressing.} Describe any standard frame buffer
+        with three geometry parameters (horizontal size, vertical size and
+        memory stride) so that rectangular images with row padding are
+        transferred correctly.
+  \item \textbf{AXI4 compliance.} Implement AXI4-Full master interfaces to DDR,
+        an AXI4-Lite slave for software control, and AXI4-Stream interfaces to
+        the processing IP, while respecting the AXI4 4KB burst-boundary rule.
+  \item \textbf{Software-visible control.} Expose a control/status register
+        (CSR) map with run/reset control, interrupt-on-completion, write-1-to-clear
+        status and error flags, and an optional circular (auto-restart) mode for
+        continuous video.
+  \item \textbf{Parameterizable, synthesizable RTL.} Write the design in
+      Verilog (IEEE 1364-2005) with configurable address width, data width, maximum burst
+        length and FIFO depth (default $32/32/256/512$), targeting a clock
+        frequency of 100~MHz on a Xilinx Zynq-7000 device.
+  \item \textbf{Functional verification.} Validate the four main RTL blocks
+        directly and the integrated system end-to-end through self-checking
+        simulation testbenches, with helper blocks exercised through those
+        scenarios.
+  \item \textbf{FPGA implementation and packaging.} Synthesise and implement the
+        design, confirm timing, utilisation, power and design-rule cleanliness,
+        and package the result as a reusable Vivado IP.
+  \item \textbf{Analytical performance evaluation.} Evaluate the achievable
+        transfer bandwidth analytically from the implemented design parameters,
+        check it against full-HD video workload requirements, and position the
+        controller against the vendor reference cores (Xilinx AXI DMA and AXI
+        VDMA) through a feature-level comparison; measured on-board
+        benchmarking is left as future work.
+\end{enumerate}
+
+% =====================================================================
+\section{RELATED WORK}
+\label{sec:related-work}
+
+DMA engines are a standard building block of modern SoCs, and AMBA~AXI has
+become the dominant on-chip interconnect for connecting them to memory and
+peripherals~\cite{arm_axi}. On Xilinx platforms two soft-IP cores are
+representative of the design space that this thesis targets.
+
+The \textbf{Xilinx AXI~DMA} core~\cite{xilinx_pg021} provides high-bandwidth
+DMA between AXI4 memory-mapped space and an AXI4-Stream, in both register-direct
+(``simple'') and scatter-gather modes. It is highly configurable but is oriented
+towards generic one-dimensional buffer transfer; two-dimensional frames must be
+managed by software issuing one transfer per line, or by additional logic.
+
+The \textbf{Xilinx AXI~Video~DMA (VDMA)} core~\cite{xilinx_pg020} is dedicated
+to video: it natively understands a two-dimensional frame with horizontal size,
+vertical size and stride, and supports multiple frame buffers with
+genlock/auto-restart for continuous streaming. It is feature-rich --- and
+correspondingly heavy in logic and configuration --- which can be more than an
+edge node with a single fixed pipeline requires.
+
+Both cores are closed, vendor-specific, and expose a large parameter and
+register surface. The contribution of this thesis is a \emph{compact, fully
+open, and easily understood} alternative that retains the features essential for
+edge image processing --- native 2D addressing, dual independent channels,
+interrupt and error reporting, and circular auto-restart --- in a small,
+parameterizable Verilog (IEEE 1364-2005) design. An analytical bandwidth evaluation and a
+feature-level comparison against the two vendor cores are presented in
+Chapter~\ref{chap:dma-verif}; a measured, on-board comparison of throughput
+and latency is identified as future work.
+
+% =====================================================================
+\section{SCOPE AND LIMITATIONS}
+\label{sec:scope}
+
+To keep the design tractable for a graduation thesis while remaining useful,
+the following scope is adopted:
+
+\begin{itemize}
+  \item \textbf{Simple DMA.} Each channel is configured directly through its
+        registers for one frame at a time; scatter-gather descriptor chains are
+        not implemented (Section~\ref{sec:dma-theory} motivates this choice).
+  \item \textbf{Single clock domain.} All blocks share one clock; the
+        clock-domain-crossing infrastructure is present but unused in the
+        delivered configuration.
+  \item \textbf{Fixed beat size.} The data-path transfers 32-bit beats
+        (4~bytes) with incrementing AXI bursts; data-width conversion and
+        unaligned beat sizes are out of scope.
+  \item \textbf{Target technology.} The design targets Xilinx 7-series /
+        Zynq-7000 FPGAs and is validated on the \texttt{xc7z020} device; it is
+        not optimised for, or verified on, other vendors or an ASIC flow.
+  \item \textbf{Simulation-based validation.} The design is validated by
+        functional simulation (Vivado xsim) and by post-route static sign-off
+        --- timing, utilisation, power and design-rule analysis --- in Vivado.
+      Runtime measurement on a physical board is out of scope for the current
+      thesis schedule; the delivered work therefore stops at simulation and
+      post-route static sign-off, and on-board measurement is identified as
+      future work
+        (Chapter~\ref{chap:conclusion}).
+  \item \textbf{Out of scope.} Advanced AXI4 features such as out-of-order
+        transactions, transaction interleaving, and more than two channels are
+        not addressed.
+\end{itemize}
+
+% =====================================================================
+\section{RESEARCH METHODOLOGY}
+\label{sec:methodology}
+
+The thesis follows a standard digital-design and verification flow:
+
+\begin{enumerate}
+      \item \textbf{RTL design.} The controller is written in Verilog (IEEE 1364-2005) as a set
+        of modular blocks --- a top-level integrator, an AXI4-Lite CSR, the MM2S
+        and S2MM engines, a 4KB-boundary burst splitter, and an AXI4-Stream
+        FIFO --- each with finite-state-machine control.
+  \item \textbf{Functional verification.} Four dedicated self-checking unit
+        testbenches exercise the stream FIFO, the CSR block, and the MM2S and
+        S2MM engines directly, while the integrated system is verified end-to-end
+        in the Vivado simulator (xsim), checking transferred data, interrupt and
+        status behaviour, and error handling. The helper blocks are covered
+        indirectly through these scenarios.
+  \item \textbf{Synthesis and implementation.} The design is synthesised and
+        implemented in Vivado, after which timing (WNS/TNS), resource
+        utilisation, power, and design-rule (DRC) results are analysed against
+        the design targets.
+  \item \textbf{IP packaging.} The verified design is packaged into the Vivado
+        IP catalogue with its five AXI interfaces, so that it can be reused as a
+        block in a larger system.
+  \item \textbf{Analytical evaluation.} Finally, the controller's achievable
+        bandwidth is evaluated analytically against full-HD video workload
+        requirements, and the design is compared with the Xilinx AXI DMA and
+        AXI VDMA cores at the feature level, based on their published
+        documentation.
+\end{enumerate}
+
+% =====================================================================
+\section{THESIS OUTLINE}
+\label{sec:outline}
+
+The remainder of this thesis is organised as follows:
+
+\begin{itemize}
+  \item \textbf{Chapter~\ref{chap:theory} --- Theoretical Foundations.}
+        Reviews the FPGA/SoC platform, the AMBA~AXI protocol family
+        (AXI4-Full, AXI4-Lite and AXI4-Stream), and the theory of DMA,
+        including two-dimensional frame addressing, interrupts and error
+        handling, and circular mode.
+  \item \textbf{Chapter~\ref{chap:dma-microarch} --- Micro-architecture
+        Design.} Presents the complete micro-architecture: the overall system
+        architecture, the CSR block, the MM2S and S2MM engines, the
+        4KB-boundary splitter and the stream FIFO, down to register-transfer
+        level.
+  \item \textbf{Chapter~\ref{chap:dma-verif} --- Functional Verification and
+        FPGA Implementation.} Describes the simulation environment and
+        testbenches, the verification results, and the synthesis and
+        implementation outcomes on the target device, together with an
+        analytical performance evaluation and a comparison with the vendor
+        DMA cores.
+  \item \textbf{Chapter 5 --- Conclusion.} Summarises the contributions,
+        discusses limitations, and outlines directions for future work.
+\end{itemize}

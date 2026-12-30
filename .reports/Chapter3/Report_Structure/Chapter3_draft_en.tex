@@ -1,0 +1,2607 @@
+% =====================================================================
+%  Chapter 3 — Micro-Architecture Design and Detailed Block Diagram
+%               of the AXI DMA Controller
+%
+%  This file is written so that it can either be compiled stand-alone
+%  (uncomment the \documentclass ... \begin{document} block below) or
+%  be \input / \include'd into a larger thesis document that already
+%  loads the required packages.
+%
+%  Required packages (load these in the main thesis preamble if you
+%  \input this file):
+%     \usepackage[utf8]{inputenc}
+%     \usepackage[T1]{fontenc}
+%     \usepackage{graphicx}
+%     \usepackage{booktabs}
+%     \usepackage{longtable}
+%     \usepackage{array}
+%     \usepackage{amsmath}
+%     \usepackage{listings}
+%     \usepackage{xcolor}
+%     \usepackage{hyperref}
+%     \usepackage{textcomp}
+% =====================================================================
+
+% ----------- STAND-ALONE PREAMBLE (uncomment to compile alone) -------
+\documentclass[11pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{textcomp}
+\usepackage[hidelinks]{hyperref}
+
+% --- Colours for code listings ---
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codegreen}{rgb}{0,0.5,0}
+\definecolor{codeblue}{rgb}{0.0,0.0,0.6}
+\definecolor{codebg}{rgb}{0.97,0.97,0.97}
+
+% --- Verilog listing style ---
+\lstdefinestyle{verilog}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codeblue}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codegreen},
+    numberstyle=\tiny\color{codegray},
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    frame=single,
+    rulecolor=\color{codegray},
+    tabsize=2,
+    columns=fullflexible,
+    keepspaces=true,
+    morekeywords={module,endmodule,input,output,inout,wire,reg,assign,
+        always,posedge,negedge,begin,end,if,else,localparam,parameter,
+        case,endcase,default,logic}
+}
+
+% --- Plain monospaced style for ASCII block diagrams / timing charts ---
+\lstdefinestyle{ascii}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=false,
+    frame=single,
+    rulecolor=\color{codegray},
+    columns=fullflexible,
+    keepspaces=true,
+    tabsize=2
+}
+
+\lstset{style=verilog}
+
+% Search path for the rendered figure files (PNG/PDF).
+% Adjust if you \input this chapter from a different working directory.
+\graphicspath{{Chapter3/Images/}{Images/}{./}}
+
+% Convenience macro for placeholder figures
+\newcommand{\figplaceholder}[2]{%
+    \begin{figure}[htbp]
+        \centering
+        \fbox{\begin{minipage}[c][3.5cm][c]{0.85\linewidth}
+            \centering\itshape Placeholder for #1\\[2pt]
+            \normalfont\small (insert the drawn diagram here)
+        \end{minipage}}
+        \caption{#2}
+        \label{fig:#1}
+    \end{figure}%
+}
+
+\begin{document}
+% ---------------------------------------------------------------------
+
+% Force this to be Chapter 3 (and hence sections 3.x, subsections 3.x.x).
+% If you \input this file into a thesis where Chapters 1 and 2 already
+% exist, remove the \setcounter line below.
+\setcounter{chapter}{2}
+
+\chapter{Micro-Architecture Design and Detailed Block Diagram of the DMA Controller}
+\label{chap:dma-microarch}
+
+This chapter presents the complete micro-architecture of the dual-channel
+AXI Direct Memory Access (DMA) controller developed in this thesis. It begins
+with the theoretical foundations of the AMBA~AXI protocol family and of DMA
+operation in general, and then progressively descends from the top-level
+system architecture down to the register-transfer-level (RTL) implementation
+of every sub-block. The design is written in Verilog-2001, targets a Xilinx
+FPGA, and is intended for 2D image-frame transfers between DDR memory and an
+on-chip image-processing IP. Unless stated otherwise, the design operates in
+a single clock domain (\texttt{clk}) with an asynchronous active-low reset
+(\texttt{rst\_n}).
+
+% =====================================================================
+\section{AMBA AXI Protocol Fundamentals}
+\label{sec:axi-theory}
+
+\subsection{Overview of AMBA and AXI}
+
+AMBA (Advanced Microcontroller Bus Architecture) is an on-chip bus standard
+developed by ARM, widely used in SoC (System-on-Chip) designs and FPGAs. AXI
+(Advanced eXtensible Interface), defined in AMBA~3 and extended in AMBA~4, is
+the highest-performance protocol in the AMBA family, designed for
+high-bandwidth, low-latency interconnects between masters and slaves.
+
+This design simultaneously uses three AXI variants, summarised in
+Table~\ref{tab:axi-usage}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{AXI variants used in the design}
+  \label{tab:axi-usage}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Variant} & \textbf{Usage}                                                              \\
+    \midrule
+    AXI4-Full        & DMA master reads/writes DDR (M\_AXI\_MM2S, M\_AXI\_S2MM)                    \\
+    AXI4-Lite        & CPU accesses control registers (S\_AXI\_LITE)                               \\
+    AXI4-Stream      & Pipeline data transfer to/from processing IP (M\_AXIS\_MM2S, S\_AXIS\_S2MM) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{AXI4-Full}
+
+\subsubsection{Five Independent Channels}
+
+AXI4-Full uses a separate-channel model between address and data, enabling
+pipelining and increased throughput:
+
+\begin{lstlisting}[style=ascii]
+Master                          Slave
+  |---- Write Address (AW) ---->|   awaddr, awlen, awsize, awburst, awvalid, awready
+  |---- Write Data    (W)  ---->|   wdata, wstrb, wlast, wvalid, wready
+  |<--- Write Response(B)  -----|   bresp, bvalid, bready
+  |---- Read  Address (AR) ---->|   araddr, arlen, arsize, arburst, arvalid, arready
+  |<--- Read  Data    (R)  -----|   rdata, rresp, rlast, rvalid, rready
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig3-1_axi4full_channels.png}
+  \caption{AXI4-Full channel structure (five channels).}
+  \label{fig:3-1}
+\end{figure}
+
+\subsubsection{Valid/Ready Handshake}
+
+Every AXI channel uses a \texttt{valid}/\texttt{ready} signal pair for
+synchronisation:
+\begin{itemize}
+  \item The \textbf{sender} asserts \texttt{valid} when data is valid and ready to be sent.
+  \item The \textbf{receiver} asserts \texttt{ready} when it can accept data.
+  \item A \textbf{transfer occurs} at the rising clock edge when both signals are simultaneously high.
+\end{itemize}
+
+\begin{lstlisting}[style=ascii]
+     CLK   _   _   _   _   _
+        __| |_| |_| |_| |_| |__
+    VALID  ____________________
+    READY  ________      ______
+                   |____|
+                   |    |
+                  T1   T2   <- Transfers occur at T1 and T2
+\end{lstlisting}
+
+\textbf{Key rule}: a master must not de-assert \texttt{valid} once asserted,
+until \texttt{ready} is received. The slave may hold \texttt{ready} low to
+apply backpressure.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.7\linewidth]{fig3-2_handshake_timing.png}
+  \caption{Valid/ready handshake timing protocol.}
+  \label{fig:3-2}
+\end{figure}
+
+\subsubsection{Burst Transfer}
+
+AXI4-Full supports burst transfers --- multiple data beats per address
+transaction (Table~\ref{tab:burst-signals}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{AXI burst control signals}
+  \label{tab:burst-signals}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Signal}       & \textbf{Meaning}                                            \\
+    \midrule
+    \texttt{ARLEN[7:0]}   & Number of beats $=$ ARLEN $+ 1$ (0 = 1 beat, 15 = 16 beats) \\
+    \texttt{ARSIZE[2:0]}  & Beat size: \texttt{3'b010} = 4 bytes (32-bit)               \\
+    \texttt{ARBURST[1:0]} & Burst type: \texttt{2'b01} = INCR (incrementing address)    \\
+    \texttt{RLAST}        & Last beat of a read burst                                   \\
+    \texttt{WLAST}        & Last beat of a write burst                                  \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In this design, $\mathtt{ARSIZE} = \mathtt{AWSIZE} = \mathtt{3'b010}$ (fixed
+4~bytes/beat) and $\mathtt{ARBURST} = \mathtt{AWBURST} = \mathtt{2'b01}$
+(INCR).
+
+\subsubsection{Response Codes (RESP)}
+
+\begin{table}[htbp]
+  \centering
+  \caption{AXI response codes}
+  \label{tab:resp-codes}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Code}  & \textbf{Name} & \textbf{Meaning}                                \\
+    \midrule
+    \texttt{2'b00} & OKAY          & Transaction successful                          \\
+    \texttt{2'b01} & EXOKAY        & Exclusive access successful (not used)          \\
+    \texttt{2'b10} & SLVERR        & Slave Error --- slave reports an internal error \\
+    \texttt{2'b11} & DECERR        & Decode Error --- invalid address                \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The design detects \texttt{SLVERR} and \texttt{DECERR} and reports them to the
+CPU via status registers.
+
+\subsection{AXI4-Lite}
+
+AXI4-Lite is a simplified subset of AXI4-Full, intended for low-bandwidth
+configuration/control connections (such as CSR registers), as compared in
+Table~\ref{tab:axi-lite}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{AXI4-Full versus AXI4-Lite}
+  \label{tab:axi-lite}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Feature} & \textbf{AXI4-Full}    & \textbf{AXI4-Lite}            \\
+    \midrule
+    Burst            & Supported (ARLEN > 0) & Not supported (always 1 beat) \\
+    ARLEN/ARSIZE     & Present               & Not needed                    \\
+    Byte strobe      & Yes                   & Yes                           \\
+    Use case         & DDR, SRAM             & CSR, registers                \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The channel structure is identical to AXI4-Full but each transaction is
+limited to a single beat. The CSR module (\texttt{dmac\_csr}) in this design
+is an AXI4-Lite slave.
+
+\subsection{AXI4-Stream}
+
+AXI4-Stream is a unidirectional protocol for continuous data streaming with no
+concept of addresses:
+
+\begin{lstlisting}[style=ascii]
+Producer (Master)              Consumer (Slave)
+   |---- TDATA  ------------>|   Data
+   |---- TVALID ------------>|   Valid
+   |<--- TREADY -------------|   Backpressure
+   |---- TLAST  ------------>|   End of packet
+   |---- TKEEP  ------------>|   Byte enable (optional)
+\end{lstlisting}
+
+\begin{table}[htbp]
+  \centering
+  \caption{AXI4-Stream signals}
+  \label{tab:axis-signals}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Signal} & \textbf{Meaning}                        \\
+    \midrule
+    \texttt{TDATA}  & Data payload                            \\
+    \texttt{TVALID} & Producer has valid data                 \\
+    \texttt{TREADY} & Consumer is ready to receive            \\
+    \texttt{TLAST}  & Last beat of a packet/frame             \\
+    \texttt{TKEEP}  & Which byte lanes are valid in this beat \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Handshake}: a transfer occurs when $\mathtt{TVALID} \wedge
+  \mathtt{TREADY}$ are both high in the same clock cycle.
+
+\textbf{TLAST} plays a critical role in DMA design: the S2MM engine uses
+\texttt{TLAST} to detect end-of-data from the upstream source. If
+\texttt{TLAST} arrives before $\mathtt{HSIZE} \times \mathtt{VSIZE}$ bytes
+have been received, the engine reports a \texttt{LENERR} error.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig3-3_axi4stream.png}
+  \caption{AXI4-Stream channel structure.}
+  \label{fig:3-3}
+\end{figure}
+
+\subsection{Comparison of the Three AXI Variants}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Comparison of AXI4-Full, AXI4-Lite and AXI4-Stream}
+  \label{tab:axi-compare}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Criterion} & \textbf{AXI4-Full} & \textbf{AXI4-Lite} & \textbf{AXI4-Stream} \\
+    \midrule
+    Number of channels & 5 (AW/W/B/AR/R)    & 5                  & 1                    \\
+    Address            & Yes                & Yes                & No                   \\
+    Burst              & Supported          & No                 & N/A (continuous)     \\
+    Backpressure       & Yes (valid/ready)  & Yes                & Yes (TREADY)         \\
+    Use case           & Memory, high-BW    & CSR, registers     & Data pipeline        \\
+    In this design     & M\_AXI\_MM2S/S2MM  & S\_AXI\_LITE       & M/S\_AXIS\_MM2S/S2MM \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{The 4KB Boundary Constraint}
+\label{subsec:4kb-intro}
+
+The AXI4 specification mandates that \textbf{a burst must not cross a 4KB
+  boundary} (4096~bytes). This simplifies the interconnect design since each
+burst only needs to reference at most one page in the physical address map.
+
+Example of a violation:
+\begin{lstlisting}[style=ascii]
+Start address: 0x00000FF0
+Burst: 16 beats x 4 bytes = 64 bytes
+End address:   0x0000102F  <- Crosses 0x1000 (4KB boundary)!
+                              -> Violates AXI4 specification
+\end{lstlisting}
+
+To comply with this constraint, the design includes the
+\texttt{addr\_prep\_4kb} module, which automatically computes the maximum
+valid burst length before each transaction. The algorithm is described in
+detail in Section~\ref{sec:addr-prep}.
+
+% =====================================================================
+\section{DMA Controller Theory}
+\label{sec:dma-theory}
+
+\subsection{What is DMA and Why is it Needed}
+
+DMA (Direct Memory Access) is a mechanism that allows a dedicated peripheral
+or controller to transfer data directly between memory and I/O devices without
+CPU intervention. The CPU only needs to configure the parameters and receive
+an interrupt upon completion.
+
+\paragraph{Comparison of two data transfer methods.}
+
+\begin{lstlisting}[style=ascii]
+PIO Method (CPU-driven):
+  CPU: reads each word from Memory -> stores in register -> writes to Peripheral
+  Cost: N x (load + store) cycles -> CPU 100% occupied during transfer
+
+DMA Method:
+  CPU: configures DMA (address, size) -> issues start command -> continues other work
+  DMA: autonomously transfers N words of data over the bus
+  CPU: receives interrupt when done -> processes result
+\end{lstlisting}
+
+\paragraph{Benefits in FPGA image-processing applications.}
+\begin{itemize}
+  \item An HD frame ($1920\times1080$, 32-bit) $\approx 8$~MB/frame.
+  \item At 30~fps $\rightarrow \approx 240$~MB/s continuous bandwidth.
+  \item The CPU cannot handle this via PIO; DMA offloads the entire transfer.
+\end{itemize}
+
+\subsection{DMA Classification}
+
+\subsubsection{Simple DMA (used in this design)}
+
+Transfers a contiguous block of data from a source address to a destination
+address. Parameters:
+\begin{itemize}
+  \item Source/destination address.
+  \item Transfer size (bytes).
+  \item The CPU reconfigures after each frame.
+\end{itemize}
+
+\subsubsection{Scatter-Gather DMA}
+
+Uses a descriptor table in memory. Each descriptor specifies a non-contiguous
+data segment. This is suitable for fragmented data transfers but is more
+complex.
+
+This design uses \textbf{Simple DMA} because:
+\begin{itemize}
+  \item Image frames in DDR are stored contiguously or with a fixed stride.
+  \item The 2D structure (HSIZE/VSIZE/STRIDE) is sufficient to describe any standard frame buffer.
+  \item It has lower complexity, appropriate for a graduation thesis.
+\end{itemize}
+
+\subsection{2D DMA and Image-Frame Addressing}
+
+\subsubsection{The 2D DMA Concept}
+
+In most image-processing systems, data stored in DDR is not always laid out as
+perfectly sequential pixels. Frame buffers typically have a \textbf{stride}
+--- the byte distance from the start of one row to the start of the next ---
+that is larger than the actual image width.
+
+\begin{lstlisting}[style=ascii]
+DDR Memory Layout (stride > hsize):
++-------------------------------------+ <- address 0x0000_0000
+| [Row 0: HSIZE bytes] [padding bytes]| } stride bytes
++-------------------------------------+ <- 0x0000_0000 + stride
+| [Row 1: HSIZE bytes] [padding bytes]| } stride bytes
++-------------------------------------+
+| ...                                 |
++-------------------------------------+
+| [Row VSIZE-1: HSIZE bytes] [pad]    |
++-------------------------------------+
+
+Example: 640x480 image, stride = 4096 bytes:
+  HSIZE  = 640 x 4 = 2560 bytes (32-bit/pixel)
+  VSIZE  = 480 rows
+  STRIDE = 4096 bytes (1536 bytes padding per row)
+  Useful data      = 2560 x 480 = 1.2 MB
+  Memory footprint = 4096 x 480 = 1.87 MB
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig3-4_2d_frame.png}
+  \caption{2D image frame with HSIZE, VSIZE and STRIDE.}
+  \label{fig:3-4}
+\end{figure}
+
+\subsubsection{Three Core Parameters}
+
+\begin{table}[htbp]
+  \centering
+  \caption{The three core 2D-DMA geometry parameters}
+  \label{tab:2d-params}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Register}           & \textbf{Meaning}                                    \\
+    \midrule
+    HSIZE              & MM2S\_HSIZE / S2MM\_HSIZE   & Useful bytes per row                                \\
+    VSIZE              & MM2S\_VSIZE / S2MM\_VSIZE   & Number of rows per frame                            \\
+    STRIDE             & MM2S\_STRIDE / S2MM\_STRIDE & Bytes from start of row $N$ to start of row $N{+}1$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+When $\mathtt{STRIDE} = \mathtt{HSIZE}$ the frame buffer is contiguous in
+memory (no padding). When $\mathtt{STRIDE} > \mathtt{HSIZE}$ the frame buffer
+has padding and the DMA automatically skips the padding region.
+
+\subsubsection{2D Addressing Formulae}
+
+The start address of row $i$, the address of byte $j$ in row $i$, and the total
+amount of useful data are given by:
+\begin{align}
+  \mathrm{line\_addr}[i] & = \mathrm{base\_addr} + i \times \mathrm{STRIDE}     \\
+  \mathrm{addr}[i][j]    & = \mathrm{base\_addr} + i \times \mathrm{STRIDE} + j \\
+  \mathrm{total}         & = \mathrm{HSIZE} \times \mathrm{VSIZE}\ \text{bytes}
+\end{align}
+
+\subsection{MM2S and S2MM Channels}
+
+\subsubsection{MM2S (Memory-to-Stream)}
+
+Data flow: reads from DDR $\rightarrow$ outputs on AXI4-Stream:
+\begin{itemize}
+  \item \textbf{Source}: input image frame in DDR (from camera, file, or pre-processed data).
+  \item \textbf{Destination}: image-processing IP (resize, filter, codec) receiving via M\_AXIS\_MM2S.
+  \item \textbf{AXI master}: read master (uses AR/R channels only).
+\end{itemize}
+
+\begin{lstlisting}[style=ascii]
+DDR --[AXI Read]--> mm2s_engine --[FIFO]--> M_AXIS_MM2S --> Processing IP
+\end{lstlisting}
+
+\subsubsection{S2MM (Stream-to-Memory)}
+
+Data flow: receives from AXI4-Stream $\rightarrow$ writes to DDR:
+\begin{itemize}
+  \item \textbf{Source}: image-processing IP outputs results via S\_AXIS\_S2MM.
+  \item \textbf{Destination}: result frame buffer in DDR (for display or further processing).
+  \item \textbf{AXI master}: write master (uses AW/W/B channels).
+\end{itemize}
+
+\begin{lstlisting}[style=ascii]
+Processing IP --> S_AXIS_S2MM --[FIFO]--> s2mm_engine --[AXI Write]--> DDR
+\end{lstlisting}
+
+\subsubsection{Parallel Operation}
+
+The MM2S and S2MM channels operate \textbf{completely independently} and can
+run simultaneously. In an image-processing pipeline:
+\begin{enumerate}
+  \item MM2S reads frame $N$ from DDR and sends it to the IP.
+  \item The IP processes frame $N$ and returns results via S2MM.
+  \item S2MM writes the results of frame $N$ to DDR.
+  \item Meanwhile MM2S may have already started reading frame $N{+}1$ (circular mode).
+\end{enumerate}
+
+\subsection{Interrupt on Completion (IOC) and W1C}
+
+\subsubsection{Interrupt Mechanism}
+
+After the engine completes the transfer of a full frame, it asserts the
+one-cycle \texttt{stat\_ioc} pulse (Interrupt on Completion). The CSR captures
+this pulse into a sticky bit in the status register (DMASR[12]), and if the
+corresponding enable bit is set (DMACR[12]), the \texttt{irq} signal is
+asserted to the CPU.
+
+\begin{lstlisting}[style=ascii]
+Frame done -> stat_ioc pulse -> DMASR[IOC]=1 -> (if IOC_IRQ_EN=1) -> irq=1 -> CPU ISR
+\end{lstlisting}
+
+\subsubsection{W1C (Write-1-to-Clear)}
+
+The error and IOC bits in DMASR are \textbf{W1C} type: the CPU must write
+\texttt{1} to the bit to clear it. Writing \texttt{0} has no effect.
+
+\begin{lstlisting}[style=ascii]
+CPU ISR:
+  1. Read DMASR                   -> identify cause of interrupt
+  2. Write 1 to the relevant bit  -> clear the interrupt flag
+  3. The irq signal automatically de-asserts
+\end{lstlisting}
+
+The design handles the race condition: if the engine simultaneously asserts a
+new \texttt{stat\_ioc} pulse while the CPU is clearing the bit, the new pulse
+is \textbf{not lost} (set wins over clear).
+
+\subsection{Circular Mode (Auto-Restart)}
+
+\subsubsection{The Problem with Single-Shot Mode}
+
+In video streaming (30/60~fps), after each frame the CPU must: (1)~receive the
+IOC interrupt, (2)~check status, (3)~reconfigure the address (if needed), and
+(4)~write DMACR[RS]=1 to start the next frame. This latency can cause frame
+drops at high frame rates.
+
+\subsubsection{Circular Mode Solves the Problem}
+
+When $\mathtt{DMACR[CIRCULAR\_EN]}=1$:
+\begin{itemize}
+  \item The engine \textbf{automatically} reloads the frame address and size upon completion.
+  \item It does not return to \texttt{ST\_IDLE}; no CPU intervention is needed between frames.
+  \item \texttt{stat\_ioc} still pulses every frame, so the CPU still receives an interrupt to monitor progress.
+  \item It only requires \texttt{run} (DMACR[RS]) to remain asserted.
+\end{itemize}
+
+\begin{lstlisting}[style=ascii]
+Frame 1 done -> stat_ioc -> reload -> Frame 2 starts immediately
+             ^___________________________________|
+                        (bypasses IDLE)
+\end{lstlisting}
+
+To exit circular mode, the CPU writes $\mathtt{DMACR[RS]}=0$. The engine
+completes the current frame and then halts at \texttt{ST\_IDLE}.
+
+\subsection{Error Flags and Classification}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Error and completion flags}
+  \label{tab:error-flags}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Flag} & \textbf{DMASR Bit} & \textbf{Cause}                                                         & \textbf{Channel} \\
+    \midrule
+    IOC           & [12]               & Frame completed normally                                               & MM2S, S2MM       \\
+    DECERR        & [14]               & AXI slave returned DECERR (invalid address)                            & MM2S, S2MM       \\
+    SLVERR        & [15]               & AXI slave returned SLVERR (internal slave error)                       & MM2S, S2MM       \\
+    LENERR        & [16]               & Stream tlast arrived too early ($<\mathrm{HSIZE}\times\mathrm{VSIZE}$) & S2MM only        \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All error flags are W1C and can generate an interrupt if \texttt{ERR\_IRQ\_EN}
+(DMACR[14]) is set.
+
+% =====================================================================
+\section{Overall System Architecture}
+\label{sec:system-arch}
+
+\subsection{Top-Level Module Overview}
+
+The \texttt{axi\_dmac\_top} module is the integration point for the entire DMA
+system. It contains no business logic directly but serves as the
+\textbf{signal routing and connection} layer between sub-modules.
+
+\begin{description}
+  \item[Module name] \texttt{axi\_dmac\_top}
+  \item[RTL file] \texttt{sources\_1/new/axi\_dmac\_top.v}
+  \item[Language] Verilog-2001
+\end{description}
+
+\subsection{Design Parameters}
+
+\begin{table}[htbp]
+  \centering
+  \caption{System design parameters}
+  \label{tab:sys-params}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Parameter}         & \textbf{Default} & \textbf{Description}                                   \\
+    \midrule
+    \texttt{ADDR\_WIDTH}       & 32               & AXI address bus width (bits)                           \\
+    \texttt{DATA\_WIDTH}       & 32               & AXI data bus width (bits = 4 bytes/beat)               \\
+    \texttt{MAX\_BURST}        & 16               & Maximum number of beats in one AXI burst               \\
+    \texttt{FIFO\_DEPTH}       & 64               & Internal stream FIFO depth (beats)                     \\
+    \texttt{FIFO\_ADDR\_WIDTH} & 6                & $\log_2(\mathrm{FIFO\_DEPTH})$, computed automatically \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All parameters are propagated down to every sub-module via \texttt{\#()}
+instantiation.
+
+\subsection{Five AXI Interfaces}
+
+The top-level module exposes exactly five AXI interfaces, matching the
+requirements for Xilinx IP packaging:
+
+\begin{lstlisting}[style=ascii]
+                    +-------------------------------------+
+          CPU ------> S_AXI_LITE                          |
+                    |  (AXI4-Lite Slave)                  |
+                    |         v                           |
+    DDR/MEM <-------+ M_AXI_MM2S          axi_dmac_top    |
+                    |  (AXI4-Full Master, Read)           |
+                    |                                     |
+    DDR/MEM <-------> M_AXI_S2MM                          |
+                    |  (AXI4-Full Master, Write)          |
+                    |                                     |
+  IP Downstream <---+ M_AXIS_MM2S                         |
+                    |  (AXI4-Stream Master)               |
+                    |                                     |
+  IP Upstream ------> S_AXIS_S2MM                         |
+                    |  (AXI4-Stream Slave)                |
+                    |                                     |
+     CPU <----------+ irq (interrupt)                     |
+                    +-------------------------------------+
+\end{lstlisting}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Interface descriptions}
+  \label{tab:interfaces}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Name}          & \textbf{Type}            & \textbf{Direction} & \textbf{Function}                       \\
+    \midrule
+    \texttt{S\_AXI\_LITE}  & AXI4-Lite Slave          & Input from CPU     & Accesses config/status registers        \\
+    \texttt{M\_AXI\_MM2S}  & AXI4-Full Master (Read)  & Output to DDR      & Reads image-frame data from memory      \\
+    \texttt{M\_AXI\_S2MM}  & AXI4-Full Master (Write) & Output to DDR      & Writes processed results to memory      \\
+    \texttt{M\_AXIS\_MM2S} & AXI4-Stream Master       & Output to IP       & Feeds data to the processing IP         \\
+    \texttt{S\_AXIS\_S2MM} & AXI4-Stream Slave        & Input from IP      & Receives results from the processing IP \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig3-5_toplevel.png}
+  \caption{Top-level block diagram of \texttt{axi\_dmac\_top}.}
+  \label{fig:3-5}
+\end{figure}
+
+\subsection{Three Internal Sub-modules}
+
+\begin{lstlisting}[style=ascii]
+axi_dmac_top
++-- u_csr  : dmac_csr        <- Control/status register block
++-- u_mm2s : mm2s_engine     <- Memory-read, stream-output engine
++-- u_s2mm : s2mm_engine     <- Stream-receive, memory-write engine
+\end{lstlisting}
+
+Each engine also instantiates two additional sub-modules internally:
+\begin{itemize}
+  \item \texttt{addr\_prep\_4kb} --- computes burst length respecting the 4KB boundary constraint.
+  \item \texttt{axi\_stream\_fifo} --- internal stream-data buffer.
+\end{itemize}
+
+\subsection{Internal Signal Bus}
+
+\subsubsection{Configuration Signals (CSR $\rightarrow$ Engines)}
+
+\begin{lstlisting}[style=ascii]
+                 u_csr
+                   |
+    +--------------+------------------+
+    v              v                  v
+  run_mm2s      run_s2mm          (common)
+  mm2s_reset    s2mm_reset
+  mm2s_circular s2mm_circular
+  mm2s_sa[31:0] s2mm_da[31:0]    <- Source/destination address
+  mm2s_hsize    s2mm_hsize        <- Horizontal size (bytes/line)
+  mm2s_vsize    s2mm_vsize        <- Vertical size (number of lines)
+  mm2s_stride   s2mm_stride       <- Stride between lines
+    |
+    v
+  u_mm2s                         u_s2mm
+\end{lstlisting}
+
+\subsubsection{Status Signals (Engines $\rightarrow$ CSR)}
+
+\begin{lstlisting}[style=ascii]
+  u_mm2s --> mm2s_idle      u_s2mm --> s2mm_idle
+         --> mm2s_halted            --> s2mm_halted
+         --> mm2s_ioc (pulse)       --> s2mm_ioc (pulse)
+         --> mm2s_decerr (pulse)    --> s2mm_decerr (pulse)
+         --> mm2s_slverr (pulse)    --> s2mm_slverr (pulse)
+                                    --> s2mm_lenerr (pulse)
+                                                    |
+                                                    v
+                                                 u_csr
+\end{lstlisting}
+
+\textbf{Important note}: all \texttt{stat\_*} signals from the engines are
+\textbf{one-cycle pulses} (one-shot), not levels. The CSR latches them into
+sticky bits in the DMASR register.
+
+\subsubsection{Interrupt Signal}
+
+\begin{lstlisting}
+assign irq = mm2s_irq_out | s2mm_irq_out;
+\end{lstlisting}
+
+The MM2S and S2MM channels each have independent interrupts from the CSR,
+OR-ed together to produce a single \texttt{irq} signal for the CPU.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig3-6_signal_routing.png}
+  \caption{Internal cfg\_* / stat\_* signal routing.}
+  \label{fig:3-6}
+\end{figure}
+
+\subsection{Clock Domain}
+
+The current design runs in a \textbf{single clock domain}, as summarised in
+Table~\ref{tab:clock-domain}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Clock and reset connections in \texttt{axi\_dmac\_top}}
+  \label{tab:clock-domain}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Signal}                       & \textbf{Connection in axi\_dmac\_top}         \\
+    \midrule
+    \texttt{clk}                          & All sub-modules                               \\
+    \texttt{clk\_dma} (port of dmac\_csr) & Tied to \texttt{clk}                          \\
+    \texttt{rst\_n}                       & Active-low asynchronous reset for all modules \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\texttt{clk\_dma} exists in the RTL as a reserved port for a potential future
+dual-clock design. The CDC infrastructure (toggle synchroniser) is already
+present in \texttt{dmac\_csr} but no real clock-domain crossing currently
+occurs.
+
+\subsection{Detailed Block Diagram}
+
+\begin{lstlisting}[style=ascii]
+                              axi_dmac_top
++---------------------------------------------------------------------+
+|                                                                     |
+|  S_AXI_LITE -------------------------------+                        |
+|                                            v                        |
+|                                     +-------------+                 |
+|                                     |   u_csr     |                 |
+|                                     |  dmac_csr   |                 |
+|                                     +------+------+                 |
+|                                            | cfg_* / stat_* / irq   |
+|                    +-----------------------+------------------+     |
+|                    v                       |                  v     |
+|            +---------------+               |      +---------------+ |
+|            |    u_mm2s     |               |      |    u_s2mm     | |
+|            |  mm2s_engine  |               |      |  s2mm_engine  | |
+|            |               |               |      |               | |
+|            | +-----------+ |               |      | +-----------+ | |
+|            | |addr_prep  | |               |      | |addr_prep  | | |
+|            | |  _4kb     | |               |      | |  _4kb     | | |
+|            | +-----------+ |               |      | +-----------+ | |
+|            | +-----------+ |               |      | +-----------+ | |
+|            | |axi_stream | |               |      | |axi_stream | | |
+|            | |  _fifo    | |               |      | |  _fifo    | | |
+|            | +-----------+ |               |      | +-----------+ | |
+|            +-------+-------+               |      +-------+-------+ |
+|                    |                       |              |         |
+|  M_AXI_MM2S  <-----+                       |              +-> M_AXI_S2MM
+|  M_AXIS_MM2S <-----+                       |              +-> S_AXIS_S2MM
+|                                            |                        |
+|                                     +------+                        |
+|                                     v                               |
+|                       irq = OR(mm2s_irq, s2mm_irq) ------------> irq |
++---------------------------------------------------------------------+
+\end{lstlisting}
+
+\subsection{General Operation Flow}
+
+\paragraph{Step 1 --- CPU configuration (via S\_AXI\_LITE).}
+\begin{lstlisting}[style=ascii]
+Write MM2S_SA    = 0x10000000  (source address of image frame in DDR)
+Write MM2S_HSIZE = 2560        (640 pixels x 4 bytes/pixel)
+Write MM2S_VSIZE = 480         (480 rows)
+Write MM2S_STRIDE= 4096        (4KB stride)
+Write MM2S_DMACR = 0x00001001  (IOC_IRQ_EN=1, RS=1 -> start)
+\end{lstlisting}
+
+\paragraph{Step 2 --- DMA operates autonomously.}
+\begin{itemize}
+  \item \texttt{mm2s\_engine} reads bursts from DDR following the 2D address pattern.
+  \item Data flows through the internal FIFO and out via M\_AXIS\_MM2S.
+\end{itemize}
+
+\paragraph{Step 3 --- CPU receives interrupt.}
+\begin{lstlisting}[style=ascii]
+IRQ fired -> CPU reads MM2S_DMASR -> IOC bit = 1
+CPU writes MM2S_DMASR = 0x00001000  (clear IOC via W1C)
+CPU restarts (or automatically if circular mode is enabled)
+\end{lstlisting}
+
+% =====================================================================
+\section{Control/Status Register Block --- dmac\_csr}
+\label{sec:dmac-csr}
+
+\subsection{Overview}
+
+The \texttt{dmac\_csr} module (DMA Controller Control/Status Registers) is the
+\textbf{AXI4-Lite slave} that manages all configuration communication between
+the CPU and the two DMA engines. It serves three primary functions:
+\begin{enumerate}
+  \item Storing configuration parameters --- address, frame size, stride.
+  \item Capturing engine status --- idle, halted, IOC, errors.
+  \item Generating interrupt signals --- based on status bits and enable bits.
+\end{enumerate}
+
+\begin{description}
+  \item[RTL file] \texttt{sources\_1/new/dmac\_csr.v}
+  \item[Parameter] \texttt{ADDR\_WIDTH = 32}
+\end{description}
+
+\subsection{Complete Register Map}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Complete register map}
+  \label{tab:reg-map}
+  \small
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    \textbf{Offset} & \textbf{Name}         & \textbf{R/W} & \textbf{Reset}        & \textbf{Description}          \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textit{MM2S Channel}}                                                                   \\
+    \texttt{0x00}   & \texttt{MM2S\_DMACR}  & R/W          & \texttt{0x0000\_0000} & MM2S control register         \\
+    \texttt{0x04}   & \texttt{MM2S\_DMASR}  & R/W1C        & \texttt{0x0000\_0001} & MM2S status register          \\
+    \texttt{0x08}   & \texttt{MM2S\_SA}     & R/W          & \texttt{0x0000\_0000} & Source address                \\
+    \texttt{0x0C}   & \texttt{MM2S\_HSIZE}  & R/W          & \texttt{0x0000\_0000} & Horizontal size (bytes/row)   \\
+    \texttt{0x10}   & \texttt{MM2S\_VSIZE}  & R/W          & \texttt{0x0000\_0000} & Vertical size (rows/frame)    \\
+    \texttt{0x14}   & \texttt{MM2S\_STRIDE} & R/W          & \texttt{0x0000\_0000} & Stride between rows (bytes)   \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textit{S2MM Channel}}                                                                   \\
+    \texttt{0x30}   & \texttt{S2MM\_DMACR}  & R/W          & \texttt{0x0000\_0000} & S2MM control register         \\
+    \texttt{0x34}   & \texttt{S2MM\_DMASR}  & R/W1C        & \texttt{0x0000\_0001} & S2MM status register          \\
+    \texttt{0x38}   & \texttt{S2MM\_DA}     & R/W          & \texttt{0x0000\_0000} & Destination address           \\
+    \texttt{0x3C}   & \texttt{S2MM\_HSIZE}  & R/W          & \texttt{0x0000\_0000} & Horizontal size               \\
+    \texttt{0x40}   & \texttt{S2MM\_VSIZE}  & R/W          & \texttt{0x0000\_0000} & Vertical size                 \\
+    \texttt{0x44}   & \texttt{S2MM\_STRIDE} & R/W          & \texttt{0x0000\_0000} & Stride                        \\
+    \midrule
+    \multicolumn{5}{@{}l}{\textit{Capability / Version}}                                                           \\
+    \texttt{0xF8}   & \texttt{DMAC\_CAP}    & RO           & see text              & Hardware capability           \\
+    \texttt{0xFC}   & \texttt{DMAC\_VER}    & RO           & \texttt{0x2026\_0100} & IP version (year 2026, v1.00) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+$\mathtt{DMAC\_CAP[7:0]} = \mathtt{ADDR\_WIDTH}\ (= 32)$, allowing software to
+auto-detect the hardware configuration.
+
+\subsection{Bit Fields --- MM2S\_DMACR (0x00)}
+
+\begin{table}[htbp]
+  \centering
+  \caption{MM2S\_DMACR bit fields}
+  \label{tab:dmacr-bits}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Bit} & \textbf{Name}         & \textbf{R/W} & \textbf{Description}                             \\
+    \midrule
+    {[0]}     & \texttt{RS}           & R/W          & Run/Stop: 1 = start engine, 0 = request stop        \\
+    {[1]}        & \texttt{CIRCULAR\_EN} & R/W          & Circular mode: 1 = auto-restart frames           \\
+    {[2]}        & \texttt{SW\_RESET}    & R/W          & Software reset: 1 = reset engine (self-clearing) \\
+    {[11:3]}     & ---                   & ---          & Reserved                                         \\
+    {[12]}       & \texttt{IOC\_IRQ\_EN} & R/W          & 1 = enable interrupt on frame completion         \\
+    {[13]}       & ---                   & ---          & Reserved                                         \\
+    {[14]}       & \texttt{ERR\_IRQ\_EN} & R/W          & 1 = enable interrupt on DECERR/SLVERR            \\
+    {[31:15]}    & ---                   & ---          & Reserved                                         \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Bit Fields --- MM2S\_DMASR (0x04)}
+
+\begin{table}[htbp]
+  \centering
+  \caption{MM2S\_DMASR bit fields (W1C)}
+  \label{tab:dmasr-bits}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Bit} & \textbf{Name}     & \textbf{R/W} & \textbf{Description}                  \\
+    \midrule
+    {[0]}     & \texttt{HALTED}   & RO           & 1 = engine is halted (not running)       \\
+    {[1]}        & \texttt{IDLE}     & RO           & 1 = engine is in IDLE state (ready)   \\
+    {[11:2]}     & ---               & ---          & Reserved                              \\
+    {[12]}       & \texttt{IOC\_IRQ} & W1C          & 1 = frame completed; write 1 to clear \\
+    {[13]}       & ---               & ---          & Reserved                              \\
+    {[14]}       & \texttt{DMAERR}   & W1C          & 1 = DECERR from AXI slave; W1C        \\
+    {[15]}       & \texttt{SLVERR}   & W1C          & 1 = SLVERR from AXI slave; W1C        \\
+    {[31:16]}    & ---               & ---          & Reserved                              \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Bit Fields --- S2MM\_DMASR (0x34)}
+
+The S2MM status register is identical to MM2S\_DMASR but \textbf{adds bit
+    [16]} (Table~\ref{tab:s2mm-dmasr-bits}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{S2MM\_DMASR additional bit field (LENERR)}
+  \label{tab:s2mm-dmasr-bits}
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Bit} & \textbf{Name}   & \textbf{R/W} & \textbf{Description}                               \\
+    \midrule
+    {[15:0]}     & (same as MM2S)  & ---          & Same as MM2S channel                               \\
+    {[16]}       & \texttt{LENERR} & W1C          & 1 = stream tlast arrived early (wrong length); W1C \\
+    {[31:17]}    & ---             & ---          & Reserved                                           \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Configuration Register Write Protection}
+
+Configuration registers (SA/DA, HSIZE, VSIZE, STRIDE) are \textbf{write-locked}
+while the engine is running:
+
+\begin{lstlisting}[style=ascii]
+CPU write to SA/HSIZE/VSIZE/STRIDE
+  -> dmac_csr checks: mm2s_halted (or s2mm_halted)
+  -> halted == 0 (running):
+      -> Transaction is accepted but SLVERR (2'b10) is returned on B channel
+      -> Data is NOT written to the register
+  -> halted == 1 (stopped):
+      -> Normal write, returns OKAY (2'b00)
+\end{lstlisting}
+
+This mechanism protects the integrity of the ongoing frame transfer: the CPU
+cannot change the address or size while the DMA is active.
+
+\subsection{AXI4-Lite Slave Protocol}
+
+\subsubsection{Decoupled AW and W Handshake}
+
+The module uses a \textbf{decoupled AW/W} model:
+
+\begin{lstlisting}[style=ascii]
+  AW channel: awvalid -> (latch addr) -> aw_received = 1
+  W  channel: wvalid  -> (latch data) -> w_received  = 1
+
+  Write enable: slv_reg_wren = aw_received && w_received && (!bvalid || bready)
+
+  After write: clear aw_received, w_received
+               set bvalid = 1
+               clear bvalid when bready (B handshake)
+\end{lstlisting}
+
+This allows the AW and W channels to arrive asynchronously (AXI4-Lite does not
+require simultaneity), providing flexibility for the master.
+
+\subsubsection{Register Read}
+
+The read path is simpler:
+\begin{lstlisting}[style=ascii]
+arvalid -> latch araddr -> arready pulse (1 cycle)
+-> mux data based on araddr -> rdata valid next cycle
+-> rvalid = 1 until rready
+\end{lstlisting}
+
+An invalid address returns \texttt{0xDEAD\_BEEF} (debug marker).
+
+\subsection{W1C Logic and Race-Condition Handling}
+
+The IOC, DECERR, SLVERR and LENERR bits are \textbf{W1C (Write-1-to-Clear)}:
+
+\begin{lstlisting}
+always @(posedge clk or negedge rst_n) begin
+    // IOC bit for MM2S:
+    if (mm2s_ioc_pulse_sync)           // Engine asserts pulse -> SET
+        mm2s_dmasr_ioc <= 1'b1;
+    else if (slv_reg_wren &&           // CPU W1C write -> CLEAR
+             addr == MM2S_DMASR &&
+             wdata[12] == 1'b1 &&
+             !mm2s_ioc_pulse_sync)     // <- Race protection: don't clear if set is happening
+        mm2s_dmasr_ioc <= 1'b0;
+end
+\end{lstlisting}
+
+\textbf{Race condition}: if the engine asserts \texttt{stat\_ioc} at the exact
+moment the CPU is clearing the bit, \textbf{set wins} --- the bit stays
+\texttt{1}. This ensures the CPU never misses an interrupt.
+
+\subsection{CDC Pulse Synchroniser (dmac\_pulse\_cdc)}
+
+\subsubsection{Problem}
+
+The \texttt{stat\_*} signals from the engines are one-cycle pulses in the
+\texttt{clk\_dma} domain. If fed directly into \texttt{dmac\_csr} in the
+\texttt{clk} domain, they could suffer metastability or be lost entirely.
+
+\subsubsection{Solution: Toggle Synchroniser}
+
+\begin{lstlisting}[style=ascii]
+clk_dma domain:
+  pulse_in -> toggle FF: toggle = toggle XOR pulse_in
+                          (level changes each time a pulse arrives)
+
+clk domain (3-stage sync chain):
+  toggle -> [FF1] -> [FF2] -> [FF3]
+           (ASYNC_REG attribute for synthesis)
+
+Pulse reconstruction in clk domain:
+  pulse_out = toggle_sync[2] XOR toggle_sync[1]
+  (edge detection on the synchronized signal)
+\end{lstlisting}
+
+\begin{lstlisting}[style=ascii]
+clk_dma:  _   _   _   _      _
+       __| |_| |_| |_| |____| |__
+
+pulse_in: _   _
+       __| |_| |__________________
+
+toggle:   _     ___________________
+       __| |___|
+
+[clk domain - 3 stage sync, ~3 clk latency]
+
+pulse_out:        _   _
+       __________| |_| |__________
+\end{lstlisting}
+
+There are \textbf{seven instances} in the design:
+\begin{itemize}
+  \item MM2S: \texttt{ioc\_sync}, \texttt{decerr\_sync}, \texttt{slverr\_sync}.
+  \item S2MM: \texttt{ioc\_sync}, \texttt{decerr\_sync}, \texttt{slverr\_sync}, \texttt{lenerr\_sync}.
+\end{itemize}
+
+\noindent\textit{Note}: the current design ties $\mathtt{clk\_dma} =
+  \mathtt{clk}$, so no real crossing occurs. The CDC infrastructure is ready for
+a dual-clock variant.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig3-8_cdc_sync.png}
+  \caption{CDC pulse synchroniser (toggle synchroniser).}
+  \label{fig:3-7}
+\end{figure}
+
+\subsection{Interrupt Logic (IRQ)}
+
+\begin{lstlisting}
+// MM2S IRQ
+assign mm2s_irq_out = (mm2s_dmasr_ioc   & mm2s_ioc_irq_en) |
+                      ((mm2s_dmasr_decerr | mm2s_dmasr_slverr) & mm2s_err_irq_en);
+
+// S2MM IRQ (adds LENERR)
+assign s2mm_irq_out = (s2mm_dmasr_ioc   & s2mm_ioc_irq_en) |
+                      ((s2mm_dmasr_decerr | s2mm_dmasr_slverr |
+                        s2mm_dmasr_lenerr) & s2mm_err_irq_en);
+\end{lstlisting}
+
+There are two independent interrupt types:
+\begin{itemize}
+  \item \textbf{IOC interrupt}: enabled via $\mathtt{DMACR[12]} =
+          \mathtt{IOC\_IRQ\_EN}$ --- signals normal frame completion.
+  \item \textbf{Error interrupt}: enabled via $\mathtt{DMACR[14]} =
+          \mathtt{ERR\_IRQ\_EN}$ --- signals AXI or stream-length errors.
+\end{itemize}
+Software can independently enable either or both interrupt types for each
+channel.
+
+\subsection{dmac\_csr Block Diagram}
+
+\begin{lstlisting}[style=ascii]
+                          dmac_csr
++------------------------------------------------------------------+
+|                                                                  |
+|  S_AXI_LITE --> [AW/W Handshake]                                 |
+|                        |                                         |
+|                        v                                         |
+|                 [Write Address     ------------------------->    |
+|                  Validation]       SLVERR (if config && !halt)   |
+|                        |                                         |
+|                        v                                         |
+|               [Register Write MUX]                               |
+|               +------------------------------------+             |
+|               | MM2S_DMACR | MM2S_DMASR | MM2S_SA | ...          |
+|               | S2MM_DMACR | S2MM_DMASR | S2MM_DA | ...          |
+|               +------------------------------------+             |
+|                        |                  ^                      |
+|                        |                  |                      |
+|         stat pulses    |          [CDC Sync x 7]                 |
+|         (mm2s_ioc,     |                  |                      |
+|          s2mm_lenerr,  |       Engine stat_* (clk_dma)           |
+|          etc.)---------+                                         |
+|                                                                  |
+|  [Read Data MUX] --> S_AXI_LITE rdata                            |
+|                                                                  |
+|  [IRQ Logic] --> mm2s_irq_out, s2mm_irq_out                     |
+|                                                                  |
+|  [Config Output] --> run, circular, sa, hsize, vsize, stride    |
++------------------------------------------------------------------+
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig3-7_dmac_csr.png}
+  \caption{dmac\_csr module block diagram.}
+  \label{fig:3-8}
+\end{figure}
+
+% =====================================================================
+\section{MM2S Engine --- Memory Read to Stream}
+\label{sec:mm2s-engine}
+
+\subsection{Functional Overview}
+
+The \texttt{mm2s\_engine} module implements the \textbf{Memory-to-Stream} data
+path: it reads a 2D image frame from DDR via an \textbf{AXI4-Full Read Master}
+interface and outputs the data on an \textbf{AXI4-Stream Master} interface.
+
+\begin{lstlisting}[style=ascii]
+cfg_sa, hsize, vsize, stride
+        |
+        v
+  +-------------+   AR channel    +----------+
+  | mm2s_engine |---------------->|          |
+  |             |   R channel     |   DDR    |
+  |  [FSM]      |<----------------| (AXI     |
+  |     |       |                 |  Slave)  |
+  |     v       |                 +----------+
+  |  [FIFO]     |
+  |     |       |
+  +-----+-------+
+        v AXI4-Stream
+   M_AXIS_MM2S -> Downstream IP
+\end{lstlisting}
+
+\textbf{RTL file}: \texttt{sources\_1/new/mm2s\_engine.v}
+
+\subsection{Parameters and Ports}
+
+\begin{table}[htbp]
+  \centering
+  \caption{mm2s\_engine parameters}
+  \label{tab:mm2s-params}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Parameter}         & \textbf{Default} & \textbf{Description}                           \\
+    \midrule
+    \texttt{ADDR\_WIDTH}       & 32               & Address width                                  \\
+    \texttt{DATA\_WIDTH}       & 32               & Data width (4 bytes/beat)                      \\
+    \texttt{MAX\_BURST}        & 16               & Maximum burst length (ARLEN$+1\le$ MAX\_BURST) \\
+    \texttt{FIFO\_DEPTH}       & 64               & Internal stream FIFO depth                     \\
+    \texttt{FIFO\_ADDR\_WIDTH} & 6                & $\log_2(\mathrm{FIFO\_DEPTH})$                 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{mm2s\_engine key ports}
+  \label{tab:mm2s-ports}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Group} & \textbf{Signal}                                                                  & \textbf{Direction} & \textbf{Description} \\
+    \midrule
+    Control        & \texttt{run}, \texttt{sw\_reset}, \texttt{cfg\_circular}                         & Input              & Commands from CSR    \\
+    Config         & \texttt{cfg\_sa}, \texttt{cfg\_hsize}, \texttt{cfg\_vsize}, \texttt{cfg\_stride} & Input              & Frame parameters     \\
+    Status         & \texttt{stat\_halted/idle/ioc/decerr/slverr}                                     & Output             & Status to CSR        \\
+    AXI-AR         & \texttt{m\_axi\_ar*}                                                             & Out/In             & Read address channel \\
+    AXI-R          & \texttt{m\_axi\_r*}                                                              & In/Out             & Read data channel    \\
+    AXI-Stream     & \texttt{m\_axis\_t*}                                                             & Output             & Stream output        \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Finite State Machine}
+
+\subsubsection{Six States}
+
+\begin{lstlisting}
+localparam ST_IDLE        = 3'd0;
+localparam ST_PREP_ADDR   = 3'd1;
+localparam ST_ISSUE_ADDR  = 3'd2;
+localparam ST_READ_DATA   = 3'd3;
+localparam ST_CHECK_LINE  = 3'd4;
+localparam ST_UPDATE_LINE = 3'd5;
+\end{lstlisting}
+
+\subsubsection{State Transition Diagram}
+
+\begin{lstlisting}[style=ascii]
+              +----------+  run && !run_d         +-------------+
+              | ST_IDLE  |----------------------->| ST_PREP_ADDR|
+              |  (0)     |                        |    (1)      |
+              +----------+                        +------+------+
+                    ^                                    | prep_valid
+                    |                                    v
+                    |                             +--------------+
+                    |                             |ST_ISSUE_ADDR |
+                    |                             |    (2)       |
+                    |                             +------+-------+
+                    |                                    | AR handshake
+                    |                                    v
+                    |                             +--------------+
+                    |                             |ST_READ_DATA  |
+                    |                             |    (3)       |
+                    |                             +------+-------+
+                    |                                    | rlast & rvalid
+                    |                                    v
+                    | lines_rem==0              +--------------+
+                    | !circular     bytes==0    |ST_CHECK_LINE |
+                    |        +------------------ |    (4)       |
+                    |        |                   +------+-------+
+                    |        |  bytes>0                 | (to PREP_ADDR)
+                    |        v                          v
+                    |  +--------------+
+                    +--|ST_UPDATE_LINE|  lines_rem>0 -> ST_PREP_ADDR (next line)
+                       |    (5)       |
+                       +--------------+
+\end{lstlisting}
+
+\begin{table}[htbp]
+  \centering
+  \caption{mm2s\_engine FSM state descriptions}
+  \label{tab:mm2s-fsm}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{State}            & \textbf{Primary Action}                              & \textbf{Exit Condition}                                                \\
+    \midrule
+    \texttt{ST\_IDLE}         & \texttt{stat\_idle=1}, \texttt{stat\_halted=\~{}run} & \texttt{run \&\& !run\_d} $\rightarrow$ PREP\_ADDR                     \\
+    \texttt{ST\_PREP\_ADDR}   & Issues request to \texttt{addr\_prep\_4kb}           & \texttt{prep\_valid} $\rightarrow$ ISSUE\_ADDR                         \\
+    \texttt{ST\_ISSUE\_ADDR}  & Drives AR channel, holds \texttt{arvalid}            & AR handshake $\rightarrow$ READ\_DATA                                  \\
+    \texttt{ST\_READ\_DATA}   & Receives R data, writes FIFO, counts bytes           & \texttt{rlast \& rvalid \& rready} $\rightarrow$ CHECK\_LINE           \\
+    \texttt{ST\_CHECK\_LINE}  & Checks \texttt{line\_bytes\_rem}                     & $=0\rightarrow$ UPDATE\_LINE; $>0\rightarrow$ PREP\_ADDR               \\
+    \texttt{ST\_UPDATE\_LINE} & Updates \texttt{line\_addr}, \texttt{lines\_rem}     & \texttt{lines\_rem=0 \& !circular} $\rightarrow$ IDLE; else PREP\_ADDR \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig3-9_mm2s_fsm.png}
+  \caption{mm2s\_engine FSM (six states).}
+  \label{fig:3-9}
+\end{figure}
+
+\subsection{2D Addressing}
+
+\subsubsection{Address State Variables}
+
+\begin{lstlisting}
+reg [ADDR_WIDTH-1:0] line_addr;       // Base address of the current row
+reg [ADDR_WIDTH-1:0] cur_addr;        // Current burst address within the row
+reg [15:0]           line_bytes_rem;  // Bytes remaining in the current row
+reg [15:0]           lines_rem;       // Number of rows remaining
+\end{lstlisting}
+
+\subsubsection{Initialisation (IDLE $\rightarrow$ PREP\_ADDR)}
+
+\begin{lstlisting}
+line_addr      <= cfg_sa;
+cur_addr       <= cfg_sa;
+line_bytes_rem <= cfg_hsize;
+lines_rem      <= cfg_vsize - 1;
+\end{lstlisting}
+
+\subsubsection{Update in ST\_READ\_DATA (per received beat)}
+
+\begin{lstlisting}
+cur_addr       <= cur_addr + BYTES_PER_BEAT;       // = 4 bytes
+line_bytes_rem <= line_bytes_rem - BYTES_PER_BEAT; // count down
+\end{lstlisting}
+
+\subsubsection{Update in ST\_UPDATE\_LINE (advance to next row)}
+
+\begin{lstlisting}
+line_addr      <= line_addr + cfg_stride;     // jump by STRIDE
+cur_addr       <= line_addr + cfg_stride;     // reset to start of new row
+line_bytes_rem <= cfg_hsize;                  // reset byte counter
+lines_rem      <= lines_rem - 1;              // decrement row counter
+\end{lstlisting}
+
+\subsubsection{Example: 640$\times$480 Frame, stride = 4096}
+
+\begin{lstlisting}[style=ascii]
+Frame: HSIZE=2560, VSIZE=480, SA=0x10000000, STRIDE=4096
+
+Row 0: line_addr=0x10000000, cur_addr=0x10000000..0x100009FC
+        (2560/4 = 640 beats, may require multiple bursts)
+
+Row 1: line_addr=0x10001000, cur_addr=0x10001000..0x100019FC
+        (STRIDE=4096=0x1000, 1536 bytes of padding are skipped)
+
+Row 479: line_addr=0x10000000 + 479*4096 = 0x1077C000
+\end{lstlisting}
+
+\subsection{AXI4-Full Read Master}
+
+\subsubsection{AR Channel (Read Address)}
+
+\begin{lstlisting}
+// Fixed parameters
+m_axi_arsize  = 3'b010;   // 4 bytes/beat
+m_axi_arburst = 2'b01;    // INCR (incrementing address)
+
+// Loaded from addr_prep_4kb output in ST_ISSUE_ADDR:
+m_axi_araddr  = prep_addr;
+m_axi_arlen   = prep_burst_len;  // 0-based: 0=1beat, 15=16beats
+
+// Handshake: hold arvalid until arready
+// if (arvalid && arready) -> transition to ST_READ_DATA, clear arvalid
+\end{lstlisting}
+
+\subsubsection{R Channel (Read Data)}
+
+\begin{lstlisting}
+// Backpressure: accept data only when FIFO has space
+m_axi_rready = fifo_wr_ready;
+
+// On each received beat (rvalid && rready):
+fifo_wr_data   = m_axi_rdata;
+fifo_wr_valid  = 1'b1;            // write to FIFO
+cur_addr      += BYTES_PER_BEAT;
+line_bytes_rem-= BYTES_PER_BEAT;
+
+// AXI error detection
+if (m_axi_rresp == 2'b11) stat_decerr = 1'b1;  // DECERR
+if (m_axi_rresp == 2'b10) stat_slverr = 1'b1;  // SLVERR
+
+// Last beat of burst -> transition to CHECK_LINE
+// if (m_axi_rlast) -> ST_CHECK_LINE
+\end{lstlisting}
+
+\subsubsection{TLAST on AXI-Stream}
+
+The very last beat of the \textbf{entire frame} (last row, last byte) must set
+\texttt{fifo\_wr\_last=1} so the downstream IP knows the frame has ended:
+
+\begin{lstlisting}
+// Condition for last beat of frame:
+is_last_beat = (lines_rem == 0) && (line_bytes_rem <= BYTES_PER_BEAT);
+              //  ^ last row             ^ last beat of the row
+
+fifo_wr_last = is_last_beat && rvalid && rready;
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig3-10_mm2s_timing.png}
+  \caption{Timing diagram: AR/R handshake and FIFO write.}
+  \label{fig:3-10}
+\end{figure}
+
+\subsection{Internal FIFO}
+
+The MM2S engine uses an internal \texttt{axi\_stream\_fifo} instance to
+decouple AXI bursts from the continuous output stream:
+
+\begin{lstlisting}[style=ascii]
+AXI Read bursts --> fifo_wr (PUSH) --> [FIFO 64 beats] --> m_axis (POP)
+                    when rvalid&&rready                     when downstream ready
+\end{lstlisting}
+
+\begin{itemize}
+  \item \textbf{Backpressure}: if the FIFO is full $\rightarrow
+          \mathtt{fifo\_wr\_ready}=0 \rightarrow \mathtt{m\_axi\_rready}=0
+          \rightarrow$ the DDR slave must wait.
+  \item \textbf{Flow}: the downstream IP reads data at its own rate,
+        independent of the AXI burst timing.
+\end{itemize}
+
+\subsection{Circular Mode}
+
+\begin{lstlisting}
+// In ST_UPDATE_LINE, when lines_rem == 0:
+if (cfg_circular && run) begin
+    // Reload geometry -> return to PREP_ADDR immediately
+    line_addr      <= cfg_sa;
+    cur_addr       <= cfg_sa;
+    line_bytes_rem <= cfg_hsize;
+    lines_rem      <= cfg_vsize - 1;
+    stat_ioc       <= 1'b1;          // Still signals frame completion
+    // next_state = ST_PREP_ADDR
+end else begin
+    stat_ioc       <= 1'b1;
+    // next_state = ST_IDLE
+end
+\end{lstlisting}
+
+In circular mode, \texttt{stat\_ioc} still pulses every frame so the CPU can
+monitor progress, but the engine never stops.
+
+\subsection{stat\_* Signals --- One-Cycle Pulses}
+
+All \texttt{stat\_*} signals default to \texttt{0} every cycle:
+
+\begin{lstlisting}
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        stat_ioc    <= 1'b0;
+        stat_decerr <= 1'b0;
+        stat_slverr <= 1'b0;
+    end else begin
+        stat_ioc    <= 1'b0;   // <- default 0 every cycle
+        stat_decerr <= 1'b0;
+        stat_slverr <= 1'b0;
+
+        // Set only under specific conditions:
+        if (frame_done)     stat_ioc    <= 1'b1;  // 1-cycle pulse
+        if (rresp == 2'b11) stat_decerr <= 1'b1;
+        if (rresp == 2'b10) stat_slverr <= 1'b1;
+    end
+end
+\end{lstlisting}
+
+The CSR latches these pulses via the CDC synchroniser into sticky bits in the
+DMASR register.
+
+\subsection{Run Rising-Edge Detection}
+
+\begin{lstlisting}
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) run_d <= 1'b0;
+    else        run_d <= run;
+end
+
+// Only start a new frame on the rising edge of run:
+wire run_rising = run && !run_d;
+\end{lstlisting}
+
+This prevents the engine from re-entering the start loop if \texttt{run}
+remains continuously asserted (in single-shot mode). Each write of
+$\mathtt{RS}=1$ triggers exactly one frame.
+
+% =====================================================================
+\section{S2MM Engine --- Stream Write to Memory}
+\label{sec:s2mm-engine}
+
+\subsection{Functional Overview}
+
+The \texttt{s2mm\_engine} module implements the \textbf{Stream-to-Memory} data
+path: it receives data from an \textbf{AXI4-Stream Slave} interface and writes
+it to DDR via an \textbf{AXI4-Full Write Master} interface.
+
+\begin{lstlisting}[style=ascii]
+Upstream IP --> S_AXIS_S2MM
+                     |
+                     v
+              +-------------+   AW channel   +----------+
+              | s2mm_engine |--------------->|          |
+              |             |   W  channel   |   DDR    |
+              |  [FIFO]     |--------------->| (AXI     |
+              |     |       |   B  channel   |  Slave)  |
+              |     v       |<---------------|          |
+              |   [FSM]     |                +----------+
+              +-------------+
+\end{lstlisting}
+
+\textbf{RTL file}: \texttt{sources\_1/new/s2mm\_engine.v}. The key differences
+from MM2S are the two additional FSM states (\texttt{ST\_WAIT\_FIFO},
+\texttt{ST\_WAIT\_B}), outstanding-burst tracking, and the \texttt{stat\_lenerr}
+error signal.
+
+\subsection{Parameters and Unique Ports}
+
+In addition to the parameters shared with MM2S, S2MM adds
+\texttt{MAX\_OUTSTANDING} (default 4): the maximum number of AW bursts issued
+without a B response.
+
+\begin{table}[htbp]
+  \centering
+  \caption{S2MM-specific ports (relative to MM2S)}
+  \label{tab:s2mm-ports}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Port}         & \textbf{Direction} & \textbf{Description}                        \\
+    \midrule
+    \texttt{clr\_ioc}     & Input              & Clear IOC (currently tied to \texttt{1'b0}) \\
+    \texttt{stat\_lenerr} & Output             & Pulse reporting a stream-length error       \\
+    AW/W/B channels       & Out/In             & AXI4-Full Write Master                      \\
+    S\_AXIS               & Input              & AXI4-Stream Slave                           \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{FSM --- Eight States}
+
+\begin{lstlisting}
+localparam ST_IDLE        = 3'd0;
+localparam ST_PREP_ADDR   = 3'd1;
+localparam ST_WAIT_FIFO   = 3'd2;  // <- Added vs MM2S
+localparam ST_ISSUE_ADDR  = 3'd3;
+localparam ST_WRITE_DATA  = 3'd4;
+localparam ST_WAIT_B      = 3'd5;  // <- Added vs MM2S
+localparam ST_CHECK_LINE  = 3'd6;
+localparam ST_UPDATE_LINE = 3'd7;
+\end{lstlisting}
+
+\begin{lstlisting}[style=ascii]
+   ST_IDLE --run rising--> ST_PREP_ADDR
+                                |
+                           prep_valid
+                                v
+                          ST_WAIT_FIFO --- fifo_occupancy >= required_beats --+
+                                                                             |
+                                                                             v
+                                                                      ST_ISSUE_ADDR
+                                                                             |
+                                                                      AW handshake
+                                                                             v
+                                                                      ST_WRITE_DATA
+                                                                             |
+                                                          +------------------+
+                                                          |                  |
+                          outstanding >= MAX -> ST_WAIT_B |   ST_CHECK_LINE  |
+                          outstanding <  MAX -------------+                  |
+                                                                  +----------+
+                                                                  |
+                       line_bytes_rem == 0 ? -> ST_UPDATE_LINE    |
+                       line_bytes_rem >  0 ? -> ST_PREP_ADDR <-----+
+
+   ST_UPDATE_LINE:
+      lines==0 & circular  -> ST_PREP_ADDR (reload)
+      lines==0 & !circular -> ST_IDLE      (halt)
+      lines>0              -> ST_PREP_ADDR (next line)
+\end{lstlisting}
+
+\begin{table}[htbp]
+  \centering
+  \caption{s2mm\_engine FSM state descriptions}
+  \label{tab:s2mm-fsm}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{State}                & \textbf{Primary Action}                    & \textbf{Exit Condition}                                            \\
+    \midrule
+    \texttt{ST\_IDLE (0)}         & Wait for run command                       & \texttt{run \&\& !run\_d} $\rightarrow$ PREP\_ADDR                 \\
+    \texttt{ST\_PREP\_ADDR (1)}   & Request burst computation from addr\_prep  & \texttt{prep\_valid} $\rightarrow$ WAIT\_FIFO                      \\
+    \texttt{ST\_WAIT\_FIFO (2)}   & Wait for FIFO to accumulate enough data    & \texttt{occupancy $\ge$ required\_beats} $\rightarrow$ ISSUE\_ADDR \\
+    \texttt{ST\_ISSUE\_ADDR (3)}  & Drive AW channel                           & AW handshake $\rightarrow$ WRITE\_DATA                             \\
+    \texttt{ST\_WRITE\_DATA (4)}  & Drain FIFO through W channel               & Burst done: check outstanding                                      \\
+    \texttt{ST\_WAIT\_B (5)}      & Wait for B responses to reduce outstanding & \texttt{outstanding $<$ MAX} $\rightarrow$ CHECK\_LINE             \\
+    \texttt{ST\_CHECK\_LINE (6)}  & Check \texttt{line\_bytes\_rem}            & $=0\rightarrow$ UPDATE\_LINE; $>0\rightarrow$ PREP\_ADDR           \\
+    \texttt{ST\_UPDATE\_LINE (7)} & Update address for next row                & Same as MM2S                                                       \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig3-11_s2mm_fsm.png}
+  \caption{s2mm\_engine FSM (eight states).}
+  \label{fig:3-11}
+\end{figure}
+
+\subsection{AXI4-Full Write Master}
+
+\subsubsection{AW Channel (Write Address)}
+
+\begin{lstlisting}
+m_axi_awsize  = 3'b010;   // 4 bytes/beat
+m_axi_awburst = 2'b01;    // INCR
+
+// Loaded from addr_prep_4kb in ST_ISSUE_ADDR:
+m_axi_awaddr  = prep_addr;
+m_axi_awlen   = prep_burst_len;  // AWLEN
+
+// Handshake:
+if (awvalid && awready) begin
+    outstanding_cnt <= outstanding_cnt + 1;  // Track one more pending B response
+    // -> transition to ST_WRITE_DATA
+end
+\end{lstlisting}
+
+\subsubsection{W Channel (Write Data)}
+
+\begin{lstlisting}
+// Data source from FIFO:
+m_axi_wdata = fifo_rd_data;
+m_axi_wstrb = 4'hF;        // All bytes valid (32-bit)
+
+// WLAST - COMBINATORIAL (does not depend on WREADY):
+assign m_axi_wlast = write_burst_active && (burst_beats_left == 9'd1) && m_axi_wvalid;
+
+// Burst tracking:
+if (awvalid && awready)
+    burst_beats_left <= prep_burst_len + 1;  // Convert AWLEN -> beat count
+if (wvalid && wready && write_burst_active)
+    burst_beats_left <= burst_beats_left - 1;
+if (burst_beats_left == 0)
+    write_burst_active <= 0;  // Burst complete
+\end{lstlisting}
+
+\textbf{Why WLAST is combinatorial}: if WLAST depended on WREADY, a deadlock
+could occur when the slave holds WREADY low waiting for WLAST. The solution is
+that WLAST does not require WREADY; the slave accepts it whenever it is ready.
+
+\subsubsection{B Channel (Write Response)}
+
+\begin{lstlisting}
+// Always accept B responses:
+m_axi_bready = 1'b1;
+
+// When B response arrives:
+if (bvalid && bready) begin
+    outstanding_cnt <= outstanding_cnt - 1;
+    if (m_axi_bresp == 2'b11) stat_decerr <= 1'b1;
+    if (m_axi_bresp == 2'b10) stat_slverr <= 1'b1;
+end
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig3-12_s2mm_timing.png}
+  \caption{Timing diagram: AW/W/B handshake with outstanding bursts.}
+  \label{fig:3-12}
+\end{figure}
+
+\subsection{Outstanding Burst Mechanism}
+
+\subsubsection{Problem to Solve}
+
+AXI4 allows a master to issue multiple AW requests without waiting for a B
+response to each. However, without a limit, the slave's AW buffer can overflow.
+
+\subsubsection{Solution: Outstanding Counter}
+
+\begin{lstlisting}
+reg [2:0] outstanding_cnt;   // 0 to MAX_OUTSTANDING (=4)
+
+// Increment when AW is issued:
+if (awvalid && awready) outstanding_cnt++;
+// Decrement when B is received:
+if (bvalid && bready) outstanding_cnt--;
+
+// Block new AW when limit is reached (in ST_WRITE_DATA, when burst ends):
+if (!write_burst_active) begin
+    if (outstanding_cnt >= MAX_OUTSTANDING)
+        next_state = ST_WAIT_B;     // Wait for a B response first
+    else
+        next_state = ST_CHECK_LINE; // Can continue
+end
+\end{lstlisting}
+
+\subsubsection{ST\_WAIT\_FIFO State}
+
+Before issuing an AW request, the engine must ensure the FIFO has enough data
+to fill the burst:
+
+\begin{lstlisting}
+required_beats = prep_burst_len + 1;  // Convert AWLEN -> beat count
+
+// In ST_WAIT_FIFO:
+if (fifo_occupancy >= required_beats)
+    next_state = ST_ISSUE_ADDR;
+else
+    next_state = ST_WAIT_FIFO;  // Wait for more data from upstream
+\end{lstlisting}
+
+This prevents issuing an AW request before there is enough data to write,
+reducing the risk of a W-channel underflow.
+
+\subsection{LENERR Detection}
+
+\texttt{stat\_lenerr} is unique to the S2MM channel and has no MM2S equivalent:
+
+\begin{lstlisting}
+// In ST_WRITE_DATA, while draining the FIFO:
+if (fifo_rd_valid && fifo_rd_ready) begin
+    // If TLAST arrives BEFORE the expected number of bytes:
+    if (fifo_rd_last && !is_last_expected_beat)
+        stat_lenerr <= 1'b1;  // Stream shorter than HSIZE x VSIZE
+end
+
+// is_last_expected_beat = (lines_rem == 0) && (line_bytes_rem <= BYTES_PER_BEAT)
+\end{lstlisting}
+
+\begin{table}[htbp]
+  \centering
+  \caption{LENERR detection scenarios}
+  \label{tab:lenerr}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Situation}                                         & \textbf{LENERR}                        \\
+    \midrule
+    \texttt{tlast} at the correct time (last beat of frame)    & 0 --- normal                           \\
+    \texttt{tlast} arrives earlier than expected               & 1 --- upstream IP sent too little data \\
+    \texttt{tlast} never arrives (stream longer than expected) & 0 --- cannot be detected               \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+LENERR helps the CPU detect communication errors with the image-processing IP
+(e.g.\ the IP sends the wrong number of pixels).
+
+\subsection{Internal FIFO --- Opposite Direction from MM2S}
+
+\begin{lstlisting}[style=ascii]
+S_AXIS --> FIFO --> W channel
+(stream in)  (buffer)  (burst out)
+
+Push condition: s_axis_tvalid && s_axis_tready (= !fifo_full)
+Pop condition:  ST_WRITE_DATA && wvalid && wready (= FIFO drain)
+\end{lstlisting}
+
+The upstream IP can send data continuously; the FIFO accumulates it until
+\texttt{required\_beats} is reached, at which point the engine issues an AW
+request. The upstream IP does not need to be aware of AXI burst alignment.
+
+\subsection{MM2S vs S2MM Comparison}
+
+\begin{table}[htbp]
+  \centering
+  \caption{MM2S versus S2MM feature comparison}
+  \label{tab:mm2s-vs-s2mm}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Feature}     & \textbf{MM2S}                   & \textbf{S2MM}                             \\
+    \midrule
+    Data direction       & Memory $\rightarrow$ Stream     & Stream $\rightarrow$ Memory               \\
+    AXI channels used    & AR + R                          & AW + W + B                                \\
+    FSM state count      & 6                               & 8                                         \\
+    FIFO direction       & Engine writes, downstream reads & Upstream writes, engine reads             \\
+    Outstanding tracking & Not needed (1 AR at a time)     & Yes (up to 4)                             \\
+    Wait for data        & No (read on-demand)             & Yes (ST\_WAIT\_FIFO)                      \\
+    Wait for response    & No (R = data channel)           & Yes (ST\_WAIT\_B for B channel)           \\
+    TLAST generation     & Engine generates (at frame end) & Engine checks (from upstream)             \\
+    Unique error         & ---                             & \texttt{LENERR} (early tlast)             \\
+    WLAST/RLAST          & RLAST from slave                & WLAST generated by engine (combinatorial) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% =====================================================================
+\section{4KB Address Computation Block --- addr\_prep\_4kb}
+\label{sec:addr-prep}
+
+\subsection{Overview and Motivation}
+
+The \texttt{addr\_prep\_4kb} module resolves a fundamental AXI4 constraint: a
+burst must not cross a 4KB boundary (4096~bytes, meaning bits [11:0] of the
+address must not overflow from \texttt{0xFFF} to \texttt{0x000} within a single
+burst). It is instantiated inside both \texttt{mm2s\_engine} and
+\texttt{s2mm\_engine}, computing the valid ARLEN/AWLEN before every burst.
+
+\textbf{RTL file}: \texttt{sources\_1/new/addr\_prep\_4kb.v}
+
+\subsection{Parameters}
+
+\begin{table}[htbp]
+  \centering
+  \caption{addr\_prep\_4kb parameters}
+  \label{tab:addrprep-params}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Parameter}   & \textbf{Default} & \textbf{Description}                         \\
+    \midrule
+    \texttt{ADDR\_WIDTH} & 32               & AXI address width                            \\
+    \texttt{DATA\_WIDTH} & 32               & Data width (determines bytes/beat)           \\
+    \texttt{MAX\_BURST}  & 16               & Maximum number of beats allowed in one burst \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Derived constants computed internally in RTL:
+\begin{lstlisting}
+localparam BYTES_PER_BEAT = DATA_WIDTH / 8;          // = 4 (for DATA_WIDTH=32)
+localparam SHIFT_AMT      = $clog2(BYTES_PER_BEAT);  // = 2 (log2(4))
+\end{lstlisting}
+
+\subsection{Interface}
+
+\begin{table}[htbp]
+  \centering
+  \caption{addr\_prep\_4kb interface}
+  \label{tab:addrprep-if}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Signal}         & \textbf{Direction} & \textbf{Width} & \textbf{Description}                              \\
+    \midrule
+    \texttt{clk}            & Input              & 1              & Clock                                             \\
+    \texttt{rst\_n}         & Input              & 1              & Asynchronous active-low reset                     \\
+    \texttt{i\_addr}        & Input              & ADDR\_WIDTH    & Burst start address                               \\
+    \texttt{i\_bytes\_rem}  & Input              & 16             & Bytes remaining in the current row                \\
+    \texttt{i\_valid}       & Input              & 1              & Computation request (1-cycle strobe)              \\
+    \texttt{o\_addr}        & Output             & ADDR\_WIDTH    & Pass-through address (= i\_addr, delayed 1 cycle) \\
+    \texttt{o\_burst\_len}  & Output             & 8              & ARLEN/AWLEN (0-based)                             \\
+    \texttt{o\_burst\_size} & Output             & 3              & ARSIZE/AWSIZE (= SHIFT\_AMT)                      \\
+    \texttt{o\_valid}       & Output             & 1              & Result ready (1 cycle after i\_valid)             \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Triple-Clamp Algorithm}
+
+\subsubsection{Step 1: Compute bytes to the next 4KB boundary}
+
+\begin{lstlisting}
+// Use 13-bit to avoid overflow when addr[11:0] = 0 (exactly on a 4KB boundary)
+wire [12:0] bytes_to_boundary = 13'd4096 - {1'b0, i_addr[11:0]};
+\end{lstlisting}
+
+Examples:
+\begin{itemize}
+  \item $\mathtt{i\_addr[11:0]} = \mathtt{0xFF0} \rightarrow
+          \mathtt{bytes\_to\_boundary} = 4096 - 4080 = 16$ (4 beats).
+  \item $\mathtt{i\_addr[11:0]} = \mathtt{0x000} \rightarrow
+          \mathtt{bytes\_to\_boundary} = 4096 - 0 = 4096$ (1024 beats).
+\end{itemize}
+
+\subsubsection{Step 2: Apply three simultaneous constraints}
+
+The burst length must satisfy all three conditions:
+\begin{align}
+  \mathrm{burst\_bytes} & \le \mathrm{i\_bytes\_rem}                             &  & \text{[do not exceed remaining bytes]} \\
+  \mathrm{burst\_bytes} & \le \mathrm{bytes\_to\_boundary}                       &  & \text{[do not cross 4KB boundary]}     \\
+  \mathrm{burst\_bytes} & \le \mathrm{MAX\_BURST}\times\mathrm{BYTES\_PER\_BEAT} &  & \text{[do not exceed MAX\_BURST]}
+\end{align}
+
+The RTL implements this as a chain of MIN operations:
+
+\begin{lstlisting}
+// Clamp 1 vs Clamp 2: take min(bytes_rem, bytes_to_boundary)
+wire [13:0] clamp_rem_boundary = (i_bytes_rem < bytes_to_boundary)
+                                  ? {2'b0, i_bytes_rem}
+                                  : {1'b0, bytes_to_boundary};
+
+// Clamp result against MAX_BURST * BYTES_PER_BEAT:
+wire [13:0] max_burst_bytes = MAX_BURST * BYTES_PER_BEAT;  // = 64
+wire [13:0] burst_bytes = (clamp_rem_boundary < max_burst_bytes)
+                           ? clamp_rem_boundary
+                           : max_burst_bytes;
+\end{lstlisting}
+
+\subsubsection{Step 3: Convert bytes $\rightarrow$ ARLEN}
+
+\begin{lstlisting}
+// Divide by BYTES_PER_BEAT using bit shift (avoids a hardware divider):
+wire [7:0] burst_beats = burst_bytes[13:SHIFT_AMT];  // = burst_bytes >> 2
+// Convert to 0-based ARLEN:
+o_burst_len = burst_beats - 1;
+\end{lstlisting}
+
+\subsubsection{Step 4: Pipeline register (1 cycle latency)}
+
+\begin{lstlisting}
+always @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        o_valid      <= 1'b0;
+        o_addr       <= 0;
+        o_burst_len  <= 0;
+        o_burst_size <= 0;
+    end else begin
+        o_valid      <= i_valid;          // Delay 1 cycle
+        o_addr       <= i_addr;           // Pass-through, delayed 1 cycle
+        o_burst_len  <= burst_beats - 1;  // 0-based result
+        o_burst_size <= SHIFT_AMT[2:0];   // = 3'b010 (4 bytes)
+    end
+end
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{fig3-13_4kb_flowchart.png}
+  \caption{4KB boundary clamp algorithm (flowchart).}
+  \label{fig:3-13}
+\end{figure}
+
+\subsection{Numerical Examples}
+
+Assume $\mathtt{DATA\_WIDTH}=32$, $\mathtt{MAX\_BURST}=16$
+(Table~\ref{tab:addrprep-examples}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{Numerical examples for the 4KB clamp computation}
+  \label{tab:addrprep-examples}
+  \small
+  \begin{tabular}{@{}lllllll@{}}
+    \toprule
+    \texttt{i\_addr}    & \texttt{addr[11:0]} & \texttt{to\_4KB} & \texttt{bytes\_rem} & \texttt{burst\_bytes} & \texttt{beats} & \texttt{ARLEN} \\
+    \midrule
+    \texttt{0x10000000} & \texttt{0x000}      & 4096             & 2560                & min(2560,4096,64)=64  & 16             & 15             \\
+    \texttt{0x10000040} & \texttt{0x040}      & 4032             & 2496                & min(2496,4032,64)=64  & 16             & 15             \\
+    \texttt{0x10000FF0} & \texttt{0xFF0}      & 16               & 2560                & min(2560,16,64)=16    & 4              & 3              \\
+    \texttt{0x10001000} & \texttt{0x000}      & 4096             & 2544                & min(2544,4096,64)=64  & 16             & 15             \\
+    \texttt{0x10000010} & \texttt{0x010}      & 4080             & 12                  & min(12,4080,64)=12    & 3              & 2              \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Burst Split Example at a 4KB Boundary}
+
+\begin{lstlisting}[style=ascii]
+Configuration: SA=0x00000FC0, HSIZE=256 bytes, DATA_WIDTH=32
+
+Row 0:
+  Burst 1:
+    i_addr = 0x00000FC0, addr[11:0]=0xFC0
+    bytes_to_4KB = 4096 - 4032 = 64 -> min(256, 64, 64) = 64
+    ARLEN = 15, covers 16 beats x 4 = 64 bytes [0xFC0..0xFFF]
+  Burst 2:
+    i_addr = 0x00001000 (past 4KB boundary - OK, new burst)
+    bytes_to_4KB = 4096, bytes_rem = 192 -> min(192, 4096, 64) = 64
+    ARLEN = 15 [0x1000..0x103F]
+  Burst 3:
+    i_addr = 0x00001040, bytes_rem = 128 -> 64 -> ARLEN = 15 [0x1040..0x107F]
+  Burst 4:
+    i_addr = 0x00001080, bytes_rem = 64 -> ARLEN = 15 [0x1080..0x10BF]
+    -> Row complete (256 bytes / 4 bursts)
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig3-14_burst_split.png}
+  \caption{Burst split example at a 4KB boundary.}
+  \label{fig:3-14}
+\end{figure}
+
+\subsection{Integration with Engines}
+
+\begin{lstlisting}[style=ascii]
+Engine (mm2s/s2mm)          addr_prep_4kb
+      |                           |
+      |-- i_addr = cur_addr ----->|
+      |-- i_bytes_rem ----------->|
+      |-- i_valid = 1 ----------->|
+      |                           |-- (1 cycle later) -->
+      |<-- o_valid ---------------|
+      |<-- o_burst_len -----------|
+      |<-- o_addr ----------------|
+
+Engine in ST_PREP_ADDR: initiates computation
+                    | (1 cycle later)
+                    v
+Engine in ST_ISSUE_ADDR: receives o_burst_len -> uses it as ARLEN/AWLEN
+\end{lstlisting}
+
+The one-cycle latency is handled naturally by the engine FSM: the
+\texttt{ST\_PREP\_ADDR} state waits for \texttt{prep\_valid} before
+transitioning to \texttt{ST\_ISSUE\_ADDR}.
+
+\subsection{Synthesis Optimisation}
+
+\textbf{Bit-shift instead of division}: with $\mathtt{DATA\_WIDTH}=32$ (a power
+of two), the division $\mathrm{burst\_bytes}/4$ is replaced by
+$\mathrm{burst\_bytes} \gg 2$, avoiding the synthesis of a hardware divider.
+Vivado recognises this pattern and maps it to simple wire connections with zero
+LUT cost.
+
+\textbf{No state machine}: the module is a pure pipeline register --- all logic
+is combinatorial, registered at the output. The critical path is short, making
+it easy to meet tight timing constraints.
+
+% =====================================================================
+\section{AXI-Stream FIFO --- axi\_stream\_fifo}
+\label{sec:axis-fifo}
+
+\subsection{Purpose and Position}
+
+The \texttt{axi\_stream\_fifo} module is a FIFO buffer for AXI4-Stream data,
+acting as a decoupling buffer between two different operating domains in the
+DMA pipeline:
+\begin{itemize}
+  \item \textbf{MM2S}: buffers data between AXI read bursts from DDR and the continuous output stream to the IP.
+  \item \textbf{S2MM}: buffers data between the incoming stream from the IP and AXI write bursts to DDR.
+\end{itemize}
+
+\textbf{RTL file}: \texttt{sources\_1/new/axi\_stream\_fifo.v}
+
+\begin{lstlisting}[style=ascii]
+MM2S Engine:
+  AXI Read burst --> [FIFO] --> M_AXIS_MM2S --> Downstream IP
+
+S2MM Engine:
+  Upstream IP --> S_AXIS_S2MM --> [FIFO] --> AXI Write burst
+\end{lstlisting}
+
+\subsection{Parameters}
+
+\begin{table}[htbp]
+  \centering
+  \caption{axi\_stream\_fifo parameters}
+  \label{tab:fifo-params}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Parameter}             & \textbf{Default} & \textbf{Description}                       \\
+    \midrule
+    \texttt{DATA\_WIDTH}           & 32               & TDATA width (bits)                         \\
+    \texttt{USER\_WIDTH}           & 1                & TUSER width                                \\
+    \texttt{ID\_WIDTH}             & 1                & TID width                                  \\
+    \texttt{DEST\_WIDTH}           & 1                & TDEST width                                \\
+    \texttt{DEPTH}                 & 256              & FIFO capacity (beats), power of 2          \\
+    \texttt{ADDR\_WIDTH}           & 8                & $\log_2(\mathrm{DEPTH})$                   \\
+    \texttt{ALMOST\_FULL\_THRESH}  & 240              & Threshold for \texttt{fifo\_almost\_full}  \\
+    \texttt{ALMOST\_EMPTY\_THRESH} & 16               & Threshold for \texttt{fifo\_almost\_empty} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\noindent In the DMA design: $\mathtt{FIFO\_DEPTH}=64$,
+$\mathtt{FIFO\_ADDR\_WIDTH}=6$, $\mathtt{DATA\_WIDTH}=32$.
+
+\subsection{Interface}
+
+\begin{table}[htbp]
+  \centering
+  \caption{axi\_stream\_fifo interface signals}
+  \label{tab:fifo-if}
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    \textbf{Signal}                     & \textbf{Direction} & \textbf{Description}                \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Slave AXI-Stream (Write / Push)}}                                \\
+    \texttt{s\_axis\_tdata}             & Input              & Input data                          \\
+    \texttt{s\_axis\_tkeep}             & Input              & Byte enable                         \\
+    \texttt{s\_axis\_tvalid}            & Input              & Producer has valid data             \\
+    \texttt{s\_axis\_tready}            & Output             & FIFO ready to accept (backpressure) \\
+    \texttt{s\_axis\_tlast}             & Input              & End of packet/frame                 \\
+    \texttt{s\_axis\_tuser}             & Input              & User-defined metadata               \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Master AXI-Stream (Read / Pop)}}                                 \\
+    \texttt{m\_axis\_tdata}             & Output             & Output data                         \\
+    \texttt{m\_axis\_tkeep}             & Output             & Byte enable                         \\
+    \texttt{m\_axis\_tvalid}            & Output             & FIFO has data ready                 \\
+    \texttt{m\_axis\_tready}            & Input              & Consumer ready to receive           \\
+    \texttt{m\_axis\_tlast}             & Output             & End of packet/frame                 \\
+    \midrule
+    \multicolumn{3}{@{}l}{\textit{Status}}                                                         \\
+    \texttt{fifo\_full / empty}         & Output             & FIFO full / empty                   \\
+    \texttt{fifo\_almost\_full/empty}   & Output             & Occupancy past threshold            \\
+    \texttt{fifo\_occupancy}            & Output             & Current number of beats             \\
+    \texttt{packet\_count}              & Output             & Number of packets popped (tlast)    \\
+    \texttt{sticky\_overflow/underflow} & Output             & Error flags                         \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Two-Stage FIFO Architecture}
+
+\subsubsection{BRAM Memory}
+
+\begin{lstlisting}
+localparam KEEP_WIDTH = DATA_WIDTH / 8;
+localparam SLOT_WIDTH = DATA_WIDTH + KEEP_WIDTH + 1 + USER_WIDTH + ID_WIDTH + DEST_WIDTH;
+//                      data        keep          tlast  user       id         dest
+reg [SLOT_WIDTH-1:0] mem [0:DEPTH-1];  // BRAM inference
+\end{lstlisting}
+
+Each slot stores the complete information of one AXI-Stream beat: data + keep +
+last + sideband signals.
+
+\subsubsection{Dual-Pointer with MSB Wrap}
+
+\begin{lstlisting}
+reg [ADDR_WIDTH:0] wr_ptr;  // ADDR_WIDTH+1 bits (MSB is the "wrap bit")
+reg [ADDR_WIDTH:0] rd_ptr;
+
+// Actual BRAM address: wr_ptr[ADDR_WIDTH-1:0]
+// MSB wr_ptr[ADDR_WIDTH] identifies which "lap" we are on
+
+// Occupancy (correct even when full):
+// occupancy = wr_ptr - rd_ptr;  (naturally overflow-safe, unsigned)
+\end{lstlisting}
+
+This distinguishes Empty and Full without an extra flag bit:
+\begin{itemize}
+  \item \textbf{Empty}: $\mathtt{wr\_ptr} = \mathtt{rd\_ptr}$ (same lap, same address).
+  \item \textbf{Full}: $\mathtt{wr\_ptr} - \mathtt{rd\_ptr} = \mathtt{DEPTH}$ (MSBs differ, lower addresses equal).
+\end{itemize}
+
+\subsubsection{Output Pipeline Stage (BRAM $\rightarrow$ Output Register)}
+
+\begin{lstlisting}[style=ascii]
+BRAM array
+  |
+  | ram_read_en (when bram_ready)
+  v
+bram_out_data  (pipeline register)
+bram_out_valid (1 when register holds valid data)
+  |
+  | read_en = m_axis_tvalid && m_axis_tready
+  v
+m_axis_tdata / tvalid / tlast  (AXI-Stream output)
+\end{lstlisting}
+
+These two stages ensure AXI-Stream protocol compliance: data remains stable
+(does not change) while $\mathtt{tvalid}=1$, regardless of BRAM read latency.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig3-15_fifo_arch.png}
+  \caption{Two-stage FIFO architecture (BRAM + output register).}
+  \label{fig:3-15}
+\end{figure}
+
+\subsection{Read/Write Control Logic}
+
+\begin{lstlisting}
+// PUSH condition (write to FIFO):
+wire write_en = s_axis_tvalid && s_axis_tready;
+wire fifo_full_active = fifo_full && !ram_read_en;
+assign s_axis_tready = !fifo_full_active;
+
+// POP condition (read from BRAM):
+wire bram_ready  = !bram_out_valid || (m_axis_tready && bram_out_valid);
+wire ram_read_en = (!fifo_mem_empty) && bram_ready;
+
+// CONSUME condition (read from output register):
+wire read_en = m_axis_tvalid && m_axis_tready;
+\end{lstlisting}
+
+\subsection{Occupancy Calculation}
+
+\begin{lstlisting}
+// Occupancy = words in BRAM + word in pipeline register
+wire [ADDR_WIDTH:0] fifo_occupancy_w = (wr_ptr - rd_ptr) + bram_out_valid;
+wire fifo_full_w = fifo_occupancy_w[ADDR_WIDTH];  // = 1 when count reaches DEPTH
+wire fifo_mem_empty_w = (wr_ptr == rd_ptr) && !bram_out_valid;
+\end{lstlisting}
+
+\texttt{bram\_out\_valid} is included in the occupancy count because that beat
+has already left the BRAM but has not yet been consumed. This provides an
+accurate count for the two-stage pipeline.
+
+\subsection{TLAST Handling}
+
+\begin{lstlisting}
+// Pack on write:
+mem[wr_ptr[ADDR_WIDTH-1:0]] = {tuser, tlast, tkeep, tdata};
+// Unpack on read:
+{bram_out_tuser, bram_out_tlast, bram_out_tkeep, bram_out_tdata} = mem[rd_ptr[...]];
+// Present at output:
+assign m_axis_tlast = bram_out_valid ? bram_out_tlast : 1'b0;
+\end{lstlisting}
+
+This ensures \texttt{TLAST} is correctly associated with its corresponding data
+beat despite the BRAM read latency.
+
+\subsection{Almost-Full/Empty Signals}
+
+\begin{lstlisting}
+assign fifo_almost_full  = (fifo_occupancy >= ALMOST_FULL_THRESH);
+assign fifo_almost_empty = seen_data && (fifo_occupancy <= ALMOST_EMPTY_THRESH);
+//                         ^ only after data has been seen (avoids spurious empty at reset)
+\end{lstlisting}
+
+\textbf{Application in DMA}: the \texttt{s2mm\_engine} module uses
+\texttt{fifo\_occupancy} (not \texttt{almost\_full}) to check
+$\mathrm{occupancy} \ge \mathrm{required\_beats}$ in the \texttt{ST\_WAIT\_FIFO}
+state.
+
+\subsection{Error Statistics (Sticky Flags)}
+
+\begin{lstlisting}
+// Overflow: upstream attempts to push while FIFO is full
+if (s_axis_tvalid && !s_axis_tready) sticky_overflow <= 1'b1;  // Sticky
+// Underflow: downstream attempts to pop while FIFO is empty
+if (m_axis_tready && !m_axis_tvalid) sticky_underflow <= 1'b1;
+\end{lstlisting}
+
+The sticky flags do not auto-clear --- they are intended for debugging. In a
+correct design, the DMA engine guarantees that it never pushes when full
+(thanks to backpressure) and never pops when empty.
+
+\subsection{Timing Diagram}
+
+\begin{lstlisting}[style=ascii]
+CLK     _   _   _   _   _   _   _
+     __| |_| |_| |_| |_| |_| |_| |__
+
+[PUSH side]
+s_axis_valid  ___________________________
+s_axis_ready  ___________________________  (FIFO has space)
+write_en      _   _   _   _
+           __| |_| |_| |_| |_____________  (4 beats pushed)
+
+[BRAM read, 1 cycle latency]
+ram_read_en    _   _   _   _
+            __| |_| |_| |_| |____________
+bram_out_valid _________________________  (latched until consumed)
+
+[POP side]
+m_axis_valid  ___________________________
+m_axis_ready  ___________________________  (consumer ready)
+read_en        _   _   _   _
+            __| |_| |_| |_| |____________
+\end{lstlisting}
+
+\subsection{Inferred BRAM}
+
+The RTL writes memory accesses in a synchronous style (clocked write) with no
+asynchronous reset on the array, allowing Vivado's synthesis tool to infer
+\textbf{Block RAM (BRAM)} rather than distributed RAM (LUT-based):
+
+\begin{lstlisting}
+// Write to BRAM (clocked, no reset):
+always @(posedge clk) begin
+    if (write_en) mem[wr_ptr[ADDR_WIDTH-1:0]] <= {pack_data};
+end
+// Read from BRAM (clocked read):
+always @(posedge clk) begin
+    if (ram_read_en) bram_out_data <= mem[rd_ptr[ADDR_WIDTH-1:0]];
+end
+\end{lstlisting}
+
+With $\mathtt{DEPTH}=64$ and $\mathtt{SLOT\_WIDTH}=38$~bits, the total FIFO size
+is approximately 2.4~Kbits, fitting within a single BRAM18 on Xilinx devices.
+
+% =====================================================================
+\section{Data Flow Report}
+\label{sec:data-flow}
+
+This section describes the complete path of data and control signals through
+the DMA system, from a CPU command to the moment data appears at its
+destination. Each flow is presented in chronological order.
+
+\subsection{MM2S Flow --- Memory to Stream}
+
+\subsubsection{Overview}
+
+\begin{lstlisting}[style=ascii]
+CPU --[AXI-Lite]--> dmac_csr --[cfg]--> mm2s_engine --[AXI Read]--> DDR
+                                                    +--[FIFO]--> M_AXIS_MM2S --> IP
+\end{lstlisting}
+
+\subsubsection{Phase 1: CPU Configuration (via S\_AXI\_LITE)}
+
+\begin{lstlisting}[style=ascii]
+[T=0] CPU write MM2S_SA    = 0x10000000  -> cfg_sa    = 0x10000000
+[T=1] CPU write MM2S_HSIZE = 2560        -> cfg_hsize = 2560
+[T=2] CPU write MM2S_VSIZE = 480         -> cfg_vsize = 480
+[T=3] CPU write MM2S_STRIDE= 4096        -> cfg_stride= 4096
+[T=4] CPU write MM2S_DMACR = 0x00001001  -> RS=1, IOC_IRQ_EN=1
+
+      AXI-Lite handshake: awvalid+wvalid -> slv_reg_wren -> B response OKAY
+      dmac_csr drives: mm2s_run=1, mm2s_sa=0x10000000, mm2s_hsize=2560 ...
+\end{lstlisting}
+
+\subsubsection{Phase 2: Engine Start}
+
+\begin{lstlisting}[style=ascii]
+[T=5]  mm2s_engine: run=1, run_d=0 -> rising edge detected
+       FSM: ST_IDLE -> ST_PREP_ADDR
+       Load into registers:
+         line_addr      <- cfg_sa    = 0x10000000
+         cur_addr       <- cfg_sa    = 0x10000000
+         line_bytes_rem <- cfg_hsize = 2560
+         lines_rem      <- cfg_vsize - 1 = 479
+       stat_idle <- 0, stat_halted <- 0
+
+[T=6]  ST_PREP_ADDR: assert i_valid=1 to addr_prep_4kb
+         i_addr=0x10000000 (addr[11:0]=0x000), i_bytes_rem=2560
+
+[T=7]  addr_prep_4kb computes (1 cycle):
+         bytes_to_4KB = 4096, burst_bytes = MIN(2560,4096,64)=64
+         burst_beats  = 16, ARLEN = 15
+       o_valid=1, o_burst_len=15, o_addr=0x10000000
+       FSM: ST_PREP_ADDR -> ST_ISSUE_ADDR (prep_valid received)
+\end{lstlisting}
+
+\subsubsection{Phase 3: AXI Read Transaction}
+
+\begin{lstlisting}[style=ascii]
+[T=8]  ST_ISSUE_ADDR:
+         m_axi_araddr<-0x10000000, m_axi_arlen<-15 (16 beats)
+         m_axi_arsize<-3'b010 (4 bytes), m_axi_arburst<-2'b01 (INCR)
+         m_axi_arvalid<-1
+
+[T=9]  DDR slave: m_axi_arready=1 -> AR handshake complete
+         m_axi_arvalid<-0; FSM: ST_ISSUE_ADDR -> ST_READ_DATA
+
+[T=10..25]  ST_READ_DATA: DDR returns 16 beats
+         Per beat (rvalid && rready):
+           fifo_wr_data=m_axi_rdata, fifo_wr_valid=1
+           cur_addr+=4, line_bytes_rem-=4
+         Last beat (rlast=1): FSM -> ST_CHECK_LINE
+
+[T=26]  ST_CHECK_LINE: line_bytes_rem=2560-64=2496>0
+         FSM -> ST_PREP_ADDR (next burst in same row)
+
+[...]  After 40 bursts x 64 bytes = 2560 bytes/row -> line_bytes_rem=0
+         ST_UPDATE_LINE: line_addr+=4096 (=0x10001000)
+         cur_addr=line_addr, line_bytes_rem<-2560, lines_rem-=1 (478)
+         FSM -> ST_PREP_ADDR (next row)
+\end{lstlisting}
+
+\subsubsection{Phase 4: FIFO $\rightarrow$ Stream Output}
+
+\begin{lstlisting}[style=ascii]
+Concurrently with AXI bursts, the FIFO continuously outputs data:
+  FIFO push:  Each rvalid&&rready -> beat enters FIFO
+  FIFO pop:   Each m_axis_tready  -> beat exits to stream
+  Backpressure if FIFO full:  m_axi_rready=0 -> DDR must wait
+  Backpressure if FIFO empty: m_axis_tvalid=0 -> downstream sees no data
+\end{lstlisting}
+
+\subsubsection{Phase 5: Frame End and Interrupt}
+
+\begin{lstlisting}[style=ascii]
+[T=last]  Last beat of the frame (row 479, last byte):
+            fifo_wr_last=1 -> m_axis_tlast=1 on stream
+            FSM -> ST_UPDATE_LINE: lines_rem=0, !cfg_circular
+              stat_ioc<-1 (1-cycle pulse); FSM -> ST_IDLE; stat_idle<-1
+
+[CDC]  stat_ioc -> dmac_pulse_cdc (toggle sync) -> MM2S_DMASR[12]=1
+[IRQ]  DMASR[12]=1 && DMACR[12]=1 -> mm2s_irq_out=1 -> irq=1 -> CPU ISR
+[CPU ISR]
+  Read  MM2S_DMASR -> IOC=1
+  Write MM2S_DMASR = 0x00001000  (W1C bit 12) -> DMASR[12]<-0 -> irq<-0
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig3-16_mm2s_flow.png}
+  \caption{MM2S end-to-end data flow.}
+  \label{fig:3-16}
+\end{figure}
+
+\subsection{S2MM Flow --- Stream to Memory}
+
+\subsubsection{Overview}
+
+\begin{lstlisting}[style=ascii]
+IP --> S_AXIS_S2MM --> [FIFO] --> s2mm_engine --[AXI Write]--> DDR
+CPU --[AXI-Lite]--> dmac_csr --[cfg]--> s2mm_engine
+\end{lstlisting}
+
+\subsubsection{Phase 1: CPU Configuration}
+
+\begin{lstlisting}[style=ascii]
+CPU write S2MM_DA    = 0x20000000
+CPU write S2MM_HSIZE = 2560
+CPU write S2MM_VSIZE = 480
+CPU write S2MM_STRIDE= 4096
+CPU write S2MM_DMACR = 0x00001001   (IOC_IRQ_EN=1, RS=1)
+\end{lstlisting}
+
+\subsubsection{Phase 2: Engine Start + Incoming Stream Data}
+
+\begin{lstlisting}[style=ascii]
+s2mm_engine: run rising -> ST_PREP_ADDR
+  line_addr=0x20000000, cur_addr=0x20000000
+  line_bytes_rem=2560, lines_rem=479
+
+Simultaneously: upstream IP begins sending stream:
+  s_axis_tvalid=1, tdata=pixel_data
+  FIFO: s_axis_tready=1 (not full) -> push data; fifo_occupancy increments
+
+ST_PREP_ADDR -> addr_prep_4kb (1 cycle) -> ST_WAIT_FIFO
+  required_beats = ARLEN + 1 = 16
+\end{lstlisting}
+
+\subsubsection{Phase 3: Wait for FIFO to Accumulate Data}
+
+\begin{lstlisting}[style=ascii]
+ST_WAIT_FIFO:
+  Each cycle checks: fifo_occupancy >= 16?
+  When fifo_occupancy >= 16: FSM -> ST_ISSUE_ADDR
+\end{lstlisting}
+
+\subsubsection{Phase 4: AXI Write Transaction}
+
+\begin{lstlisting}[style=ascii]
+ST_ISSUE_ADDR:
+  m_axi_awaddr<-0x20000000, m_axi_awlen<-15
+  m_axi_awsize<-3'b010, m_axi_awburst<-2'b01, m_axi_awvalid<-1
+DDR slave: awready=1 -> AW handshake; outstanding_cnt<-1; FSM -> ST_WRITE_DATA
+
+ST_WRITE_DATA:
+  Each cycle when FIFO has data and wready=1:
+    m_axi_wdata=fifo_rd_data, m_axi_wvalid=1, fifo_rd_ready=1 (pop)
+    burst_beats_left-=1, cur_addr+=4, line_bytes_rem-=4
+  m_axi_wlast = (burst_beats_left==1) && wvalid   [COMBINATORIAL]
+  Last beat (wlast & wready):
+    write_burst_active<-0; outstanding_cnt currently=1 (B not yet received)
+    If outstanding_cnt < MAX_OUTSTANDING (4): FSM -> ST_CHECK_LINE
+
+[Concurrently] DDR returns B response:
+  m_axi_bvalid=1, bresp=OKAY, m_axi_bready=1 -> outstanding_cnt<-0
+\end{lstlisting}
+
+\subsubsection{Phase 5: Row and Frame Completion}
+
+\begin{lstlisting}[style=ascii]
+ST_CHECK_LINE:
+  line_bytes_rem>0 -> ST_PREP_ADDR (next burst)
+  line_bytes_rem=0 -> ST_UPDATE_LINE
+ST_UPDATE_LINE:
+  line_addr+=cfg_stride=0x20001000, cur_addr=line_addr
+  line_bytes_rem=2560, lines_rem-=1
+[After 480 rows] lines_rem=0:
+  stat_ioc<-1 (pulse)
+  -> If !circular: ST_IDLE ; If circular: reload and ST_PREP_ADDR
+-> IRQ flow identical to MM2S
+\end{lstlisting}
+
+\subsubsection{Phase 6: LENERR Detection (if applicable)}
+
+\begin{lstlisting}[style=ascii]
+Error scenario: IP sends tlast after 1000 pixels instead of 2560x480:
+In ST_WRITE_DATA, when fifo_rd_last=1:
+  Check: is_last_expected = (lines_rem==0) && (line_bytes_rem <= 4)
+  If fifo_rd_last=1 && !is_last_expected:
+    stat_lenerr<-1 (pulse) -> CDC -> S2MM_DMASR[16]=1
+    -> If ERR_IRQ_EN: irq=1 -> CPU ISR
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{fig3-17_s2mm_flow.png}
+  \caption{S2MM end-to-end data flow.}
+  \label{fig:3-17}
+\end{figure}
+
+\subsection{Interrupt Flow (IRQ)}
+
+\subsubsection{From Engine to CPU}
+
+\begin{lstlisting}[style=ascii]
+Step 1: Engine asserts stat_ioc pulse (1 cycle, clk domain)
+            stat_ioc --> dmac_pulse_cdc instance
+Step 2: dmac_pulse_cdc (toggle synchronizer, 3-cycle latency)
+            toggle_ff <- toggle_ff XOR stat_ioc
+            sync[0]<-toggle_ff; sync[1]<-sync[0]; sync[2]<-sync[1]
+            ioc_pulse_sync = sync[2] XOR sync[1]   <- reconstructed pulse
+Step 3: dmac_csr captures the pulse
+            MM2S_DMASR[12] <- 1  (sticky, W1C)
+Step 4: IRQ logic
+            mm2s_irq_out = MM2S_DMASR[12] & MM2S_DMACR[12] = 1 (if IOC_IRQ_EN=1)
+Step 5: axi_dmac_top combines interrupts
+            irq = mm2s_irq_out | s2mm_irq_out -> CPU interrupt controller
+Step 6: CPU ISR
+            Read  MM2S_DMASR -> bit 12 = 1 (IOC)
+            Write MM2S_DMASR = 0x00001000 (W1C bit 12)
+            MM2S_DMASR[12]<-0; mm2s_irq_out<-0 -> irq<-0
+\end{lstlisting}
+
+\subsubsection{Interrupt Timeline}
+
+\begin{lstlisting}[style=ascii]
+         Engine        CDC (3cyc)      CSR          IRQ          CPU
+           |                |           |             |            |
+stat_ioc --| [1]            |           |             |            |
+           |--------------->| toggle    |             |            |
+           |                |--sync x3->|             |            |
+           |                |           | DMASR[12]=1 |            |
+           |                |           |------------>| irq=1      |
+           |                |           |             |----------->| ISR
+           |                |           | DMASR[12]=0 |            | W1C
+           |                |           |<------------| irq=0      |
+\end{lstlisting}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig3-18_irq_flow.png}
+  \caption{Interrupt flow (IRQ) from engine to CPU.}
+  \label{fig:3-18}
+\end{figure}
+
+\subsection{Register Write-Protection Flow}
+
+\begin{lstlisting}[style=ascii]
+Scenario: CPU attempts to write SA while MM2S is running (stat_halted=0)
+
+CPU: awvalid=1, awaddr=0x08 (MM2S_SA), wvalid=1, wdata=0x30000000
+     -> aw_received=1, w_received=1 -> slv_reg_wren=1
+
+dmac_csr write response mux:
+  addr=0x08 (MM2S_SA), mm2s_halted=0
+  -> write_resp = SLVERR (2'b10)
+  -> Data is NOT written to MM2S_SA register
+  -> bvalid=1, bresp=2'b10
+
+CPU receives B response SLVERR:
+  -> Knows it must halt the engine first (write DMACR[RS]=0)
+  -> Waits for MM2S_DMASR[HALTED]=1
+  -> Retries the SA write
+\end{lstlisting}
+
+\subsection{Circular Mode Flow}
+
+\begin{lstlisting}[style=ascii]
+Configuration: DMACR[CIRCULAR_EN]=1, DMACR[RS]=1
+
+Frame 0:
+  FSM: IDLE -> PREP_ADDR -> ... -> UPDATE_LINE (lines_rem=0)
+  cfg_circular=1, run=1; stat_ioc<-1 (pulse)
+  Reload: line_addr=cfg_sa, cur_addr=cfg_sa,
+          line_bytes_rem=cfg_hsize, lines_rem=cfg_vsize-1
+  FSM: UPDATE_LINE -> PREP_ADDR  (bypasses IDLE)
+
+Frame 1: (starts immediately, no delay)
+  FSM: PREP_ADDR -> ... -> UPDATE_LINE (lines_rem=0)
+  stat_ioc<-1 (pulse) -> CPU receives IRQ per frame
+  Reload again -> Frame 2 -> ...
+
+[CPU wants to stop]
+  CPU write DMACR[RS]=0 -> run=0
+  Engine: After completing the current frame
+          -> UPDATE_LINE: cfg_circular=1 but run=0 -> FSM -> ST_IDLE
+          -> stat_halted=1, stat_idle=1
+\end{lstlisting}
+
+\subsection{4KB Boundary Split Flow}
+
+\begin{lstlisting}[style=ascii]
+Scenario: SA=0x00000FC0, HSIZE=128, DATA_WIDTH=32
+
+Row 0:
+  cur_addr=0x00000FC0, line_bytes_rem=128
+  addr_prep_4kb: addr[11:0]=0xFC0, bytes_to_4KB=64
+                 burst_bytes=MIN(128,64,64)=64 -> ARLEN=15 (16 beats)
+  Burst 1: AR addr=0xFC0 len=15; R reads 0xFC0..0xFFF (64 bytes, no cross)
+           cur_addr=0x1000, line_bytes_rem=64
+  addr_prep_4kb: addr[11:0]=0x000, bytes_to_4KB=4096
+                 burst_bytes=MIN(64,4096,64)=64 -> ARLEN=15
+  Burst 2: AR addr=0x1000 len=15; R reads 0x1000..0x103F (within page)
+           cur_addr=0x1040, line_bytes_rem=0
+  CHECK_LINE: line_bytes_rem=0 -> UPDATE_LINE
+\end{lstlisting}
+
+\subsection{Summary of Key Signal Paths}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Summary of key signal paths}
+  \label{tab:signal-paths}
+  \small
+  \begin{tabular}{@{}llll@{}}
+    \toprule
+    \textbf{Signal}                  & \textbf{From}     & \textbf{To}         & \textbf{Description}           \\
+    \midrule
+    \texttt{cfg\_sa/da}              & dmac\_csr         & mm2s/s2mm\_engine   & Source/destination address     \\
+    \texttt{cfg\_hsize/vsize/stride} & dmac\_csr         & mm2s/s2mm\_engine   & Frame geometry                 \\
+    \texttt{run}                     & dmac\_csr         & mm2s/s2mm\_engine   & Run command                    \\
+    \texttt{stat\_ioc}               & mm2s/s2mm\_engine & dmac\_csr (via CDC) & Frame completion pulse         \\
+    \texttt{stat\_halted}            & mm2s/s2mm\_engine & dmac\_csr           & Halted status                  \\
+    \texttt{mm2s\_irq\_out}          & dmac\_csr         & axi\_dmac\_top      & MM2S channel interrupt         \\
+    \texttt{s2mm\_irq\_out}          & dmac\_csr         & axi\_dmac\_top      & S2MM channel interrupt         \\
+    \texttt{irq}                     & axi\_dmac\_top    & CPU                 & Combined interrupt signal      \\
+    \texttt{prep\_valid}             & addr\_prep\_4kb   & engine FSM          & Burst computation result ready \\
+    \texttt{fifo\_occupancy}         & axi\_stream\_fifo & s2mm\_engine        & Number of beats in FIFO        \\
+    \texttt{fifo\_wr\_ready}         & axi\_stream\_fifo & mm2s\_engine        & Backpressure from FIFO         \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------
+\end{document}

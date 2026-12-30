@@ -1,0 +1,46 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="fig3-10" name="fig3-10_burst_split">
+    <mxGraphModel dx="900" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="360" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Requested transfer: 32 B starting at 0x1000_0FF0 (would cross the 4KB page boundary)" style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="30" width="620" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="seg1" value="Burst 1&lt;br&gt;araddr = 0x1000_0FF0&lt;br&gt;arlen = 3 (4 beats = 16 B)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="120" y="140" width="250" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="seg2" value="Burst 2&lt;br&gt;araddr = 0x1000_1000&lt;br&gt;arlen = 3 (4 beats = 16 B)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="370" y="140" width="250" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="bound" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;dashed=1;endArrow=none;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="370" y="90" as="sourcePoint" />
+            <mxPoint x="370" y="260" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="boundLbl" value="4KB boundary&lt;br&gt;0x1000_1000" style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=11;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="315" y="90" width="110" height="35" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="0x1000_0FF0" style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="80" y="220" width="90" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" value="0x1000_1000" style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="325" y="220" width="90" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" value="0x1000_1010" style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="575" y="220" width="90" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="addrAxis" value="address" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=10;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="120" y="280" as="sourcePoint" />
+            <mxPoint x="680" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="note" value="addr_prep_4kb clamps burst 1 to the 16 B remaining before the boundary; burst 2 starts exactly at the boundary" style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=11;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="80" y="310" width="660" height="25" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

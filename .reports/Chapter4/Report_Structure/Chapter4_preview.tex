@@ -1,0 +1,66 @@
+% =====================================================================
+%  Stand-alone PREVIEW driver for Chapter 4 (single-chapter PDF).
+%  Compile THIS file to preview only Chapter 4:
+%      pdflatex -interaction=nonstopmode Chapter4_preview.tex
+%  Chapter4.tex itself stays clean (\chapter...) so the official build
+%  (../../themeLatex/main.tex) can \input it unchanged.
+%  Cross-refs to Chapter 3 (chap:dma-microarch, sec:dmac-csr) show as
+%  '??' here — expected in a single-chapter preview.
+% =====================================================================
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Figures live one level up, in Chapter4/Images/
+\graphicspath{{../Images/}{./}}
+
+% --- Code listing styles (same as themeLatex/main.tex) ---
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codegreen}{rgb}{0,0.5,0}
+\definecolor{codeblue}{rgb}{0.0,0.0,0.6}
+\definecolor{codebg}{rgb}{0.97,0.97,0.97}
+\lstdefinestyle{verilog}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{codeblue}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codegreen},
+    numberstyle=\tiny\color{codegray},
+    breaklines=true,
+    breakatwhitespace=false,
+    showstringspaces=false,
+    frame=single,
+    rulecolor=\color{codegray},
+    tabsize=2,
+    columns=fullflexible,
+    keepspaces=true,
+    morekeywords={module,endmodule,input,output,inout,wire,reg,assign,
+        always,posedge,negedge,begin,end,if,else,localparam,parameter,
+        case,endcase,default,logic,task,endtask,initial,repeat,for,fork,join,
+        disable,fatal,display,finish,readmemh}
+}
+\lstdefinestyle{ascii}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\scriptsize,
+    breaklines=false,
+    frame=single,
+    rulecolor=\color{codegray},
+    columns=fullflexible,
+    keepspaces=true,
+    tabsize=2
+}
+\lstset{style=verilog}
+
+\setcounter{chapter}{3}   % next \chapter renders as Chapter 4
+
+\begin{document}
+\input{Chapter4.tex}
+\end{document}

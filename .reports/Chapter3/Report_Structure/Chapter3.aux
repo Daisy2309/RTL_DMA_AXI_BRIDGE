@@ -1,0 +1,261 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {3}Micro-Architecture Design and Detailed Block Diagram of the DMA Controller}{1}{chapter.3}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:dma-microarch}{{3}{1}{Micro-Architecture Design and Detailed Block Diagram of the DMA Controller}{chapter.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.1}AMBA AXI Protocol Fundamentals}{1}{section.3.1}\protected@file@percent }
+\newlabel{sec:axi-theory}{{3.1}{1}{AMBA AXI Protocol Fundamentals}{section.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.1}Overview of AMBA and AXI}{1}{subsection.3.1.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces AXI variants used in the design}}{1}{table.3.1}\protected@file@percent }
+\newlabel{tab:axi-usage}{{3.1}{1}{AXI variants used in the design}{table.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.2}AXI4-Full}{1}{subsection.3.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Five Independent Channels}{1}{section*.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces AXI4-Full channel structure (five channels).}}{2}{figure.3.1}\protected@file@percent }
+\newlabel{fig:3-1}{{3.1}{2}{AXI4-Full channel structure (five channels)}{figure.3.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Valid/Ready Handshake}{2}{section*.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Valid/ready handshake timing protocol.}}{2}{figure.3.2}\protected@file@percent }
+\newlabel{fig:3-2}{{3.2}{2}{Valid/ready handshake timing protocol}{figure.3.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces AXI burst control signals}}{3}{table.3.2}\protected@file@percent }
+\newlabel{tab:burst-signals}{{3.2}{3}{AXI burst control signals}{table.3.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Burst Transfer}{3}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Response Codes (RESP)}{3}{section*.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces AXI response codes}}{3}{table.3.3}\protected@file@percent }
+\newlabel{tab:resp-codes}{{3.3}{3}{AXI response codes}{table.3.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.3}AXI4-Lite}{3}{subsection.3.1.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.4}{\ignorespaces AXI4-Full versus AXI4-Lite}}{3}{table.3.4}\protected@file@percent }
+\newlabel{tab:axi-lite}{{3.4}{3}{AXI4-Full versus AXI4-Lite}{table.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.4}AXI4-Stream}{3}{subsection.3.1.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.5}{\ignorespaces AXI4-Stream signals}}{4}{table.3.5}\protected@file@percent }
+\newlabel{tab:axis-signals}{{3.5}{4}{AXI4-Stream signals}{table.3.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces AXI4-Stream channel structure.}}{4}{figure.3.3}\protected@file@percent }
+\newlabel{fig:3-3}{{3.3}{4}{AXI4-Stream channel structure}{figure.3.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.5}Comparison of the Three AXI Variants}{4}{subsection.3.1.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.6}{\ignorespaces Comparison of AXI4-Full, AXI4-Lite and AXI4-Stream}}{4}{table.3.6}\protected@file@percent }
+\newlabel{tab:axi-compare}{{3.6}{4}{Comparison of AXI4-Full, AXI4-Lite and AXI4-Stream}{table.3.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1.6}The 4KB Boundary Constraint}{4}{subsection.3.1.6}\protected@file@percent }
+\newlabel{subsec:4kb-intro}{{3.1.6}{4}{The 4KB Boundary Constraint}{subsection.3.1.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.2}DMA Controller Theory}{5}{section.3.2}\protected@file@percent }
+\newlabel{sec:dma-theory}{{3.2}{5}{DMA Controller Theory}{section.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}What is DMA and Why is it Needed}{5}{subsection.3.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Comparison of two data transfer methods.}{5}{lstlisting.3.-5}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Benefits in FPGA image-processing applications.}{5}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}DMA Classification}{5}{subsection.3.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Simple DMA (used in this design)}{5}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Scatter-Gather DMA}{5}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.3}2D DMA and Image-Frame Addressing}{6}{subsection.3.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{The 2D DMA Concept}{6}{section*.9}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces 2D image frame with HSIZE, VSIZE and STRIDE.}}{6}{figure.3.4}\protected@file@percent }
+\newlabel{fig:3-4}{{3.4}{6}{2D image frame with HSIZE, VSIZE and STRIDE}{figure.3.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Three Core Parameters}{6}{section*.10}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.7}{\ignorespaces The three core 2D-DMA geometry parameters}}{6}{table.3.7}\protected@file@percent }
+\newlabel{tab:2d-params}{{3.7}{6}{The three core 2D-DMA geometry parameters}{table.3.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{2D Addressing Formulae}{7}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.4}MM2S and S2MM Channels}{7}{subsection.3.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{MM2S (Memory-to-Stream)}{7}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{S2MM (Stream-to-Memory)}{7}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Parallel Operation}{7}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.5}Interrupt on Completion (IOC) and W1C}{8}{subsection.3.2.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Interrupt Mechanism}{8}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{W1C (Write-1-to-Clear)}{8}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.6}Circular Mode (Auto-Restart)}{8}{subsection.3.2.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{The Problem with Single-Shot Mode}{8}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Circular Mode Solves the Problem}{8}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.7}Error Flags and Classification}{8}{subsection.3.2.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.8}{\ignorespaces Error and completion flags}}{9}{table.3.8}\protected@file@percent }
+\newlabel{tab:error-flags}{{3.8}{9}{Error and completion flags}{table.3.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Overall System Architecture}{9}{section.3.3}\protected@file@percent }
+\newlabel{sec:system-arch}{{3.3}{9}{Overall System Architecture}{section.3.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.1}Top-Level Module Overview}{9}{subsection.3.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}Design Parameters}{9}{subsection.3.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.9}{\ignorespaces System design parameters}}{9}{table.3.9}\protected@file@percent }
+\newlabel{tab:sys-params}{{3.9}{9}{System design parameters}{table.3.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.3}Five AXI Interfaces}{9}{subsection.3.3.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.10}{\ignorespaces Interface descriptions}}{10}{table.3.10}\protected@file@percent }
+\newlabel{tab:interfaces}{{3.10}{10}{Interface descriptions}{table.3.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.5}{\ignorespaces Top-level block diagram of \texttt  {axi\_dmac\_top}.}}{10}{figure.3.5}\protected@file@percent }
+\newlabel{fig:3-5}{{3.5}{10}{Top-level block diagram of \texttt {axi\_dmac\_top}}{figure.3.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.4}Three Internal Sub-modules}{10}{subsection.3.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.5}Internal Signal Bus}{10}{subsection.3.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Configuration Signals (CSR $\rightarrow $ Engines)}{10}{section*.19}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Status Signals (Engines $\rightarrow $ CSR)}{11}{section*.20}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Interrupt Signal}{11}{section*.21}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.6}{\ignorespaces Internal cfg\_* / stat\_* signal routing.}}{11}{figure.3.6}\protected@file@percent }
+\newlabel{fig:3-6}{{3.6}{11}{Internal cfg\_* / stat\_* signal routing}{figure.3.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.6}Clock Domain}{11}{subsection.3.3.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.11}{\ignorespaces Clock and reset connections in \texttt  {axi\_dmac\_top}}}{11}{table.3.11}\protected@file@percent }
+\newlabel{tab:clock-domain}{{3.11}{11}{Clock and reset connections in \texttt {axi\_dmac\_top}}{table.3.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.7}Detailed Block Diagram}{12}{subsection.3.3.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.8}General Operation Flow}{12}{subsection.3.3.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 1 --- CPU configuration (via S\_AXI\_LITE).}{12}{lstlisting.3.-18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 2 --- DMA operates autonomously.}{12}{section*.23}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 3 --- CPU receives interrupt.}{12}{lstlisting.3.-19}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Control/Status Register Block --- dmac\_csr}{12}{section.3.4}\protected@file@percent }
+\newlabel{sec:dmac-csr}{{3.4}{12}{Control/Status Register Block --- dmac\_csr}{section.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Overview}{12}{subsection.3.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Complete Register Map}{13}{subsection.3.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.12}{\ignorespaces Complete register map}}{13}{table.3.12}\protected@file@percent }
+\newlabel{tab:reg-map}{{3.12}{13}{Complete register map}{table.3.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.3}Bit Fields --- MM2S\_DMACR (0x00)}{13}{subsection.3.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.13}{\ignorespaces MM2S\_DMACR bit fields}}{13}{table.3.13}\protected@file@percent }
+\newlabel{tab:dmacr-bits}{{3.13}{13}{MM2S\_DMACR bit fields}{table.3.13}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.14}{\ignorespaces MM2S\_DMASR bit fields (W1C)}}{14}{table.3.14}\protected@file@percent }
+\newlabel{tab:dmasr-bits}{{3.14}{14}{MM2S\_DMASR bit fields (W1C)}{table.3.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.4}Bit Fields --- MM2S\_DMASR (0x04)}{14}{subsection.3.4.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.5}Bit Fields --- S2MM\_DMASR (0x34)}{14}{subsection.3.4.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.15}{\ignorespaces S2MM\_DMASR additional bit field (LENERR)}}{14}{table.3.15}\protected@file@percent }
+\newlabel{tab:s2mm-dmasr-bits}{{3.15}{14}{S2MM\_DMASR additional bit field (LENERR)}{table.3.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.6}Configuration Register Write Protection}{14}{subsection.3.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.7}AXI4-Lite Slave Protocol}{14}{subsection.3.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Decoupled AW and W Handshake}{14}{section*.25}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Register Read}{15}{section*.26}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.8}W1C Logic and Race-Condition Handling}{15}{subsection.3.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.9}CDC Pulse Synchroniser (dmac\_pulse\_cdc)}{15}{subsection.3.4.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Problem}{15}{section*.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Solution: Toggle Synchroniser}{15}{section*.28}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.7}{\ignorespaces CDC pulse synchroniser (toggle synchroniser).}}{16}{figure.3.7}\protected@file@percent }
+\newlabel{fig:3-7}{{3.7}{16}{CDC pulse synchroniser (toggle synchroniser)}{figure.3.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.10}Interrupt Logic (IRQ)}{16}{subsection.3.4.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.11}dmac\_csr Block Diagram}{16}{subsection.3.4.11}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.8}{\ignorespaces dmac\_csr module block diagram.}}{17}{figure.3.8}\protected@file@percent }
+\newlabel{fig:3-8}{{3.8}{17}{dmac\_csr module block diagram}{figure.3.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}MM2S Engine --- Memory Read to Stream}{17}{section.3.5}\protected@file@percent }
+\newlabel{sec:mm2s-engine}{{3.5}{17}{MM2S Engine --- Memory Read to Stream}{section.3.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Functional Overview}{17}{subsection.3.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}Parameters and Ports}{17}{subsection.3.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.3}Finite State Machine}{17}{subsection.3.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Six States}{17}{section*.29}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.16}{\ignorespaces mm2s\_engine parameters}}{18}{table.3.16}\protected@file@percent }
+\newlabel{tab:mm2s-params}{{3.16}{18}{mm2s\_engine parameters}{table.3.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.17}{\ignorespaces mm2s\_engine key ports}}{18}{table.3.17}\protected@file@percent }
+\newlabel{tab:mm2s-ports}{{3.17}{18}{mm2s\_engine key ports}{table.3.17}{}}
+\@writefile{toc}{\contentsline {subsubsection}{State Transition Diagram}{18}{section*.30}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.18}{\ignorespaces mm2s\_engine FSM state descriptions}}{18}{table.3.18}\protected@file@percent }
+\newlabel{tab:mm2s-fsm}{{3.18}{18}{mm2s\_engine FSM state descriptions}{table.3.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.9}{\ignorespaces mm2s\_engine FSM (six states).}}{19}{figure.3.9}\protected@file@percent }
+\newlabel{fig:3-9}{{3.9}{19}{mm2s\_engine FSM (six states)}{figure.3.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.4}2D Addressing}{19}{subsection.3.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Address State Variables}{19}{section*.31}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Initialisation (IDLE $\rightarrow $ PREP\_ADDR)}{19}{section*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Update in ST\_READ\_DATA (per received beat)}{19}{section*.33}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Update in ST\_UPDATE\_LINE (advance to next row)}{19}{section*.34}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Example: 640$\times $480 Frame, stride = 4096}{20}{section*.35}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.5}AXI4-Full Read Master}{20}{subsection.3.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{AR Channel (Read Address)}{20}{section*.36}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{R Channel (Read Data)}{20}{section*.37}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{TLAST on AXI-Stream}{20}{section*.38}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.10}{\ignorespaces Timing diagram: AR/R handshake and FIFO write.}}{21}{figure.3.10}\protected@file@percent }
+\newlabel{fig:3-10}{{3.10}{21}{Timing diagram: AR/R handshake and FIFO write}{figure.3.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.6}Internal FIFO}{21}{subsection.3.5.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.7}Circular Mode}{21}{subsection.3.5.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.8}stat\_* Signals --- One-Cycle Pulses}{22}{subsection.3.5.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.9}Run Rising-Edge Detection}{22}{subsection.3.5.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}S2MM Engine --- Stream Write to Memory}{22}{section.3.6}\protected@file@percent }
+\newlabel{sec:s2mm-engine}{{3.6}{22}{S2MM Engine --- Stream Write to Memory}{section.3.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.1}Functional Overview}{22}{subsection.3.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.2}Parameters and Unique Ports}{23}{subsection.3.6.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.19}{\ignorespaces S2MM-specific ports (relative to MM2S)}}{23}{table.3.19}\protected@file@percent }
+\newlabel{tab:s2mm-ports}{{3.19}{23}{S2MM-specific ports (relative to MM2S)}{table.3.19}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.3}FSM --- Eight States}{23}{subsection.3.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.4}AXI4-Full Write Master}{23}{subsection.3.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{AW Channel (Write Address)}{23}{section*.39}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.20}{\ignorespaces s2mm\_engine FSM state descriptions}}{24}{table.3.20}\protected@file@percent }
+\newlabel{tab:s2mm-fsm}{{3.20}{24}{s2mm\_engine FSM state descriptions}{table.3.20}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.11}{\ignorespaces s2mm\_engine FSM (eight states).}}{24}{figure.3.11}\protected@file@percent }
+\newlabel{fig:3-11}{{3.11}{24}{s2mm\_engine FSM (eight states)}{figure.3.11}{}}
+\@writefile{toc}{\contentsline {subsubsection}{W Channel (Write Data)}{25}{section*.40}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{B Channel (Write Response)}{25}{section*.41}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.5}Outstanding Burst Mechanism}{25}{subsection.3.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Problem to Solve}{25}{section*.42}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Solution: Outstanding Counter}{25}{section*.43}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.12}{\ignorespaces Timing diagram: AW/W/B handshake with outstanding bursts.}}{26}{figure.3.12}\protected@file@percent }
+\newlabel{fig:3-12}{{3.12}{26}{Timing diagram: AW/W/B handshake with outstanding bursts}{figure.3.12}{}}
+\@writefile{toc}{\contentsline {subsubsection}{ST\_WAIT\_FIFO State}{26}{section*.44}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.6}LENERR Detection}{26}{subsection.3.6.6}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.21}{\ignorespaces LENERR detection scenarios}}{27}{table.3.21}\protected@file@percent }
+\newlabel{tab:lenerr}{{3.21}{27}{LENERR detection scenarios}{table.3.21}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.7}Internal FIFO --- Opposite Direction from MM2S}{27}{subsection.3.6.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6.8}MM2S vs S2MM Comparison}{27}{subsection.3.6.8}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.22}{\ignorespaces MM2S versus S2MM feature comparison}}{27}{table.3.22}\protected@file@percent }
+\newlabel{tab:mm2s-vs-s2mm}{{3.22}{27}{MM2S versus S2MM feature comparison}{table.3.22}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.7}4KB Address Computation Block --- addr\_prep\_4kb}{27}{section.3.7}\protected@file@percent }
+\newlabel{sec:addr-prep}{{3.7}{27}{4KB Address Computation Block --- addr\_prep\_4kb}{section.3.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.1}Overview and Motivation}{27}{subsection.3.7.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.23}{\ignorespaces addr\_prep\_4kb parameters}}{28}{table.3.23}\protected@file@percent }
+\newlabel{tab:addrprep-params}{{3.23}{28}{addr\_prep\_4kb parameters}{table.3.23}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.2}Parameters}{28}{subsection.3.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.3}Interface}{28}{subsection.3.7.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.24}{\ignorespaces addr\_prep\_4kb interface}}{28}{table.3.24}\protected@file@percent }
+\newlabel{tab:addrprep-if}{{3.24}{28}{addr\_prep\_4kb interface}{table.3.24}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.4}Triple-Clamp Algorithm}{28}{subsection.3.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Step 1: Compute bytes to the next 4KB boundary}{28}{section*.45}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Step 2: Apply three simultaneous constraints}{28}{section*.46}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Step 3: Convert bytes $\rightarrow $ ARLEN}{29}{section*.47}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Step 4: Pipeline register (1 cycle latency)}{29}{section*.48}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.5}Numerical Examples}{29}{subsection.3.7.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.25}{\ignorespaces Numerical examples for the 4KB clamp computation}}{29}{table.3.25}\protected@file@percent }
+\newlabel{tab:addrprep-examples}{{3.25}{29}{Numerical examples for the 4KB clamp computation}{table.3.25}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.6}Burst Split Example at a 4KB Boundary}{29}{subsection.3.7.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.13}{\ignorespaces 4KB boundary clamp algorithm (flowchart).}}{30}{figure.3.13}\protected@file@percent }
+\newlabel{fig:3-13}{{3.13}{30}{4KB boundary clamp algorithm (flowchart)}{figure.3.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.14}{\ignorespaces Burst split example at a 4KB boundary.}}{31}{figure.3.14}\protected@file@percent }
+\newlabel{fig:3-14}{{3.14}{31}{Burst split example at a 4KB boundary}{figure.3.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.7}Integration with Engines}{31}{subsection.3.7.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.7.8}Synthesis Optimisation}{31}{subsection.3.7.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.8}AXI-Stream FIFO --- axi\_stream\_fifo}{32}{section.3.8}\protected@file@percent }
+\newlabel{sec:axis-fifo}{{3.8}{32}{AXI-Stream FIFO --- axi\_stream\_fifo}{section.3.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.1}Purpose and Position}{32}{subsection.3.8.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.2}Parameters}{32}{subsection.3.8.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.26}{\ignorespaces axi\_stream\_fifo parameters}}{32}{table.3.26}\protected@file@percent }
+\newlabel{tab:fifo-params}{{3.26}{32}{axi\_stream\_fifo parameters}{table.3.26}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.3}Interface}{32}{subsection.3.8.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.4}Two-Stage FIFO Architecture}{32}{subsection.3.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{BRAM Memory}{32}{section*.49}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Dual-Pointer with MSB Wrap}{32}{section*.50}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.27}{\ignorespaces axi\_stream\_fifo interface signals}}{33}{table.3.27}\protected@file@percent }
+\newlabel{tab:fifo-if}{{3.27}{33}{axi\_stream\_fifo interface signals}{table.3.27}{}}
+\@writefile{toc}{\contentsline {subsubsection}{Output Pipeline Stage (BRAM $\rightarrow $ Output Register)}{33}{section*.51}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.5}Read/Write Control Logic}{33}{subsection.3.8.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.15}{\ignorespaces Two-stage FIFO architecture (BRAM + output register).}}{34}{figure.3.15}\protected@file@percent }
+\newlabel{fig:3-15}{{3.15}{34}{Two-stage FIFO architecture (BRAM + output register)}{figure.3.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.6}Occupancy Calculation}{34}{subsection.3.8.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.7}TLAST Handling}{34}{subsection.3.8.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.8}Almost-Full/Empty Signals}{34}{subsection.3.8.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.9}Error Statistics (Sticky Flags)}{35}{subsection.3.8.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.10}Timing Diagram}{35}{subsection.3.8.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.8.11}Inferred BRAM}{35}{subsection.3.8.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.9}Data Flow Report}{36}{section.3.9}\protected@file@percent }
+\newlabel{sec:data-flow}{{3.9}{36}{Data Flow Report}{section.3.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.1}MM2S Flow --- Memory to Stream}{36}{subsection.3.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Overview}{36}{section*.52}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 1: CPU Configuration (via S\_AXI\_LITE)}{36}{section*.53}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 2: Engine Start}{36}{section*.54}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 3: AXI Read Transaction}{36}{section*.55}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 4: FIFO $\rightarrow $ Stream Output}{37}{section*.56}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 5: Frame End and Interrupt}{37}{section*.57}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.16}{\ignorespaces MM2S end-to-end data flow.}}{37}{figure.3.16}\protected@file@percent }
+\newlabel{fig:3-16}{{3.16}{37}{MM2S end-to-end data flow}{figure.3.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.2}S2MM Flow --- Stream to Memory}{37}{subsection.3.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Overview}{37}{section*.58}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 1: CPU Configuration}{37}{section*.59}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 2: Engine Start + Incoming Stream Data}{38}{section*.60}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 3: Wait for FIFO to Accumulate Data}{38}{section*.61}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 4: AXI Write Transaction}{38}{section*.62}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 5: Row and Frame Completion}{38}{section*.63}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Phase 6: LENERR Detection (if applicable)}{38}{section*.64}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.17}{\ignorespaces S2MM end-to-end data flow.}}{39}{figure.3.17}\protected@file@percent }
+\newlabel{fig:3-17}{{3.17}{39}{S2MM end-to-end data flow}{figure.3.17}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.3}Interrupt Flow (IRQ)}{39}{subsection.3.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{From Engine to CPU}{39}{section*.65}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Interrupt Timeline}{39}{section*.66}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.4}Register Write-Protection Flow}{39}{subsection.3.9.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.18}{\ignorespaces Interrupt flow (IRQ) from engine to CPU.}}{40}{figure.3.18}\protected@file@percent }
+\newlabel{fig:3-18}{{3.18}{40}{Interrupt flow (IRQ) from engine to CPU}{figure.3.18}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.5}Circular Mode Flow}{40}{subsection.3.9.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.6}4KB Boundary Split Flow}{40}{subsection.3.9.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.9.7}Summary of Key Signal Paths}{40}{subsection.3.9.7}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.28}{\ignorespaces Summary of key signal paths}}{41}{table.3.28}\protected@file@percent }
+\newlabel{tab:signal-paths}{{3.28}{41}{Summary of key signal paths}{table.3.28}{}}
+\gdef \@abspage@last{41}

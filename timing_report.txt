@@ -1,0 +1,23 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Thu Jun 25 02:37:17 2026
+| Host         : DESKTOP-MPQNN41 running 64-bit major release  (build 9200)
+| Command      : report_clock_interaction -delay_type min_max -significant_digits 3 -name timing_2 -file D:/LVTN_DMA/DMA_MM_S_BRIGDE/DMA_MM_S_BRIGDE.srcs/timing_report.txt
+| Design       : design_bram_wrapper
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Clock Interaction Report
+
+Clock Interaction Table
+-----------------------
+
+                            WNS                            TNS Failing  TNS Total    WNS Path         WHS                            THS Failing  THS Total    WHS Path         Clock-Pair           Inter-Clock         
+From Clock    To Clock      Clock Edges  WNS(ns)  TNS(ns)    Endpoints    Endpoints  Requirement(ns)  Clock Edges  WHS(ns)  THS(ns)    Endpoints    Endpoints  Requirement(ns)  Classification       Constraints         
+------------  ------------  -----------  -------  -------  -----------  -----------  ---------------  -----------  -------  -------  -----------  -----------  ---------------  -------------------  ------------------  
+clk_fpga_0    clk_fpga_0    rise - rise    1.158    0.000            0        27365           10.000  rise - rise    0.015    0.000            0        27365            0.000  Clean                Partial False Path  
+
+

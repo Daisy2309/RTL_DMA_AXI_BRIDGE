@@ -1,0 +1,38 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces AXI4-Full channel structure (five channels).}}{10}{figure.2.1}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces Valid/ready handshake timing protocol.}}{10}{figure.2.2}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces AXI4-Stream channel structure.}}{12}{figure.2.3}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces 2D image frame with HSIZE, VSIZE and STRIDE.}}{16}{figure.2.4}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Top-level block diagram of \texttt {axi\_dmac\_top}.}}{22}{figure.3.1}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Internal cfg\_* / stat\_* signal routing.}}{23}{figure.3.2}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces CDC pulse synchroniser (toggle synchroniser).}}{29}{figure.3.3}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces dmac\_csr module block diagram.}}{30}{figure.3.4}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces mm2s\_engine FSM (six states).}}{32}{figure.3.5}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Timing diagram: AR/R handshake and FIFO write.}}{34}{figure.3.6}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces s2mm\_engine FSM (eight states).}}{37}{figure.3.7}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces Timing diagram: AW/W/B handshake with outstanding bursts.}}{38}{figure.3.8}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces 4KB boundary clamp algorithm (flowchart).}}{42}{figure.3.9}%
+\contentsline {figure}{\numberline {3.10}{\ignorespaces Burst split example at a 4KB boundary.}}{43}{figure.3.10}%
+\contentsline {figure}{\numberline {3.11}{\ignorespaces Two-stage FIFO architecture (BRAM + output register).}}{47}{figure.3.11}%
+\contentsline {figure}{\numberline {3.12}{\ignorespaces MM2S end-to-end data flow.}}{51}{figure.3.12}%
+\contentsline {figure}{\numberline {3.13}{\ignorespaces S2MM end-to-end data flow.}}{53}{figure.3.13}%
+\contentsline {figure}{\numberline {3.14}{\ignorespaces Interrupt flow (IRQ) from engine to CPU.}}{54}{figure.3.14}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Generic testbench architecture: the DUT surrounded by CPU, memory and stream bus-functional models (BFMs).}}{59}{figure.4.1}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces FIFO TC4 --- TLAST propagation across two packets; \texttt {packet\_count} increments per TLAST.}}{63}{figure.4.2}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces FIFO TC5 --- back-pressure: data held while \texttt {m\_axis\_tready} is low, no beats lost.}}{63}{figure.4.3}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces CSR TC2 --- toggle flip-flop, three-stage synchroniser and reconstructed IOC pulse setting \texttt {DMASR[12]} and \texttt {irq}.}}{66}{figure.4.4}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces CSR TC5 --- SLVERR returned on the B channel for a write to a locked register; read-back unchanged.}}{68}{figure.4.5}%
+\contentsline {figure}{\numberline {4.6}{\ignorespaces S2MM TC1 --- FSM state trace over four lines; \texttt {awvalid} in \texttt {ST\_ISSUE\_ADDR}, \texttt {wlast} on the last beat, \texttt {stat\_ioc} at frame end.}}{69}{figure.4.6}%
+\contentsline {figure}{\numberline {4.7}{\ignorespaces S2MM TC4 --- two consecutive \texttt {stat\_ioc} pulses; the FSM never reaches \texttt {ST\_IDLE} between frames (circular mode).}}{70}{figure.4.7}%
+\contentsline {figure}{\numberline {4.8}{\ignorespaces MM2S TC1 --- FSM state trace \texttt {ST\_IDLE}$\to \cdots \to $\texttt {ST\_IDLE} for a four-line read with a single TLAST.}}{73}{figure.4.8}%
+\contentsline {figure}{\numberline {4.9}{\ignorespaces MM2S 2D stride addressing --- \texttt {araddr} stepping by STRIDE between lines (captured in \texttt {tb\_axi\_dmac\_top} TC2).}}{73}{figure.4.9}%
+\contentsline {figure}{\numberline {4.10}{\ignorespaces MM2S TC6 --- two AR bursts split at the 4KB page boundary: \texttt {araddr=0x1000\_0FF0}, \texttt {arlen=3} followed by \texttt {araddr=0x1000\_1000}, \texttt {arlen=3}.}}{75}{figure.4.10}%
+\contentsline {figure}{\numberline {4.11}{\ignorespaces Integration TC1 --- end-to-end pipeline from CSR configuration write to \texttt {irq} assertion.}}{77}{figure.4.11}%
+\contentsline {figure}{\numberline {4.12}{\ignorespaces Integration TC2 --- read address stepping by STRIDE between lines; packed write address.}}{78}{figure.4.12}%
+\contentsline {figure}{\numberline {4.13}{\ignorespaces Resource utilisation (LUT / FF / BRAM / DSP) of the design\_bram validation system.}}{80}{figure.4.13}%
+\contentsline {figure}{\numberline {4.14}{\ignorespaces Post-route timing summary --- WNS / WHS at the 100~MHz target.}}{81}{figure.4.14}%
+\contentsline {figure}{\numberline {4.15}{\ignorespaces IP Integrator block diagram --- packaged \texttt {axi\_dmac\_top} connected to the Zynq PS (GP0, HP0, HP1, IRQ\_F2P).}}{85}{figure.4.15}%
+\addvspace {10\p@ }

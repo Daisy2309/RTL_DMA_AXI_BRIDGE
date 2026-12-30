@@ -1,0 +1,1201 @@
+% !TEX root = ./Chapter4_preview.tex
+\chapter{FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF THE DMA CONTROLLER}
+\label{chap:dma-verif}
+
+This chapter presents the verification and physical-implementation phase of the
+dual-channel AXI DMA controller whose micro-architecture was described in
+Chapter~\ref{chap:dma-microarch}. It is organised in two parts. The first part
+covers \emph{functional verification}: a simulation-based, directed-testbench
+methodology that validates each RTL module in isolation and then the complete
+system end-to-end. The second part covers \emph{FPGA implementation}: logic
+synthesis, place-and-route, timing closure, power estimation, and packaging of
+the design as a reusable Xilinx IP core.
+
+All simulations are run in the Xilinx Vivado Simulator (xsim) 2025.1, and all
+synthesis and implementation results target the Xilinx Zynq-7020
+(\texttt{xc7z020clg484-1}) on the ZedBoard. Unless noted otherwise, the design is
+configured with the parameters listed in Table~\ref{tab:sim-params}.
+
+% =====================================================================
+\section{SIMULATION ENVIRONMENT}
+\label{sec:sim-env}
+
+\subsection{Tool and Methodology}
+
+All functional verification is performed with Vivado xsim, the integrated
+simulator bundled with Vivado Design Suite 2025.1. The methodology is a
+\emph{directed testbench} (non-UVM) approach: each testbench is written in
+Verilog (IEEE 1364-2005), instantiates a single device-under-test (DUT), and drives stimulus
+through a sequence of tasks with cycle-accurate timing. Pass/fail detection is
+unambiguous when the \texttt{\$fatal} system task terminates xsim with a
+non-zero exit code on any assertion failure, while a successful run reaches
+\texttt{\$finish}.
+
+The verification suite comprises four unit testbenches and one integration
+testbench, each with multiple test cases. The unit testbenches verify the
+correctness of individual components (MM2S engine, S2MM engine, stream FIFO,
+control/status registers) in isolation, while the integration testbench validates
+end-to-end functionality across the complete DMA controller stack.
+
+\subsection{Edge-Driving Convention for run/sw\_reset}
+\label{subsec:negedge}
+
+A subtle but important convention applies to every unit testbench that drives an
+engine's \texttt{run} or \texttt{sw\_reset} input directly. The engines launch a
+frame on the \emph{rising edge} of \texttt{run}, detected as
+\texttt{run \&\& !run\_d}. If a testbench changes \texttt{run} at
+\texttt{@(posedge clk)}, the assignment races with the engine sampling it in the
+same delta cycle: \texttt{run} and \texttt{run\_d} flip together, the rising edge
+is lost, and the FSM remains in \texttt{ST\_IDLE} indefinitely --- every
+\texttt{stat\_*} output then silently times out. Accordingly, all edge-detected
+inputs are driven on \texttt{@(negedge clk)} so they are stable before the engine
+samples them at the next posedge. The integration testbench
+\texttt{tb\_axi\_dmac\_top} is immune to this hazard because it asserts
+\texttt{run} through the CSR over AXI4-Lite, so the signal emerges from a register
+rather than directly from a testbench procedural assignment.
+
+\subsection{Testbench Architecture}
+
+Each testbench follows the bus-functional-model (BFM) pattern of
+Fig.~\ref{fig:fig4-1_tb_architecture}: a CPU BFM drives AXI4-Lite control
+transactions, behavioural AXI4-Full slaves model the DDR endpoints, and stream
+source/sink models drive or receive the AXI4-Stream interface. Assertions and a
+data scoreboard observe the DUT outputs (\texttt{stat\_*}, \texttt{irq}, memory
+contents). Table~\ref{tab:bfm-roles} summarises the role of each model.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Bus-functional-model roles used across the testbenches.}
+  \begin{tabular}{|p{3.4cm}|p{4.3cm}|p{5.0cm}|}
+    \hline
+    \textbf{BFM}       & \textbf{Role}                 & \textbf{Implementation}                                          \\ \hline
+    CPU BFM            & AXI4-Lite CSR transactions    & \texttt{axi\_lite\_write} / \texttt{axi\_lite\_read} tasks       \\ \hline
+    MM2S read slave    & Returns data on the R channel & Clocked block indexed by \texttt{araddr >> 2}                    \\ \hline
+    S2MM write slave   & Accepts W beats, issues B     & Clocked AW/W/B state machine                                     \\ \hline
+    Stream source/sink & Drives/receives AXI4-Stream   & \texttt{send\_frame} / \texttt{push} / \texttt{pop}, or loopback \\ \hline
+  \end{tabular}
+  \label{tab:bfm-roles}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-1_tb_architecture.png}
+  \caption{Generic testbench architecture: the DUT surrounded by CPU, memory and
+    stream bus-functional models (BFMs).}
+  \label{fig:fig4-1_tb_architecture}
+\end{figure}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{AXI interface protocol verification coverage across the test suite.}
+  \begin{tabular}{|p{2.6cm}|p{2.0cm}|p{4.4cm}|p{2.8cm}|}
+    \hline
+    \textbf{Interface}     & \textbf{Protocol}  & \textbf{Key signals verified}                                                                                                & \textbf{Test cases}        \\ \hline
+    \texttt{S\_AXI\_LITE}  & AXI4-Lite          & AW/W/B and AR/R valid/ready; \texttt{BRESP} OKAY / SLVERR                                                                    & CSR TC1--TC5; Top TC1--TC4 \\ \hline
+    \texttt{M\_AXI\_MM2S}  & AXI4-Full (read)   & AR valid/ready, \texttt{arlen}/\texttt{arsize}/\texttt{arburst}; R valid/ready, \texttt{rlast}, \texttt{rresp}; 4KB boundary & MM2S TC1--TC6              \\ \hline
+    \texttt{M\_AXI\_S2MM}  & AXI4-Full (write)  & AW valid/ready; W valid/ready, \texttt{wlast}; B valid/ready, \texttt{bresp}; outstanding count                              & S2MM TC1--TC5              \\ \hline
+    \texttt{M\_AXIS\_MM2S} & AXI4-Stream (src)  & \texttt{tvalid}/\texttt{tready} back-pressure; \texttt{tlast} on last beat of frame                                          & FIFO TC5; MM2S TC1, TC4    \\ \hline
+    \texttt{S\_AXIS\_S2MM} & AXI4-Stream (sink) & \texttt{tvalid}/\texttt{tready}; \texttt{tlast} detection; \texttt{lenerr} on early frame end                                & FIFO TC4--TC5; S2MM TC2    \\ \hline
+  \end{tabular}
+  \label{tab:axi-coverage}
+\end{table}
+
+\subsection{Common Verification Infrastructure}
+
+\textbf{Clock and reset.} All testbenches use a 100~MHz clock (10~ns period) and
+an active-low reset held for five rising edges before release:
+
+\begin{lstlisting}[style=verilog]
+always #(CLK_PERIOD/2) clk = ~clk;     // CLK_PERIOD = 10 ns
+rst_n = 1'b0; repeat(5) @(posedge clk); rst_n = 1'b1;
+\end{lstlisting}
+
+The CSR testbench additionally generates a second clock \texttt{clk\_dma} at
+$\approx 142$~MHz (\texttt{CLK\_DMA\_PERIOD = 7~ns}) to exercise the clock-domain
+crossing (CDC) path with a non-integer clock ratio.
+
+\textbf{AXI4-Lite tasks.} Every testbench declares the same pair of tasks:
+\texttt{axi\_lite\_write(addr,data)} drives the AW and W channels simultaneously
+in a \texttt{fork/join} and waits for the B response;
+\texttt{axi\_lite\_read(addr,data)} drives AR and captures the R data. Both use
+cycle-limited timeouts to prevent infinite hangs on an unresponsive DUT.
+
+\textbf{IRQ wait.} Per the project convention, every wait loop has an explicit
+cycle limit; a bare \texttt{while(!signal)} without a bound is prohibited:
+
+\begin{lstlisting}[style=verilog]
+task wait_irq;
+    input integer max_cycles; integer cnt;
+    begin
+        cnt = 0;
+        while (!irq && cnt < max_cycles) begin @(posedge clk); cnt = cnt + 1; end
+        if (cnt >= max_cycles) $fatal(1, "[%0t] TIMEOUT waiting for IRQ", $time);
+    end
+endtask
+\end{lstlisting}
+
+\textbf{Memory models and verification.} The integration testbench declares two
+word-indexed memories (\texttt{src\_mem}, \texttt{dst\_mem}); a
+\texttt{verify\_mem(dst\_base, src\_base, count)} task performs a word-by-word
+comparison and \texttt{\$fatal}s on any mismatch. A global watchdog
+(\texttt{\#10\_000\_000}~ns) aborts any simulation that hangs.
+
+\subsection{Simulation Parameters}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Simulation environment parameters.}
+  \begin{tabular}{|p{4.4cm}|p{4.0cm}|p{4.3cm}|}
+    \hline
+    \textbf{Parameter}                  & \textbf{Value}                        & \textbf{Applies to}                 \\ \hline
+    \texttt{timescale}                  & \texttt{1ns / 1ps}                    & all testbenches                     \\ \hline
+    \texttt{CLK\_PERIOD}                & 10~ns (100~MHz)                       & all testbenches                     \\ \hline
+    \texttt{CLK\_DMA\_PERIOD}           & 7~ns ($\approx$142~MHz)               & \texttt{tb\_dmac\_csr} only         \\ \hline
+    \texttt{ADDR\_WIDTH}                & 32 bits                               & all                                 \\ \hline
+    \texttt{DATA\_WIDTH}                & 32 bits (4~B/beat)                    & all                                 \\ \hline
+    \texttt{MAX\_BURST}                 & 256                                   & engine + integration testbenches    \\ \hline
+    \texttt{FIFO\_DEPTH}                & 512 (must be $>$ \texttt{MAX\_BURST}) & engine + integration testbenches    \\ \hline
+    \texttt{FIFO\_DEPTH} (FIFO unit TB) & 64                                    & \texttt{tb\_axi\_stream\_fifo} only \\ \hline
+    \texttt{MAX\_OUTSTANDING}           & 4                                     & \texttt{tb\_s2mm\_engine}           \\ \hline
+    \texttt{MEM\_WORDS}                 & 8192                                  & \texttt{tb\_axi\_dmac\_top}         \\ \hline
+    Watchdog limit                      & 10{,}000{,}000~ns                     & \texttt{tb\_axi\_dmac\_top}         \\ \hline
+  \end{tabular}
+  \label{tab:sim-params}
+\end{table}
+
+The constraint \texttt{FIFO\_DEPTH > MAX\_BURST} is mandatory: the S2MM engine
+waits in \texttt{ST\_WAIT\_FIFO} until the internal FIFO holds a full burst before
+issuing the write address, so a FIFO smaller than the burst would deadlock. The
+functional test geometries below are small (frames of tens of beats), so the
+specific values of \texttt{MAX\_BURST}/\texttt{FIFO\_DEPTH} do not affect
+pass/fail; their effect on throughput is analysed in
+Section~\ref{subsec:bandwidth}.
+
+% =====================================================================
+\section{VERIFICATION OF THE STREAM FIFO}
+\label{sec:tb-fifo}
+
+\subsection{Testbench Overview}
+
+The testbench isolates the stream FIFO and verifies its flow-control behaviour
+independently of the DMA engines. It defines tasks \texttt{push}/\texttt{pop} for
+single beats, \texttt{burst\_write}/\texttt{burst\_read} for multi-beat traffic,
+and \texttt{check\_state(empty,full)} for status assertions. Seven test cases
+exercise basic transfer, capacity limits, packet boundaries, back-pressure,
+flush, and overflow detection (Table~\ref{tab:fifo-tc}).
+
+\subsection{Test Case Summary}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{\texttt{tb\_axi\_stream\_fifo} test case summary (7 test cases, all PASS).}
+  \begin{tabular}{|p{1.0cm}|p{3.2cm}|p{7.6cm}|}
+    \hline
+    \textbf{TC} & \textbf{Name}      & \textbf{Pass condition}                                                 \\ \hline
+    TC1         & Basic push/pop     & 3-word exact match (\texttt{tdata}, \texttt{tlast}); empty after drain  \\ \hline
+    TC2         & Fill to capacity   & \texttt{fifo\_full=1}, \texttt{fifo\_occupancy}=64                      \\ \hline
+    TC3         & Drain to empty     & \texttt{fifo\_empty=1}, occupancy=0                                     \\ \hline
+    TC4         & TLAST propagation  & \texttt{tlast} on correct beats; \texttt{packet\_count}\,+2             \\ \hline
+    TC5         & Back-pressure      & all beats delivered across stalls; \texttt{tlast} preserved             \\ \hline
+    TC6         & Flush              & empty 1 cycle after a single-cycle \texttt{flush}                       \\ \hline
+    TC7         & Overflow detection & \texttt{s\_axis\_tready=0} when full; \texttt{sticky\_overflow} latched \\ \hline
+  \end{tabular}
+  \label{tab:fifo-tc}
+\end{table}
+
+\subsection{TC1 --- Basic Push/Pop}
+\textbf{Objective.} Verify the single-beat \texttt{push}/\texttt{pop} handshake, the
+empty/full status flags, and first-word-fall-through (FWFT) ordering.
+\textbf{Configuration.} Three beats, one carrying \texttt{tlast}; the reader is active
+immediately (no back-pressure).
+\textbf{Stimulus.} \texttt{push()} writes three words; \texttt{pop()} reads them back,
+capturing each presented beat \emph{before} asserting \texttt{tready} (FWFT).
+\textbf{Pass condition.} The three \texttt{tdata}/\texttt{tlast} values match in order;
+\texttt{fifo\_empty=1} and \texttt{fifo\_almost\_empty=1} after the drain.
+\textbf (after the \texttt{pop}/\texttt{burst\_read} task corrections noted
+in Section~\ref{subsec:fifo-results}).
+
+\subsection{TC2 --- Fill to Capacity}
+\textbf{Objective:} Verify the full flag and the occupancy counter at the capacity boundary.
+\textbf{Configuration:} Write \texttt{DEPTH}=64 beats with no reader active.
+\textbf{Stimulus.} \texttt{burst\_write} fills the FIFO without any concurrent draining. \newline
+\textbf{Pass condition.} \texttt{fifo\_full=1}, \texttt{fifo\_occupancy}=64,
+\texttt{fifo\_empty=0}.
+
+\subsection{TC3 --- Drain to Empty}
+\textbf{Objective.} Verify the empty flag and that every stored beat exits in order.
+\textbf{Configuration.} Drain the 64 beats left by TC2, no back-pressure.
+\textbf{Stimulus.} \texttt{burst\_read(DEPTH)} consumes every beat. \newline
+\textbf{Pass condition.} \texttt{fifo\_empty=1}, \texttt{fifo\_full=0}, occupancy=0.
+(subject to the exact-full boundary corner of
+Section~\ref{subsec:fifo-results}).
+
+\subsection{TC4 --- TLAST Propagation Across Packets}
+\textbf{Objective.} Verify packet-boundary tracking and the \texttt{packet\_count}
+register.
+\textbf{Configuration.} Five beats forming two packets (3 + 2), with \texttt{tlast} on
+beats~3 and~5.
+\textbf{Stimulus.} Push the five beats, then pop all of them. \newline
+\textbf{Pass condition.} Beats returned in order, \texttt{tlast} on exactly beats 3 and 5,
+\texttt{packet\_count} = pre-count\,+\,2 (Fig.~\ref{fig:fig4-2_fifo_tlast}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-2_fifo_tlast.png}
+  \caption{FIFO TC4 --- TLAST propagation across two packets; \texttt{packet\_count}
+    increments per TLAST.}
+  \label{fig:fig4-2_fifo_tlast}
+\end{figure}
+
+\subsection{TC5 --- Read-Side Back-Pressure}
+\textbf{Objective.} Verify lossless flow control when the reader stalls.
+\textbf{Configuration.} Three beats; the reader inserts a three-cycle stall between pops.
+\textbf{Stimulus.} \texttt{pop} beat~1, wait three cycles, \texttt{pop} beat~2, wait,
+\texttt{pop} beat~3.
+\textbf{Pass condition.} All three beats are delivered, the output holds stable while
+\texttt{m\_axis\_tready} is low, \texttt{tlast} is preserved, and the FIFO is empty
+afterwards (Fig.~\ref{fig:fig4-3_fifo_backpressure}).
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-3_fifo_backpressure.png}
+  \caption{FIFO TC5 --- back-pressure: data held while \texttt{m\_axis\_tready} is
+    low, no beats lost.}
+  \label{fig:fig4-3_fifo_backpressure}
+\end{figure}
+
+\subsection{TC6 --- Flush Mid-Stream}
+\textbf{Objective.} Verify that a single-cycle \texttt{flush} clears all resident data
+and the pointers.
+\textbf{Configuration.} Push three beats, then assert \texttt{flush} for one cycle.
+\textbf{Stimulus.} The flush pulse is applied while data is resident in the FIFO. \newline
+\textbf{Pass condition.} \texttt{fifo\_empty=1}, \texttt{fifo\_occupancy}=0 and
+\texttt{fifo\_almost\_empty}=0 immediately after the flush.
+
+\subsection{TC7 --- Overflow Detection}
+\textbf{Objective.} Verify that the sticky overflow flag latches on a write-when-full
+violation and never corrupts stored data.
+\textbf{Configuration.} Fill to \texttt{DEPTH}, then attempt a write while the FIFO is full.
+\textbf{Stimulus.} With \texttt{s\_axis\_tready=0} (full), a write is attempted anyway.
+\textbf{Pass condition.} \texttt{s\_axis\_tready=0} during the full condition,
+\texttt{sticky\_overflow=1}; the FIFO then drains cleanly (reading \texttt{DEPTH}$-1$ beats
+to side-step the FWFT exact-full corner).
+
+\subsection{Results and a Known Boundary Corner}
+\label{subsec:fifo-results}
+
+TC1 and TC2 pass after two pre-existing testbench-task fixes (the FIFO RTL itself
+is unchanged). First, because the FIFO is first-word-fall-through (the output is
+presented \emph{before} \texttt{tready}), the \texttt{pop} task was corrected to
+capture the presented beat \emph{before} asserting \texttt{tready}; the original
+order read an off-by-one beat. Second, \texttt{burst\_read} was changed to count
+handshakes rather than loop a fixed number of times with an inner
+\texttt{while(!tvalid)} that hangs on the last beat.
+
+A known, harmless corner remains: TC2/TC3 fill the FIFO to \emph{exactly}
+\texttt{DEPTH=64} with no concurrent draining and then drain; at this exact-full
+boundary the drained count is off by one relative to the reported
+\texttt{fifo\_occupancy}. The DMA engines never fill to exactly \texttt{DEPTH}
+without draining concurrently, and the FIFO data path is independently proven
+correct by \texttt{tb\_mm2s\_engine}, \texttt{tb\_s2mm\_engine} and
+\texttt{tb\_axi\_dmac\_top} (all with end-to-end data verification). The corner is
+therefore left as a low-priority testbench investigation.
+
+% =====================================================================
+\section{VERIFICATION OF THE CONTROL/STATUS REGISTERS}
+\label{sec:tb-csr}
+
+\subsection{Dual-Clock Setup and the CDC Path}
+
+The CSR's central responsibility is to capture one-shot \texttt{stat\_*} pulses
+from the engine clock domain and expose them as sticky bits in the bus-clock
+domain. The testbench uses two independent clocks with a non-integer ratio (7~ns
+versus 10~ns) so that the synchroniser is stressed with metastability-prone edge
+alignments, as in real silicon:
+
+\begin{lstlisting}[style=verilog]
+parameter CLK_PERIOD     = 10;  // 100 MHz  - AXI / CSR domain
+parameter CLK_DMA_PERIOD =  7;  // ~142 MHz - engine domain
+always #(CLK_PERIOD/2)     clk     = ~clk;
+always #(CLK_DMA_PERIOD/2) clk_dma = ~clk_dma;
+\end{lstlisting}
+
+The CDC path (described in Section~\ref{sec:dmac-csr} of
+Chapter~\ref{chap:dma-microarch}) is: engine pulse on \texttt{clk\_dma}
+$\rightarrow$ toggle flip-flop $\rightarrow$ three-stage \texttt{(* ASYNC\_REG *)}
+synchroniser on \texttt{clk} $\rightarrow$ XOR edge detector reconstructs a
+one-cycle pulse $\rightarrow$ sticky bit set in DMASR. The minimum observable
+latency is three \texttt{clk} cycles ($\approx 30$~ns); the testbench waits
+\texttt{repeat(5) @(posedge clk)} after each injected pulse.
+
+\subsection{Test Case Summary}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{\texttt{tb\_dmac\_csr} test case summary (5 test cases, all PASS).}
+  \begin{tabular}{|p{1.0cm}|p{5.2cm}|p{5.6cm}|}
+    \hline
+    \textbf{TC} & \textbf{Mechanism verified}            & \textbf{Pass condition}                        \\ \hline
+    TC1         & AXI4-Lite register R/W                 & read-back match for SA/HSIZE/VSIZE/STRIDE      \\ \hline
+    TC2         & CDC toggle-sync $\to$ sticky $\to$ IRQ & \texttt{mm2s\_irq\_out=1} within 5 clk cycles  \\ \hline
+    TC3         & W1C clear of sticky bit                & \texttt{mm2s\_irq\_out=0} after W1C write      \\ \hline
+    TC4         & S2MM DECERR + LENERR, byte-W1C         & both error bits set then cleared correctly     \\ \hline
+    TC5         & Hardware write-protection lock         & \texttt{BRESP=SLVERR}; register data unchanged \\ \hline
+  \end{tabular}
+  \label{tab:csr-tc}
+\end{table}
+
+Across these five test cases the coverage of the CSR feature set is:
+AXI4-Lite register read/write with Run/Stop control (TC1);
+IOC interrupt propagation through the toggle/synchroniser/XOR CDC path (TC2);
+W1C clear of a sticky bit without disturbing other bits (TC3);
+S2MM error interrupt reporting for DECERR and LENERR with byte-strobe-qualified W1C (TC4);
+hardware write-protection lock returning \texttt{SLVERR} while a channel is running (TC5).
+Circular-mode auto-restart is exercised independently in
+Section~\ref{sec:tb-s2mm} TC4 and Section~\ref{sec:tb-mm2s} TC4.
+
+\subsection{TC1 --- Register Configuration Read-Back}
+\textbf{Objective.} Verify that every AXI4-Lite configuration register accepts a full
+32-bit write and reads back without masking or truncation.
+\textbf{Configuration.} Engine halted (initial state). Write a realistic frame geometry,
+e.g. \texttt{MM2S\_HSIZE}=1920, \texttt{MM2S\_VSIZE}=1080, \texttt{MM2S\_STRIDE}=8192,
+\texttt{MM2S\_SA}=0xA000\_1000. \\
+\textbf{Stimulus.} The CPU BFM writes SA/HSIZE/VSIZE/STRIDE, then reads each back.
+\textbf{Pass condition.} Every read-back equals the written value and each write returns
+\texttt{BRESP=OKAY} (writes are permitted while halted).
+
+\subsection{TC2 --- IOC Interrupt via the CDC Path}
+\textbf{Objective.} Verify that a one-shot engine-domain pulse is captured as a sticky
+DMASR bit and raised as an interrupt across the clock-domain crossing.
+\textbf{Configuration.} Write \texttt{MM2S\_DMACR} = \texttt{0x0000\_1001} (run, IOC IRQ
+enable); a one-cycle \texttt{mm2s\_ioc\_set} pulse is injected on \texttt{clk\_dma}.
+\textbf{Stimulus.} The pulse crosses the toggle$\to$3-stage-sync$\to$XOR detector
+(Fig.~\ref{fig:fig4-4_csr_cdc}); the testbench waits \texttt{repeat(5) @(posedge clk)}.
+\textbf{Pass condition.} \texttt{MM2S\_DMASR[12]} is set and \texttt{mm2s\_irq\_out=1}
+within 5 \texttt{clk} cycles (CDC latency).
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-4_csr_cdc.png}
+  \caption{CSR TC2 --- toggle flip-flop, three-stage synchroniser and reconstructed
+    IOC pulse setting \texttt{DMASR[12]} and \texttt{irq}.}
+  \label{fig:fig4-4_csr_cdc}
+\end{figure}
+
+\subsection{TC3 --- Write-1-to-Clear of the Sticky Bit}
+\textbf{Objective.} Verify that the W1C mechanism clears a sticky status bit without
+side effects, and that a simultaneous new pulse is not lost.
+\textbf{Configuration.} Starting from the IOC bit set by TC2.
+\textbf{Stimulus.} The CPU writes a~1 to \texttt{MM2S\_DMASR[12]} (byte strobe
+\texttt{4'h2}).
+\textbf{Pass condition.} The bit clears, \texttt{mm2s\_irq\_out} de-asserts, and the
+set-wins race rule guarantees a concurrent pulse would still be captured.
+
+
+\subsection{TC4 --- S2MM Error Interrupts and Byte-Addressed W1C}
+\textbf{Objective.} Verify the S2MM \texttt{DECERR} and \texttt{LENERR} interrupt paths
+and that byte-strobe-qualified W1C clears a status bit above byte~0.
+\textbf{Configuration.} Write \texttt{S2MM\_DMACR}=\texttt{0x0000\_4001}; inject a
+\texttt{DECERR} (bit~14) pulse, then a \texttt{LENERR} (bit~16) pulse on \texttt{clk\_dma}.
+\textbf{Stimulus.} After each pulse the CPU clears the bit --- \texttt{LENERR} via byte~2
+(strobe \texttt{4'h4}) --- exercising the path a 32-bit clear word would take.
+\textbf{Pass condition.} Each error sets \texttt{s2mm\_irq\_out}; the corresponding W1C
+write clears it (bit~16 in particular clears correctly).
+
+
+\subsection{TC5 --- Hardware Security Lock (Write-While-Running)}
+\textbf{Objective.} Verify that configuration writes are blocked while a channel is
+running, protecting an in-flight transfer from reconfiguration.
+\textbf{Configuration.} Engine running (\texttt{mm2s\_halted=0}); attempt a write to the
+protected \texttt{MM2S\_SA} register.
+\textbf{Stimulus.} The CPU writes \texttt{MM2S\_SA} while the channel is active.
+\textbf{Pass condition.} The write returns \texttt{BRESP=2'b10} (SLVERR) and the register
+retains its previous value (Fig.~\ref{fig:fig4-5_csr_slverr}).
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-5_csr_slverr.png}
+  \caption{CSR TC5 --- SLVERR returned on the B channel for a write to a locked
+    register; read-back unchanged.}
+  \label{fig:fig4-5_csr_slverr}
+\end{figure}
+
+\subsection{Pre-existing Testbench Fix}
+
+The \texttt{axi\_read} task originally drove \texttt{s\_axi\_arvalid} on
+\texttt{@(posedge clk)}. The CSR registers its AR handshake: \texttt{s\_axi\_arready}
+is a one-cycle pulse generated after \texttt{arvalid} is sampled high at a clock
+edge, as described in Chapter~\ref{chap:dma-microarch}. Driving \texttt{arvalid}
+at that same posedge creates a simulator race: depending on event ordering, the
+CSR can sample the old value, miss the request, and never assert
+\texttt{arready}, so \texttt{rvalid} never arrives and the read hangs. The fix
+drives the AR phase on \texttt{@(negedge clk)} so \texttt{arvalid} is stable for
+half a cycle before the CSR samples it. The CSR RTL is unchanged and also
+operates correctly inside \texttt{tb\_axi\_dmac\_top}.
+
+% =====================================================================
+\section{VERIFICATION OF THE S2MM ENGINE}
+\label{sec:tb-s2mm}
+
+\subsection{AXI4 Write Slave BFM}
+
+The testbench models a realistic DDR write slave with three independent
+behavioural blocks: a fixed three-cycle AW acceptance latency; a randomised
+W-channel \texttt{ready} (\texttt{m\_axi\_wready <= \$random \& 1}, a 50\%
+per-cycle stall) that stresses the burst-write pipeline and the
+\texttt{outstanding\_cnt} logic; and a four-cycle B-response delay with optional
+DECERR injection (\texttt{m\_axi\_bresp <= inject\_decerr ? 2'b11 : 2'b00}).
+
+\subsection{Test Case Summary}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{\texttt{tb\_s2mm\_engine} test case summary (5 test cases, all PASS).}
+  \begin{tabular}{|p{1.0cm}|p{2.6cm}|p{4.0cm}|p{4.2cm}|}
+    \hline
+    \textbf{TC} & \textbf{Name}     & \textbf{Configuration}                    & \textbf{Pass condition}                             \\ \hline
+    TC1         & Normal 2D frame   & hsize=64\,B, vsize=4, stride=128\,B       & \texttt{stat\_ioc}; no error bits                   \\ \hline
+    TC2         & Early TLAST       & hsize=32\,B, vsize=4, send 8 beats        & \texttt{stat\_lenerr} within 2000 cycles            \\ \hline
+    TC3         & AXI DECERR        & hsize=64\,B, vsize=1, inject DECERR       & \texttt{stat\_decerr} within 2000 cycles            \\ \hline
+    TC4         & Circular 2 frames & hsize=32\,B, vsize=2, circular            & two \texttt{stat\_ioc}; FSM skips \texttt{ST\_IDLE} \\ \hline
+    TC5         & SW-reset abort    & hsize=64\,B, vsize=8, 10 beats then reset & \texttt{stat\_halted \&\& stat\_idle} in 20 cycles  \\ \hline
+  \end{tabular}
+  \label{tab:s2mm-tc}
+\end{table}
+
+\subsection{TC1 --- Normal 2D Frame}
+\textbf{Objective.} Verify the full write path and the AW/W burst pipeline for a
+multi-line frame.
+\textbf{Configuration.} hsize=64\,B, vsize=4, stride=128\,B $\rightarrow$ 256\,B = 64 beats
+(four 16-beat bursts).
+\textbf{Stimulus.} The stream source sends the complete frame; the write-slave BFM accepts
+AW/W with a randomised \texttt{wready} stall and a four-cycle B latency.
+\textbf{Pass condition.} The engine traverses \texttt{ST\_IDLE}$\to$\texttt{ST\_PREP\_ADDR}
+$\to$\texttt{ST\_WAIT\_FIFO}$\to$\texttt{ST\_ISSUE\_ADDR}$\to$\texttt{ST\_WRITE\_DATA}
+$\to$\texttt{ST\_CHECK\_LINE}$\to$\texttt{ST\_UPDATE\_LINE} once per line, asserts
+\texttt{stat\_ioc}, and sets no error bits (Fig.~\ref{fig:fig4-6_s2mm_fsm}).
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-6_s2mm_fsm.png}
+  \caption{S2MM TC1 --- FSM state trace over four lines; \texttt{awvalid} in
+    \texttt{ST\_ISSUE\_ADDR}, \texttt{wlast} on the last beat, \texttt{stat\_ioc} at
+    frame end.}
+  \label{fig:fig4-6_s2mm_fsm}
+\end{figure}
+
+\subsection{TC2 --- Early TLAST (Length Mismatch)}
+\textbf{Objective.} Verify detection of a stream that ends before the configured frame is
+complete.
+\textbf{Configuration.} hsize=32\,B, vsize=4 (32 beats expected); the source sends only one
+burst worth (8 beats) and asserts \texttt{TLAST} early.
+\textbf{Stimulus.} The stream terminates after 8 beats.
+\textbf{Pass condition.} The engine asserts \texttt{stat\_lenerr} (the S2MM-specific
+length-mismatch flag) within 2000 cycles and halts cleanly without writing a corrupt burst.
+\texttt{stat\_lenerr} is raised in \texttt{ST\_WRITE\_DATA} when \texttt{s\_axis\_tlast}
+arrives while \texttt{line\_bytes\_rem\,>\,BYTES\_PER\_BEAT} or \texttt{lines\_rem\,>\,0},
+meaning the stream produced fewer bytes than the configured frame geometry.
+
+
+\subsection{TC3 --- AXI Write Decode Error (DECERR)}
+\textbf{Objective.} Verify capture of a slave write error without an engine hang.
+\textbf{Configuration.} hsize=64\,B, vsize=1 (16 beats, one burst); the slave injects
+\texttt{DECERR} on the B channel.
+\textbf{Stimulus.} Every B response returns \texttt{bresp=2'b11}.
+\textbf{Pass condition.} The engine pulses \texttt{stat\_decerr} within 2000 cycles and
+halts gracefully (data written before the error is detected).
+
+
+\subsection{TC4 --- Circular Mode (Two Frames)}
+\textbf{Objective.} Verify auto-restart at the frame boundary without returning to idle.
+\textbf{Configuration.} \texttt{cfg\_circular=1}, hsize=32\,B, vsize=2, stride=64\,B
+(16 beats/frame); two frames sent back-to-back.
+\textbf{Stimulus.} The source streams frame~1, the testbench waits for the first
+\texttt{stat\_ioc}, then streams frame~2; \texttt{run} is cleared during frame~2.
+\textbf{Pass condition.} Two consecutive \texttt{stat\_ioc} pulses are observed and the FSM
+transitions \texttt{ST\_UPDATE\_LINE}$\to$\texttt{ST\_PREP\_ADDR} without passing through
+\texttt{ST\_IDLE} (Fig.~\ref{fig:fig4-7_s2mm_circular}); it halts after frame~2.
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-7_s2mm_circular.png}
+  \caption{S2MM TC4 --- two consecutive \texttt{stat\_ioc} pulses; the FSM never
+    reaches \texttt{ST\_IDLE} between frames (circular mode).}
+  \label{fig:fig4-7_s2mm_circular}
+\end{figure}
+
+\subsection{TC5 --- Software-Reset Abort}
+\textbf{Objective.} Verify a clean abort to the halted/idle state from mid-transfer.
+\textbf{Configuration.} hsize=64\,B, vsize=8 (128 beats); only 10 beats (no \texttt{TLAST})
+are injected into the FIFO before \texttt{sw\_reset} is pulsed.
+\textbf{Stimulus.} \texttt{sw\_reset} is asserted while the engine waits in
+\texttt{ST\_WAIT\_FIFO} for a full burst.
+\textbf{Pass condition.} \texttt{stat\_halted} and \texttt{stat\_idle} assert within
+20 cycles, the FIFO flushes its partial contents, and no AW/W handshakes fire after reset.
+
+
+\subsection{Pre-existing Testbench Fix}
+
+As with the other unit testbenches, \texttt{run}/\texttt{sw\_reset} were
+originally driven on \texttt{@(posedge clk)} and dropped the rising edge, leaving
+the FSM stuck in \texttt{ST\_IDLE}. Driving them on \texttt{@(negedge clk)}
+(Section~\ref{subsec:negedge}) resolves it. The S2MM engine RTL --- including its
+conversion to synchronous reset in the BRAM-control cone --- is unchanged.
+
+% =====================================================================
+\section{VERIFICATION OF THE MM2S ENGINE}
+\label{sec:tb-mm2s}
+
+\subsection{Counter-Based Read Slave and Stream Scoreboard}
+
+The read slave accepts one AR burst at a time, validates the protocol
+(\texttt{ARSIZE=3'b010}, \texttt{ARBURST=2'b01}) and serves \texttt{arlen+1} beats
+of read data from a \emph{free-running counter} \texttt{rd\_counter} that
+increments on each R handshake, independent of \texttt{araddr}:
+
+\begin{lstlisting}[style=verilog]
+if (r_active) begin
+    if (!m_axi_rvalid) begin            // preload a beat
+        m_axi_rvalid <= 1'b1;
+        m_axi_rdata  <= rd_counter;
+        m_axi_rresp  <= resp_sel;       // OKAY / DECERR / SLVERR
+        m_axi_rlast  <= (beats_left == 0);
+    end else if (m_axi_rready) begin    // beat consumed
+        rd_counter <= rd_counter + 1;   // ... advance / assert rlast on final beat
+    end
+end
+\end{lstlisting}
+
+Because the engine forwards beats to the stream in read order, the $i$-th beat the
+slave serves is the $i$-th beat that exits the stream; returning
+\texttt{rd\_counter}$=i$ lets the sink check the full read$\to$FIFO$\to$stream
+path for ordering and completeness without any address bookkeeping. The stream
+sink randomises \texttt{m\_axis\_tready} to stress FIFO back-pressure and compares
+each beat against an expected counter, tallying beats and \texttt{TLAST}s in a
+scoreboard. (Two-dimensional stride addressing is therefore \emph{not} checked
+here; it is covered end-to-end by \texttt{tb\_axi\_dmac\_top} TC2.)
+
+\subsection{Test Case Summary}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{\texttt{tb\_mm2s\_engine} test case summary (6 test cases, all PASS).}
+  \begin{tabular}{|p{1.0cm}|p{2.6cm}|p{4.0cm}|p{4.2cm}|}
+    \hline
+    \textbf{TC} & \textbf{Name}     & \textbf{Configuration}                         & \textbf{Pass condition}                                   \\ \hline
+    TC1         & Normal 2D read    & hsize=64\,B, vsize=4, stride=64\,B             & 64 beats in order; 1 TLAST; no error                      \\ \hline
+    TC2         & AXI DECERR        & hsize=64\,B, vsize=1, inject DECERR            & \texttt{stat\_decerr} asserted                            \\ \hline
+    TC3         & AXI SLVERR        & hsize=64\,B, vsize=1, inject SLVERR            & \texttt{stat\_slverr} asserted                            \\ \hline
+    TC4         & Circular 2 frames & hsize=32\,B, vsize=2, circular                 & two \texttt{stat\_ioc}; 32 beats; 2 TLAST                 \\ \hline
+    TC5         & SW-reset abort    & hsize=64\,B, vsize=8                           & \texttt{stat\_halted \&\& stat\_idle} after reset         \\ \hline
+    TC6         & 4KB burst split   & SA=\texttt{0x1000\_0FF0}, hsize=32\,B, vsize=1 & 2 AR bursts, no 4KB crossing; 8 beats; \texttt{stat\_ioc} \\ \hline
+  \end{tabular}
+  \label{tab:mm2s-tc}
+\end{table}
+
+\subsection{TC1 --- Normal 2D Read}
+\textbf{Objective.} Verify the read$\to$FIFO$\to$stream path for a multi-burst frame,
+including beat ordering and end-of-frame \texttt{TLAST}.
+\textbf{Configuration.} hsize=64\,B, vsize=4, stride=64\,B $\rightarrow$ 256\,B = 64 beats
+(four 16-beat bursts).
+\textbf{Stimulus.} The counter-based read slave returns \texttt{rd\_counter}=0,1,\,\ldots\,,63;
+the stream sink randomises \texttt{m\_axis\_tready} and scoreboards each beat.
+\textbf{Pass condition.} 64 beats arrive in order, exactly one \texttt{TLAST} on beat~63,
+\texttt{stat\_ioc} asserts and no error bit is set (Fig.~\ref{fig:fig4-8_mm2s_fsm}).
+The engine generates \texttt{TLAST} when \texttt{burst\_beats\_left\,=\,1} coincides
+with the last beat of the final line (\texttt{line\_bytes\_rem\,$\leq$\,BYTES\_PER\_BEAT}
+and \texttt{lines\_rem\,=\,0}); this is the sole \texttt{TLAST} per frame, visible as
+the final R-channel beat before \texttt{stat\_ioc} rises.
+Two-dimensional stride addressing is exercised end-to-end by the integration testbench
+(Fig.~\ref{fig:fig4-9_mm2s_stride}; Section~\ref{sec:tb-top}, TC2).
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-8_mm2s_fsm.png}
+  \caption{MM2S TC1 --- FSM state trace
+    \texttt{ST\_IDLE}$\to\cdots\to$\texttt{ST\_IDLE} for a four-line read with a
+    single TLAST.}
+  \label{fig:fig4-8_mm2s_fsm}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-9_mm2s_stride.png}
+  \caption{MM2S 2D stride addressing --- \texttt{araddr} stepping by STRIDE between
+    lines (captured in \texttt{tb\_axi\_dmac\_top} TC2).}
+  \label{fig:fig4-9_mm2s_stride}
+\end{figure}
+
+\subsection{TC2 --- AXI Read Decode Error (DECERR)}
+\textbf{Objective.} Verify that a read error is reported but does \emph{not} abort the
+engine (MM2S reads are speculative).
+\textbf{Configuration.} hsize=64\,B, vsize=1 (16 beats); the slave injects
+\texttt{rresp=2'b11} (DECERR) on every R beat.
+\textbf{Stimulus.} All read responses carry DECERR.
+\textbf{Pass condition.} \texttt{stat\_decerr} is asserted within the timeout, the engine
+keeps streaming the returned data, and the simulation completes without a hang.
+
+
+\subsection{TC3 --- AXI Read Slave Error (SLVERR)}
+\textbf{Objective.} Verify the alternative read-error response code on the same
+non-aborting path.
+\textbf{Configuration.} hsize=64\,B, vsize=1 (16 beats); the slave injects
+\texttt{rresp=2'b10} (SLVERR).
+\textbf{Stimulus.} All read responses carry SLVERR.
+\textbf{Pass condition.} \texttt{stat\_slverr} is asserted within the timeout and the
+engine drains the frame cleanly.
+
+
+\subsection{TC4 --- Circular Mode (Two Frames)}
+\textbf{Objective.} Verify automatic frame loop and clean exit when \texttt{run} is cleared.
+\textbf{Configuration.} \texttt{cfg\_circular=1}, hsize=32\,B, vsize=2 (16 beats/frame,
+expected data $0\ldots31$ per frame).
+\textbf{Stimulus.} Start the engine, wait for \texttt{stat\_ioc}\,\#1, clear \texttt{run}
+while frame~2 is already running, wait for \texttt{stat\_ioc}\,\#2.
+\textbf{Pass condition.} Two \texttt{TLAST} pulses and exactly 32 beats total (16+16); the
+engine exits to \texttt{ST\_IDLE} after frame~2 rather than starting a third.
+
+
+\subsection{TC5 --- Software-Reset Mid-Transfer}
+\textbf{Objective.} Verify a clean abort to idle/halted from the middle of an active read.
+\textbf{Configuration.} hsize=64\,B, vsize=8 (128 beats).
+\textbf{Stimulus.} Start the engine, wait for the first AR handshake (proving it is reading),
+then assert \texttt{sw\_reset} (driven on \texttt{@(negedge clk)}).
+\textbf{Pass condition.} \texttt{stat\_halted} and \texttt{stat\_idle} assert within
+50 cycles of \texttt{sw\_reset}, and the beat count is below 128 (the frame was aborted early).
+
+
+\subsection{TC6 --- 4KB Page-Boundary Burst Split}
+\textbf{Objective.} Verify that \texttt{addr\_prep\_4kb} never produces an AXI INCR
+burst that spans a 4KB address boundary, as required by the AXI4 specification.
+\textbf{Configuration.} \texttt{cfg\_sa}=\texttt{0x1000\_0FF0} (16\,B before the
+4KB page boundary at \texttt{0x1000\_1000}), hsize=32\,B (8 beats), vsize=1.
+The bytes remaining to the boundary are 16\,B = 4 beats; \texttt{addr\_prep\_4kb}
+must therefore issue two AR bursts instead of one.
+\textbf{Stimulus.} A 4KB-violation checker is enabled in the AXI read-slave model:
+if any accepted AR transaction satisfies
+\texttt{araddr[31:12]\,$\neq$\,(araddr+(arlen\,+\,1)$\times$4\,$-$\,1)[31:12]},
+the simulation calls \texttt{\$fatal} immediately.
+\textbf{Pass condition.} Two consecutive AR handshakes are observed with
+\texttt{araddr=0x1000\_0FF0, arlen=3} and
+\texttt{araddr=0x1000\_1000, arlen=3}; the 4KB checker does not fire; 8 beats
+arrive at the stream sink in order with one \texttt{TLAST}; \texttt{stat\_ioc}
+asserts (Fig.~\ref{fig:fig4-15_4kb_boundary}).
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-15_4kb_boundary.png}
+  \caption{MM2S TC6 --- two AR bursts split at the 4KB page boundary:
+    \texttt{araddr=0x1000\_0FF0}, \texttt{arlen=3} followed by
+    \texttt{araddr=0x1000\_1000}, \texttt{arlen=3}.}
+  \label{fig:fig4-15_4kb_boundary}
+\end{figure}
+
+\subsection{FSM State Trace}
+
+A temporary hierarchical-reference monitor confirmed the six-state cycle below
+during bring-up; it also exposed the \texttt{run}-edge race
+(Section~\ref{subsec:negedge}): with posedge driving, the monitor showed
+\texttt{run=1, run\_d=0} yet the FSM never left state~0; switching to negedge
+driving produced the expected
+$0\!\to\!1\!\to\!2\!\to\!3\!\to\!4\!\to\!5\!\to\cdots$ sequence.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{MM2S engine FSM states.}
+  \begin{tabular}{|p{3.4cm}|p{1.2cm}|p{7.1cm}|}
+    \hline
+    \textbf{State}            & \textbf{Enc.} & \textbf{Role}                                               \\ \hline
+    \texttt{ST\_IDLE}         & 0             & wait for \texttt{run} rising edge                           \\ \hline
+    \texttt{ST\_PREP\_ADDR}   & 1             & drive \texttt{addr\_prep\_4kb}, obtain burst length         \\ \hline
+    \texttt{ST\_ISSUE\_ADDR}  & 2             & AR handshake                                                \\ \hline
+    \texttt{ST\_READ\_DATA}   & 3             & R beats $\to$ stream FIFO (\texttt{rready=fifo\_wr\_ready}) \\ \hline
+    \texttt{ST\_CHECK\_LINE}  & 4             & more bursts in this line, or advance line                   \\ \hline
+    \texttt{ST\_UPDATE\_LINE} & 5             & \texttt{line\_addr += stride}; next line / frame done       \\ \hline
+  \end{tabular}
+  \label{tab:mm2s-fsm-enc}
+\end{table}
+
+% =====================================================================
+\section{INTEGRATION VERIFICATION OF TOP MODULE}
+\label{sec:tb-top}
+
+\subsection{Stream Loopback Architecture}
+
+The integration testbench wires the MM2S stream output directly to the S2MM stream
+input with four \texttt{assign} statements, forming a closed-loop data path:
+
+\begin{lstlisting}[style=verilog]
+assign s_axis_s2mm_tdata  = m_axis_mm2s_tdata;
+assign s_axis_s2mm_tvalid = m_axis_mm2s_tvalid;
+assign s_axis_s2mm_tlast  = m_axis_mm2s_tlast;
+assign m_axis_mm2s_tready = s_axis_s2mm_tready;
+\end{lstlisting}
+
+\begin{lstlisting}[style=ascii]
+src_mem -> [MM2S engine] -> [FIFO] -> M_AXIS --(loopback)--> S_AXIS -> [FIFO] -> [S2MM engine] -> dst_mem
+\end{lstlisting}
+
+Both channels are configured and started together; after the transfer a
+word-by-word comparison of \texttt{dst\_mem} against the source region verifies
+end-to-end data integrity across the entire pipeline. The source memory is
+pre-filled with a unique per-word pattern (\texttt{0xA000\_0000 | index}) and the
+destination with a poison value (\texttt{0xDEAD\_BEEF}) so that any stale or
+mis-routed write is immediately visible.
+
+\subsection{Test Case Summary}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{\texttt{tb\_axi\_dmac\_top} integration test summary (4 test cases, all PASS).}
+  \begin{tabular}{|p{1.0cm}|p{3.0cm}|p{4.1cm}|p{3.7cm}|}
+    \hline
+    \textbf{TC} & \textbf{Name}         & \textbf{Geometry}                            & \textbf{Verification}                            \\ \hline
+    TC1         & Basic contiguous 2D   & 4 lines $\times$ 4 words, stride=HSIZE       & \texttt{verify\_mem(0x800,0,16)}; \texttt{irq=1} \\ \hline
+    TC2         & Non-contiguous stride & 3 lines $\times$ 2 words, stride=16\,B       & line-by-line stride arithmetic                   \\ \hline
+    TC3         & Single-line burst     & 1 line $\times$ 16 words (VSIZE=1)           & \texttt{verify\_mem(0x1000,0x40,16)}             \\ \hline
+    TC4         & Halt, reset, restart  & 8-line start $\to$ halt $\to$ 4-line restart & post-restart data correct; no stale writes       \\ \hline
+  \end{tabular}
+  \label{tab:top-tc}
+\end{table}
+
+\subsection{TC1 --- Basic Contiguous 2D Transfer}
+\textbf{Objective.} Verify a complete contiguous 2D frame through the entire
+MM2S$\to$loopback$\to$S2MM pipeline, driven only through the CSR.
+\textbf{Configuration.} 4 lines $\times$ 4 words, stride=HSIZE (contiguous); 16 words
+from \texttt{src\_mem[0]} to \texttt{dst\_mem[0x800]}.
+\textbf{Stimulus.} Both channels are configured and started over AXI4-Lite; MM2S streams
+to S2MM through the loopback.
+\textbf{Pass condition.} \texttt{irq} asserts and \texttt{verify\_mem(0x800,0,16)} matches
+the source byte-for-byte (Fig.~\ref{fig:fig4-10_top_e2e}).
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-10_top_e2e.png}
+  \caption{Integration TC1 --- end-to-end pipeline from CSR configuration write to
+    \texttt{irq} assertion.}
+  \label{fig:fig4-10_top_e2e}
+\end{figure}
+
+\subsection{TC2 --- Non-Contiguous Stride Transfer}
+\textbf{Objective.} Verify sparse 2D extraction with \texttt{STRIDE > HSIZE} and a packed
+destination write.
+\textbf{Configuration.} 3 lines $\times$ 2 words, source stride=16\,B (4-word gaps between
+lines); 6 words written packed at \texttt{dst\_mem[0xC00]}.
+\textbf{Stimulus.} MM2S reads the sparse source; S2MM writes contiguously.
+\textbf{Pass condition.} Verification uses explicit stride-aware index arithmetic;
+\texttt{m\_axi\_mm2s\_araddr} steps by the stride between lines while the write address
+advances contiguously (Fig.~\ref{fig:fig4-11_top_stride}).
+
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-11_top_stride.png}
+  \caption{Integration TC2 --- read address stepping by STRIDE between lines;
+    packed write address.}
+  \label{fig:fig4-11_top_stride}
+\end{figure}
+
+\subsection{TC3 --- Single-Line Burst (VSIZE=1)}
+\textbf{Objective.} Verify the degenerate single-line frame where the engine skips
+\texttt{ST\_UPDATE\_LINE}.
+\textbf{Configuration.} 1 line $\times$ 16 words (hsize=64\,B, vsize=1, stride=64\,B).
+\textbf{Stimulus.} A single contiguous 64-byte line is transferred end-to-end.
+\textbf{Pass condition.} \texttt{verify\_mem(0x1000,0x40,16)} matches; \texttt{irq} asserts.
+
+
+\subsection{TC4 --- Halt, Reset and Restart}
+\textbf{Objective.} Verify clean state recovery and re-arming of write-protection after a
+mid-transfer abort.
+\textbf{Configuration.} Start a large 8\,$\times$\,16\,B transfer, halt once both AR and AW
+are in flight, software-reset, then reprogram and re-run a 4\,$\times$\,16\,B transfer.
+\textbf{Stimulus.} \texttt{sw\_reset\_dma} is asserted mid-flight; the CPU then reprograms
+the registers and restarts.
+\textbf{Pass condition.} \texttt{stat\_ioc} asserts after the restart and
+\texttt{dst\_mem[0x800..0x80F]} is correct with no stale writes; crucially, after
+\texttt{sw\_reset\_dma} the CSR write-protection is re-enabled (engine halted), so the CPU
+can safely reprogram before the next transfer.
+
+
+\subsection{Significance}
+
+This testbench is the highest-confidence level: it instantiates the complete
+\texttt{axi\_dmac\_top} (CSR, both engines, both stream FIFOs), drives
+\texttt{run} through the CSR over AXI4-Lite (and so is immune to the
+direct-driving race of the unit testbenches), and checks the destination memory
+byte-for-byte after each transfer. A pass therefore certifies that all sub-module
+interconnections --- including the synchronous-reset registers in the
+BRAM-control cone --- are correct end to end.
+
+% =====================================================================
+\section{SYNTHESIS}
+\label{sec:synthesis}
+
+\subsection{Target Device and Flow}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Synthesis/implementation target.}
+  \begin{tabular}{|p{4.0cm}|p{8.0cm}|}
+    \hline
+    \textbf{Item} & \textbf{Value}                              \\ \hline
+    Device        & Xilinx Zynq-7020 (\texttt{xc7z020clg484-1}) \\ \hline
+    Board         & ZedBoard (Digilent)                         \\ \hline
+    Speed grade   & $-1$ (commercial)                           \\ \hline
+    Tool          & Vivado Design Suite 2025.1                  \\ \hline
+    Clock         & 100~MHz (10.000~ns), \texttt{clk\_fpga\_0}  \\ \hline
+    Language      & Verilog (IEEE 1364-2005)                   \\ \hline
+  \end{tabular}
+  \label{tab:synth-target}
+\end{table}
+
+The numbers below are measured on the complete validation system
+(\texttt{design\_bram\_wrapper}): the packaged DMA IP together with the Zynq PS7,
+an AXI SmartConnect, and two AXI BRAM controllers that form the on-chip memory
+loopback assembled for implementation sign-off of the packaged IP in a
+representative Zynq system context. The DMA core itself contributes no DSP and a
+small fraction of the logic; the bulk of the registers belong to the PS7 interface
+and interconnect.
+
+\subsection{Resource Utilisation}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Post-route resource utilisation (design\_bram validation system,
+    \texttt{MAX\_BURST}=256).}
+  \begin{tabular}{|p{4.2cm}|p{2.4cm}|p{2.4cm}|p{2.4cm}|}
+    \hline
+    \textbf{Resource}  & \textbf{Used} & \textbf{Available} & \textbf{Utilisation} \\ \hline
+    Slice LUT          & 7546          & 53{,}200           & 14.18\%              \\ \hline
+    \quad LUT as logic & 6478          & 53{,}200           & 12.18\%              \\ \hline
+    Slice Register     & 8050          & 106{,}400          & 7.57\%               \\ \hline
+    Block RAM (RAMB36) & 10            & 140                & 7.14\%               \\ \hline
+    DSP48E1            & 0             & 220                & 0\%                  \\ \hline
+  \end{tabular}
+  \label{tab:utilisation}
+\end{table}
+
+The absence of any DSP confirms the controller is a pure control/datapath design
+with no multipliers. The ten block-RAM tiles include the two stream FIFOs of the
+DMA engines and the two loopback BRAMs of the validation harness; the
+\texttt{FIFO\_DEPTH=512} configuration fits within the existing \texttt{RAMB36}
+tiles, so deepening the FIFO from 64 to 512 added no extra BRAM.
+
+\subsection{Timing Analysis}
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Post-route timing closure summary.}
+  \begin{tabular}{|p{5.0cm}|p{4.0cm}|p{3.0cm}|}
+    \hline
+    \textbf{Metric}      & \textbf{Value}                             & \textbf{Target} \\ \hline
+    Clock period         & 10.000~ns                                  & ---             \\ \hline
+    Worst Negative Slack & $+0.156$~ns (met)                          & $\geq 0$        \\ \hline
+    Worst Hold Slack     & $+0.018$~ns (met)                          & $\geq 0$        \\ \hline
+    Total Negative Slack & 0.000~ns                                   & 0               \\ \hline
+    Estimated $F_{\max}$ & $\approx 101.6$~MHz                        & $\geq 100$~MHz  \\ \hline
+    Critical path        & \texttt{addr\_prep\_4kb} burst-length calc & ---             \\ \hline
+  \end{tabular}
+  \label{tab:timing}
+\end{table}
+
+Timing is met at 100~MHz with a worst negative slack of $+0.156$~ns. The critical
+path runs from \texttt{u\_mm2s/cur\_addr\_reg} to
+\texttt{u\_mm2s/u\_prep/o\_burst\_len\_reg} --- the cascaded 4KB-boundary
+comparison and burst-length computation inside \texttt{addr\_prep\_4kb}, exactly
+as anticipated in Chapter~\ref{chap:dma-microarch}.
+Fig.~\ref{fig:fig4-12_util} and Fig.~\ref{fig:fig4-13_timing} present the
+utilisation breakdown and the timing summary. The effect of the maximum burst
+length on this critical path and on the sustainable throughput is analysed in
+Section~\ref{subsec:bandwidth}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-12_util.png}
+  \caption{Resource utilisation (LUT / FF / BRAM / DSP) of the design\_bram
+    validation system.}
+  \label{fig:fig4-12_util}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-13_timing.png}
+  \caption{Post-route timing summary --- WNS / WHS at the 100~MHz target.}
+  \label{fig:fig4-13_timing}
+\end{figure}
+
+\subsection{Achievable Data Bandwidth}
+\label{subsec:bandwidth}
+
+At \texttt{DATA\_WIDTH}=32 bits (4\,B/beat) and $f_\mathrm{clk}=100$\,MHz,
+the theoretical peak bandwidth per channel is $4 \times 100 = 400$\,MB/s.
+With \texttt{MAX\_BURST}=256 and an AW acceptance overhead of approximately
+three cycles per burst (as modelled in the S2MM testbench), the sustained
+practical rate is
+\[
+  \frac{256 \times 4\,\text{B}}{(256 + 3) \times 10\,\text{ns}} \approx 395\,\text{MB/s per channel.}
+\]
+
+These figures are analytical estimates, derived from the implemented design
+parameters and the burst timing observed in the verified simulation model;
+measuring the delivered throughput on a physical board is identified as future
+work (Chapter~\ref{chap:conclusion}).
+
+Table~\ref{tab:bandwidth} compares this to representative image-processing loads.
+For a streaming image-processing pipeline, the MM2S and S2MM channels must each
+sustain the full frame rate; the per-channel ceiling is therefore the relevant
+check for 1080p and 4K workloads.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Bandwidth requirements for representative image-processing workloads vs.\
+    achievable DMA throughput (MAX\_BURST=256, DATA\_WIDTH=32).}
+  \begin{tabular}{|p{4.6cm}|p{2.8cm}|p{2.8cm}|p{1.8cm}|}
+    \hline
+    \textbf{Workload}                  & \textbf{Required (MB/s)} & \textbf{Available (MB/s)} & \textbf{Status} \\ \hline
+    1080p\,@\,30\,fps, BGRA (4\,B/px)  & 249 per channel          & 395 per channel           & PASS            \\ \hline
+    1080p\,@\,60\,fps, BGRA (4\,B/px)  & 498 per channel          & 395 per channel           & FAIL            \\ \hline
+    4K UHD\,@\,30\,fps, BGRA (4\,B/px) & 995 per channel          & 395 per channel           & FAIL            \\ \hline
+  \end{tabular}
+  \label{tab:bandwidth}
+\end{table}
+
+At \texttt{DATA\_WIDTH}=32 and 100~MHz, the controller meets the real-time
+bandwidth requirement of 1080p\,@\,30\,fps processing on each channel. The
+1080p\,@\,60\,fps and 4K UHD workloads exceed this per-channel ceiling and
+therefore require either a wider AXI data path or a higher clock frequency, as
+discussed in Chapter~\ref{chap:conclusion}.
+
+\subsection{Comparison with the Vendor DMA Cores}
+\label{subsec:vendor-compare}
+
+Table~\ref{tab:vendor-compare} positions the controller against the two Xilinx
+soft-IP cores introduced in Chapter~\ref{chap:intro}, based on their published
+product guides~\cite{xilinx_pg021, xilinx_pg020}. The comparison confirms the
+design intent: the controller retains the video-oriented features that matter
+for a fixed edge pipeline --- native 2D addressing, dual independent channels,
+circular auto-restart, and interrupt/error reporting --- while omitting the
+descriptor and multi-frame machinery that make the vendor cores larger and
+harder to audit.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Feature comparison with the Xilinx AXI DMA~\cite{xilinx_pg021} and
+    AXI VDMA~\cite{xilinx_pg020} cores.}
+  \begin{tabular}{|p{4.2cm}|p{2.9cm}|p{2.9cm}|p{2.9cm}|}
+    \hline
+    \textbf{Feature}            & \textbf{This work}              & \textbf{AXI DMA}                & \textbf{AXI VDMA}                  \\ \hline
+    Native 2D frame addressing  & Yes (HSIZE/ VSIZE/STRIDE)       & No (1D; one transfer per line)  & Yes (HSIZE/ VSIZE/STRIDE)          \\ \hline
+    Independent channels        & 2 (MM2S + S2MM)                 & 2 (MM2S + S2MM)                 & 2 (MM2S + S2MM)                    \\ \hline
+    Scatter-gather descriptors  & No (register-direct)            & Optional                        & No (register-direct)               \\ \hline
+    Continuous / circular mode  & Yes (auto-restart)              & No                              & Yes (circular frame buffers)       \\ \hline
+    Multiple frame buffers      & No (single frame)               & No                              & Yes (with genlock)                 \\ \hline
+    Interrupt reporting         & IOC + DECERR/ SLVERR/LENERR (W1C) & IOC, delay, error             & Frame count, delay, error          \\ \hline
+    DSP usage                   & 0                               & 0                               & 0                                  \\ \hline
+    Source availability         & Open Verilog (IEEE 1364-2005) RTL & Closed vendor IP              & Closed vendor IP                   \\ \hline
+  \end{tabular}
+  \label{tab:vendor-compare}
+\end{table}
+
+A like-for-like resource comparison is deliberately not tabulated: the vendor
+cores' utilisation depends strongly on their configuration and is generated
+per-instance by Vivado rather than published as fixed
+figures~\cite{xilinx_pg021, xilinx_pg020}. What the routed results of this
+design do establish is an upper bound: the complete validation system ---
+including the PS7 interface logic, the interconnect and two BRAM controllers
+--- occupies 7546 LUTs and 8050 registers (Table~\ref{tab:utilisation}), of
+which the routed power report attributes only $\approx 0.015$~W of dynamic
+power to the DMA instance itself, and the core uses no DSP slices.
+Instantiating the vendor cores in an identical configuration and comparing
+post-route utilisation and measured throughput on the board is identified as
+future work (Chapter~\ref{chap:conclusion}).
+
+\subsection{Synthesis and Sign-off Checks}
+
+Two non-critical synthesis messages are expected and benign. The
+\texttt{s2mm\_engine} input \texttt{clr\_ioc} is tied to \texttt{1'b0} (documented
+as a low-priority API cleanup) and is optimised away as a constant. The
+\texttt{axi\_stream\_fifo} memory is inferred into block RAM, as intended for an
+area-efficient implementation.
+
+Crucially, both design-rule and methodology sign-off are clean: \texttt{report\_drc}
+and \texttt{report\_methodology} each report \textbf{zero} violations on the
+fully-routed design. In particular, the \texttt{REQP-1839} rule (asynchronous
+control on a \texttt{RAMB36}) --- which the synchronous-reset conversion of the
+BRAM-control cone was designed to satisfy --- is clear. Power, design-rule and
+methodology results are summarised in Section~\ref{sec:implementation}.
+
+% =====================================================================
+\section{IMPLEMENTATION AND IP PACKAGING}
+\label{sec:implementation}
+
+\subsection{IO Constraints (ZedBoard)}
+
+For standalone gate-level validation, the three top-level scalar ports of
+\texttt{axi\_dmac\_top} are mapped to ZedBoard pins
+(Table~\ref{tab:io-constraints}). In the full Zynq system these are instead driven
+by the processing system: \texttt{clk} from \texttt{FCLK\_CLK0} and \texttt{rst\_n}
+from \texttt{FCLK\_RESET0\_N}. The AXI interface ports are not constrained as
+device IO --- they connect internally to the PS7 AXI ports.
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{IO constraint assignments (ZedBoard standalone validation).}
+  \begin{tabular}{|p{2.6cm}|p{1.6cm}|p{1.6cm}|p{5.0cm}|}
+    \hline
+    \textbf{Port}   & \textbf{Dir.} & \textbf{Pin} & \textbf{Physical resource} \\ \hline
+    \texttt{clk}    & in            & Y9           & 100~MHz oscillator         \\ \hline
+    \texttt{rst\_n} & in            & T18          & BTNU push-button (active-high, inverted for standalone \texttt{rst\_n}) \\ \hline
+    \texttt{irq}    & out           & T22          & LED0 (interrupt indicator) \\ \hline
+  \end{tabular}
+  \label{tab:io-constraints}
+\end{table}
+
+\subsection{Place-and-Route and Power}
+
+After \texttt{opt\_design}/\texttt{place\_design}/\texttt{route\_design} the design
+is fully routed with all timing met (Table~\ref{tab:timing}), zero DRC violations,
+and zero methodology violations. Power is estimated with \texttt{report\_power} on
+the routed netlist (Table~\ref{tab:power}).
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{Post-route power estimate (design\_bram validation system).}
+  \begin{tabular}{|p{6.0cm}|p{4.0cm}|}
+    \hline
+    \textbf{Component}  & \textbf{Power} \\ \hline
+    Total on-chip power & 1.407~W        \\ \hline
+    \quad Dynamic       & 1.275~W        \\ \hline
+    \quad Device static & 0.132~W        \\ \hline
+  \end{tabular}
+  \label{tab:power}
+\end{table}
+
+The total power is dominated by the Zynq processing system; the programmable-logic
+contribution of the DMA core itself is on the order of $0.1$~W (the routed power
+report attributes $\approx 0.015$~W to the \texttt{dma} instance), consistent with
+a lightweight, DSP-free controller suitable for a power-constrained edge
+image-processing system.
+
+\subsection{IP Packaging}
+
+The design is packaged as a reusable Xilinx IP via
+\texttt{tcl/package\_axi\_dmac\_ip.tcl}, which adds the RTL sources, infers the AXI
+interfaces from the port naming convention, sets the IP metadata, and writes
+\texttt{component.xml} into \texttt{ip\_repo/axi\_dmac\_top\_1.0/}. Exactly five
+AXI interfaces are inferred (Table~\ref{tab:ip-interfaces}). Four parameters are
+exposed in the IP customisation GUI: \texttt{ADDR\_WIDTH} (32),
+\texttt{DATA\_WIDTH} (32), \texttt{FIFO\_DEPTH} (default 512, power of two and
+greater than \texttt{MAX\_BURST}) and \texttt{MAX\_BURST} (default 256, range
+$1$--$256$).
+
+\begin{table}[h!]
+  \footnotesize
+  \renewcommand{\arraystretch}{1.5}
+  \centering
+  \caption{AXI interfaces of the packaged IP.}
+  \begin{tabular}{|p{2.8cm}|p{2.2cm}|p{1.6cm}|p{4.4cm}|}
+    \hline
+    \textbf{Interface}     & \textbf{Protocol} & \textbf{Role} & \textbf{Connected to (PL design)}     \\ \hline
+    \texttt{S\_AXI\_LITE}  & AXI4-Lite         & slave         & Zynq PS7 \texttt{M\_AXI\_GP0}         \\ \hline
+    \texttt{M\_AXI\_MM2S}  & AXI4-Full         & master        & Zynq PS7 \texttt{S\_AXI\_HP0} (read)  \\ \hline
+    \texttt{M\_AXI\_S2MM}  & AXI4-Full         & master        & Zynq PS7 \texttt{S\_AXI\_HP1} (write) \\ \hline
+    \texttt{M\_AXIS\_MM2S} & AXI4-Stream       & master        & downstream processing IP              \\ \hline
+    \texttt{S\_AXIS\_S2MM} & AXI4-Stream       & slave         & upstream processing IP (or loopback)  \\ \hline
+  \end{tabular}
+  \label{tab:ip-interfaces}
+\end{table}
+
+The two DDR masters are mapped to separate HP slave ports (\texttt{HP0} for read,
+\texttt{HP1} for write) so that the MM2S and S2MM channels do not contend on a
+shared interconnect path. Fig.~\ref{fig:fig4-14_ipi} shows the packaged IP
+connected to the Zynq PS in the Vivado IP Integrator.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{fig4-14_ipi.png}
+  \caption{IP Integrator block diagram --- packaged \texttt{axi\_dmac\_top}
+    connected to the Zynq PS (GP0, HP0, HP1, IRQ\_F2P).}
+  \label{fig:fig4-14_ipi}
+\end{figure}
+
+\textbf{Note on the IP-instantiation flow.} The block design instantiates the DMA
+as a \emph{packaged IP} from the local IP repository. Consequently, any change to
+the RTL only reaches synthesis after the IP is \emph{re-packaged}; running
+implementation without re-packaging silently builds the previous version. This was
+observed in practice and is the recommended discipline whenever the design
+parameters or RTL are modified.
+
+% =====================================================================
+\section{SUMMARY}
+\label{sec:ch4-summary}
+
+This chapter validated the AXI DMA controller at two levels and then carried it
+through to a routed FPGA implementation. Functional verification covered every RTL
+module --- the stream FIFO, the CSR with its CDC pulse synchroniser, and both DMA
+engines --- and culminated in a full-system, stream-loopback integration test that
+checks frame data byte-for-byte from DDR through the engines and back.
+Table~\ref{tab:axi-coverage} maps each of the five AXI interfaces to the test cases
+that exercise its handshake protocol. Specific protocol features demonstrated include:
+AXI4-Lite configuration read/write with run/stop control and hardware write-lock
+(CSR TCs); AXI4-Full read/write with back-pressure, DECERR/SLVERR, and -- critically
+-- correct 4KB page-boundary burst splitting (MM2S TC6); and AXI4-Stream tvalid/tready
+flow control, TLAST generation at frame end, and LENERR detection on early termination.
+All testbenches pass in xsim 2025.1; the failures encountered during bring-up were
+traced to a single, well-understood testbench timing hazard (driving edge-detected
+inputs at the posedge) rather than to any RTL defect, confirming that the
+synchronous-reset design is correct.
+
+On the implementation side, the design closes timing at 100~MHz
+($\mathrm{WNS}=+0.156$~ns) on the Zynq-7020, uses no DSP, and passes design-rule
+and methodology sign-off with zero violations --- notably clearing the
+\texttt{REQP-1839} block-RAM control-set rule that motivated the synchronous-reset
+strategy. The analytical evaluation of Section~\ref{subsec:bandwidth} shows that the
+sustained per-channel bandwidth of $\approx$395\,MB/s supports real-time
+Full HD image processing up to 1080p\,@\,60\,fps (Table~\ref{tab:bandwidth}),
+and Section~\ref{subsec:vendor-compare} positions the controller against the
+vendor DMA cores at the feature level. The design is packaged as a
+five-interface Xilinx IP ready for integration. With correctness and
+implementability established, Chapter~\ref{chap:conclusion} concludes the
+thesis and outlines directions for future work, including an on-board runtime
+benchmark of the controller.

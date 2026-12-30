@@ -1,0 +1,2397 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.6.21)  15 JUL 2026 01:55
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**./main.tex
+(main.tex
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+(C:\Program Files\MiKTeX\tex/latex/base\book.cls
+Document Class: book 2025/01/22 v1.4n Standard LaTeX document class
+(C:\Program Files\MiKTeX\tex/latex/base\bk12.clo
+File: bk12.clo 2025/01/22 v1.4n Standard LaTeX file (size option)
+)
+\c@part=\count275
+\c@chapter=\count276
+\c@section=\count277
+\c@subsection=\count278
+\c@subsubsection=\count279
+\c@paragraph=\count280
+\c@subparagraph=\count281
+\c@figure=\count282
+\c@table=\count283
+\abovecaptionskip=\skip49
+\belowcaptionskip=\skip50
+\bibindent=\dimen148
+)
+(C:\Program Files\MiKTeX\tex/latex/psnfss\pifont.sty
+Package: pifont 2020/03/25 PSNFSS-v9.3 Pi font support (SPQR) 
+LaTeX Font Info:    Trying to load font information for U+pzd on input line 63.
+
+
+(C:\Program Files\MiKTeX\tex/latex/psnfss\upzd.fd
+File: upzd.fd 2001/06/04 font definitions for U/pzd.
+)
+LaTeX Font Info:    Trying to load font information for U+psy on input line 64.
+
+
+(C:\Program Files\MiKTeX\tex/latex/psnfss\upsy.fd
+File: upsy.fd 2001/06/04 font definitions for U/psy.
+))
+(C:\Program Files\MiKTeX\tex/latex/base\inputenc.sty
+Package: inputenc 2024/02/08 v1.3d Input encoding file
+\inpenc@prehook=\toks17
+\inpenc@posthook=\toks18
+)
+(C:\Program Files\MiKTeX\tex/latex/base\fontenc.sty
+Package: fontenc 2025/07/18 v2.1d Standard LaTeX package
+
+(C:\Program Files\MiKTeX\tex/latex/vntex\t5enc.def
+File: t5enc.def 2006/11/21 v1.4 Vietnamese T5 encoding
+Now handling font encoding T5 ...
+... processing UTF-8 mapping file for font encoding T5
+
+(C:\Program Files\MiKTeX\tex/latex/vntex\t5enc.dfu
+File: t5enc.dfu 2006/08/19 v1.1 UTF8 support for Vietnamese
+   defining Unicode char U+00AB (decimal 171)
+   defining Unicode char U+00BB (decimal 187)
+   defining Unicode char U+00C0 (decimal 192)
+   defining Unicode char U+00C1 (decimal 193)
+   defining Unicode char U+00C2 (decimal 194)
+   defining Unicode char U+00C3 (decimal 195)
+   defining Unicode char U+00C8 (decimal 200)
+   defining Unicode char U+00C9 (decimal 201)
+   defining Unicode char U+00CA (decimal 202)
+   defining Unicode char U+00CC (decimal 204)
+   defining Unicode char U+00CD (decimal 205)
+   defining Unicode char U+00D2 (decimal 210)
+   defining Unicode char U+00D3 (decimal 211)
+   defining Unicode char U+00D4 (decimal 212)
+   defining Unicode char U+00D5 (decimal 213)
+   defining Unicode char U+00D9 (decimal 217)
+   defining Unicode char U+00DA (decimal 218)
+   defining Unicode char U+00DD (decimal 221)
+   defining Unicode char U+00E0 (decimal 224)
+   defining Unicode char U+00E1 (decimal 225)
+   defining Unicode char U+00E2 (decimal 226)
+   defining Unicode char U+00E3 (decimal 227)
+   defining Unicode char U+00E8 (decimal 232)
+   defining Unicode char U+00E9 (decimal 233)
+   defining Unicode char U+00EA (decimal 234)
+   defining Unicode char U+00EC (decimal 236)
+   defining Unicode char U+00ED (decimal 237)
+   defining Unicode char U+00F2 (decimal 242)
+   defining Unicode char U+00F3 (decimal 243)
+   defining Unicode char U+00F4 (decimal 244)
+   defining Unicode char U+00F5 (decimal 245)
+   defining Unicode char U+00F9 (decimal 249)
+   defining Unicode char U+00FA (decimal 250)
+   defining Unicode char U+00FD (decimal 253)
+   defining Unicode char U+0102 (decimal 258)
+   defining Unicode char U+0103 (decimal 259)
+   defining Unicode char U+0110 (decimal 272)
+   defining Unicode char U+0111 (decimal 273)
+   defining Unicode char U+0128 (decimal 296)
+   defining Unicode char U+0129 (decimal 297)
+   defining Unicode char U+0131 (decimal 305)
+   defining Unicode char U+0168 (decimal 360)
+   defining Unicode char U+0169 (decimal 361)
+   defining Unicode char U+01A0 (decimal 416)
+   defining Unicode char U+01A1 (decimal 417)
+   defining Unicode char U+01AF (decimal 431)
+   defining Unicode char U+01B0 (decimal 432)
+   defining Unicode char U+1EA0 (decimal 7840)
+   defining Unicode char U+1EA1 (decimal 7841)
+   defining Unicode char U+1EA2 (decimal 7842)
+   defining Unicode char U+1EA3 (decimal 7843)
+   defining Unicode char U+1EA4 (decimal 7844)
+   defining Unicode char U+1EA5 (decimal 7845)
+   defining Unicode char U+1EA6 (decimal 7846)
+   defining Unicode char U+1EA7 (decimal 7847)
+   defining Unicode char U+1EA8 (decimal 7848)
+   defining Unicode char U+1EA9 (decimal 7849)
+   defining Unicode char U+1EAA (decimal 7850)
+   defining Unicode char U+1EAB (decimal 7851)
+   defining Unicode char U+1EAC (decimal 7852)
+   defining Unicode char U+1EAD (decimal 7853)
+   defining Unicode char U+1EAE (decimal 7854)
+   defining Unicode char U+1EAF (decimal 7855)
+   defining Unicode char U+1EB0 (decimal 7856)
+   defining Unicode char U+1EB1 (decimal 7857)
+   defining Unicode char U+1EB2 (decimal 7858)
+   defining Unicode char U+1EB3 (decimal 7859)
+   defining Unicode char U+1EB4 (decimal 7860)
+   defining Unicode char U+1EB5 (decimal 7861)
+   defining Unicode char U+1EB6 (decimal 7862)
+   defining Unicode char U+1EB7 (decimal 7863)
+   defining Unicode char U+1EB8 (decimal 7864)
+   defining Unicode char U+1EB9 (decimal 7865)
+   defining Unicode char U+1EBA (decimal 7866)
+   defining Unicode char U+1EBB (decimal 7867)
+   defining Unicode char U+1EBC (decimal 7868)
+   defining Unicode char U+1EBD (decimal 7869)
+   defining Unicode char U+1EBE (decimal 7870)
+   defining Unicode char U+1EBF (decimal 7871)
+   defining Unicode char U+1EC0 (decimal 7872)
+   defining Unicode char U+1EC1 (decimal 7873)
+   defining Unicode char U+1EC2 (decimal 7874)
+   defining Unicode char U+1EC3 (decimal 7875)
+   defining Unicode char U+1EC4 (decimal 7876)
+   defining Unicode char U+1EC5 (decimal 7877)
+   defining Unicode char U+1EC6 (decimal 7878)
+   defining Unicode char U+1EC7 (decimal 7879)
+   defining Unicode char U+1EC8 (decimal 7880)
+   defining Unicode char U+1EC9 (decimal 7881)
+   defining Unicode char U+1ECA (decimal 7882)
+   defining Unicode char U+1ECB (decimal 7883)
+   defining Unicode char U+1ECC (decimal 7884)
+   defining Unicode char U+1ECD (decimal 7885)
+   defining Unicode char U+1ECE (decimal 7886)
+   defining Unicode char U+1ECF (decimal 7887)
+   defining Unicode char U+1ED0 (decimal 7888)
+   defining Unicode char U+1ED1 (decimal 7889)
+   defining Unicode char U+1ED2 (decimal 7890)
+   defining Unicode char U+1ED3 (decimal 7891)
+   defining Unicode char U+1ED4 (decimal 7892)
+   defining Unicode char U+1ED5 (decimal 7893)
+   defining Unicode char U+1ED6 (decimal 7894)
+   defining Unicode char U+1ED7 (decimal 7895)
+   defining Unicode char U+1ED8 (decimal 7896)
+   defining Unicode char U+1ED9 (decimal 7897)
+   defining Unicode char U+1EDA (decimal 7898)
+   defining Unicode char U+1EDB (decimal 7899)
+   defining Unicode char U+1EDC (decimal 7900)
+   defining Unicode char U+1EDD (decimal 7901)
+   defining Unicode char U+1EDE (decimal 7902)
+   defining Unicode char U+1EDF (decimal 7903)
+   defining Unicode char U+1EE0 (decimal 7904)
+   defining Unicode char U+1EE1 (decimal 7905)
+   defining Unicode char U+1EE2 (decimal 7906)
+   defining Unicode char U+1EE3 (decimal 7907)
+   defining Unicode char U+1EE4 (decimal 7908)
+   defining Unicode char U+1EE5 (decimal 7909)
+   defining Unicode char U+1EE6 (decimal 7910)
+   defining Unicode char U+1EE7 (decimal 7911)
+   defining Unicode char U+1EE8 (decimal 7912)
+   defining Unicode char U+1EE9 (decimal 7913)
+   defining Unicode char U+1EEA (decimal 7914)
+   defining Unicode char U+1EEB (decimal 7915)
+   defining Unicode char U+1EEC (decimal 7916)
+   defining Unicode char U+1EED (decimal 7917)
+   defining Unicode char U+1EEE (decimal 7918)
+   defining Unicode char U+1EEF (decimal 7919)
+   defining Unicode char U+1EF0 (decimal 7920)
+   defining Unicode char U+1EF1 (decimal 7921)
+   defining Unicode char U+1EF2 (decimal 7922)
+   defining Unicode char U+1EF3 (decimal 7923)
+   defining Unicode char U+1EF4 (decimal 7924)
+   defining Unicode char U+1EF5 (decimal 7925)
+   defining Unicode char U+1EF6 (decimal 7926)
+   defining Unicode char U+1EF7 (decimal 7927)
+   defining Unicode char U+1EF8 (decimal 7928)
+   defining Unicode char U+1EF9 (decimal 7929)
+   defining Unicode char U+200C (decimal 8204)
+   defining Unicode char U+2013 (decimal 8211)
+   defining Unicode char U+2014 (decimal 8212)
+   defining Unicode char U+2018 (decimal 8216)
+   defining Unicode char U+2019 (decimal 8217)
+   defining Unicode char U+201A (decimal 8218)
+   defining Unicode char U+201C (decimal 8220)
+   defining Unicode char U+201D (decimal 8221)
+   defining Unicode char U+201E (decimal 8222)
+   defining Unicode char U+2030 (decimal 8240)
+   defining Unicode char U+2031 (decimal 8241)
+   defining Unicode char U+2039 (decimal 8249)
+   defining Unicode char U+203A (decimal 8250)
+   defining Unicode char U+2423 (decimal 9251)
+))
+LaTeX Font Info:    Trying to load font information for T5+cmr on input line 11
+6.
+
+(C:\Program Files\MiKTeX\tex/latex/vntex\t5cmr.fd
+File: t5cmr.fd 1999/05/25 v2.5h Standard LaTeX font definitions
+))
+(C:\Program Files\MiKTeX\tex/latex/lm\lmodern.sty
+Package: lmodern 2015/05/01 v1.6.1 Latin Modern Fonts
+LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
+(Font)                  OT1/cmr/m/n --> OT1/lmr/m/n on input line 22.
+LaTeX Font Info:    Overwriting symbol font `letters' in version `normal'
+(Font)                  OML/cmm/m/it --> OML/lmm/m/it on input line 23.
+LaTeX Font Info:    Overwriting symbol font `symbols' in version `normal'
+(Font)                  OMS/cmsy/m/n --> OMS/lmsy/m/n on input line 24.
+LaTeX Font Info:    Overwriting symbol font `largesymbols' in version `normal'
+(Font)                  OMX/cmex/m/n --> OMX/lmex/m/n on input line 25.
+LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
+(Font)                  OT1/cmr/bx/n --> OT1/lmr/bx/n on input line 26.
+LaTeX Font Info:    Overwriting symbol font `letters' in version `bold'
+(Font)                  OML/cmm/b/it --> OML/lmm/b/it on input line 27.
+LaTeX Font Info:    Overwriting symbol font `symbols' in version `bold'
+(Font)                  OMS/cmsy/b/n --> OMS/lmsy/b/n on input line 28.
+LaTeX Font Info:    Overwriting symbol font `largesymbols' in version `bold'
+(Font)                  OMX/cmex/m/n --> OMX/lmex/m/n on input line 29.
+LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `normal'
+(Font)                  OT1/cmr/bx/n --> OT1/lmr/bx/n on input line 31.
+LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `normal'
+(Font)                  OT1/cmss/m/n --> OT1/lmss/m/n on input line 32.
+LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
+(Font)                  OT1/cmr/m/it --> OT1/lmr/m/it on input line 33.
+LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal'
+(Font)                  OT1/cmtt/m/n --> OT1/lmtt/m/n on input line 34.
+LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `bold'
+(Font)                  OT1/cmr/bx/n --> OT1/lmr/bx/n on input line 35.
+LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
+(Font)                  OT1/cmss/bx/n --> OT1/lmss/bx/n on input line 36.
+LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
+(Font)                  OT1/cmr/bx/it --> OT1/lmr/bx/it on input line 37.
+LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
+(Font)                  OT1/cmtt/m/n --> OT1/lmtt/m/n on input line 38.
+) (hmcutethesis.sty
+Package: hmcutethesis 
+
+(C:\Program Files\MiKTeX\tex/latex/graphics\graphicx.sty
+Package: graphicx 2024/12/31 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+
+(C:\Program Files\MiKTeX\tex/latex/graphics\keyval.sty
+Package: keyval 2022/05/29 v1.15 key=value parser (DPC)
+\KV@toks@=\toks19
+)
+(C:\Program Files\MiKTeX\tex/latex/graphics\graphics.sty
+Package: graphics 2024/08/06 v1.4g Standard LaTeX Graphics (DPC,SPQR)
+
+(C:\Program Files\MiKTeX\tex/latex/graphics\trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+)
+(C:\Program Files\MiKTeX\tex/latex/graphics-cfg\graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 106.
+
+(C:\Program Files\MiKTeX\tex/latex/graphics-def\pdftex.def
+File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
+))
+\Gin@req@height=\dimen149
+\Gin@req@width=\dimen150
+)
+(C:\Program Files\MiKTeX\tex/latex/geometry\geometry.sty
+Package: geometry 2026/03/07 v6.0 Page Geometry
+
+(C:\Program Files\MiKTeX\tex/generic/iftex\ifvtex.sty
+Package: ifvtex 2019/10/25 v1.7 ifvtex legacy package. Use iftex instead.
+
+(C:\Program Files\MiKTeX\tex/generic/iftex\iftex.sty
+Package: iftex 2024/12/12 v1.0g TeX engine tests
+))
+\Gm@cnth=\count284
+\Gm@cntv=\count285
+\c@Gm@tempcnt=\count286
+\Gm@bindingoffset=\dimen151
+\Gm@wd@mp=\dimen152
+\Gm@odd@mp=\dimen153
+\Gm@even@mp=\dimen154
+\Gm@layoutwidth=\dimen155
+\Gm@layoutheight=\dimen156
+\Gm@layouthoffset=\dimen157
+\Gm@layoutvoffset=\dimen158
+\Gm@dimlist=\toks20
+
+(C:\Program Files\MiKTeX\tex/latex/geometry\geometry.cfg))
+(C:\Program Files\MiKTeX\tex/latex/setspace\setspace.sty
+Package: setspace 2022/12/04 v6.7b set line spacing
+)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\hyperref.sty
+Package: hyperref 2025-07-12 v7.01o Hypertext links for LaTeX
+
+(C:\Program Files\MiKTeX\tex/latex/kvsetkeys\kvsetkeys.sty
+Package: kvsetkeys 2022-10-05 v1.19 Key value parser (HO)
+)
+(C:\Program Files\MiKTeX\tex/generic/kvdefinekeys\kvdefinekeys.sty
+Package: kvdefinekeys 2019-12-19 v1.6 Define keys (HO)
+)
+(C:\Program Files\MiKTeX\tex/generic/pdfescape\pdfescape.sty
+Package: pdfescape 2019/12/09 v1.15 Implements pdfTeX's escape features (HO)
+
+(C:\Program Files\MiKTeX\tex/generic/ltxcmds\ltxcmds.sty
+Package: ltxcmds 2023-12-04 v1.26 LaTeX kernel commands for general use (HO)
+)
+(C:\Program Files\MiKTeX\tex/generic/pdftexcmds\pdftexcmds.sty
+Package: pdftexcmds 2020-06-27 v0.33 Utility functions of pdfTeX for LuaTeX (HO
+)
+
+(C:\Program Files\MiKTeX\tex/generic/infwarerr\infwarerr.sty
+Package: infwarerr 2019/12/03 v1.5 Providing info/warning/error messages (HO)
+)
+Package pdftexcmds Info: \pdf@primitive is available.
+Package pdftexcmds Info: \pdf@ifprimitive is available.
+Package pdftexcmds Info: \pdfdraftmode found.
+))
+(C:\Program Files\MiKTeX\tex/latex/hycolor\hycolor.sty
+Package: hycolor 2020-01-27 v1.10 Color options for hyperref/bookmark (HO)
+)
+(C:\Program Files\MiKTeX\tex/latex/hyperref\nameref.sty
+Package: nameref 2025-06-21 v2.57 Cross-referencing by name of section
+
+(C:\Program Files\MiKTeX\tex/latex/refcount\refcount.sty
+Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
+)
+(C:\Program Files\MiKTeX\tex/generic/gettitlestring\gettitlestring.sty
+Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
+
+(C:\Program Files\MiKTeX\tex/latex/kvoptions\kvoptions.sty
+Package: kvoptions 2022-06-15 v3.15 Key value format for package options (HO)
+))
+\c@section@level=\count287
+)
+(C:\Program Files\MiKTeX\tex/latex/etoolbox\etoolbox.sty
+Package: etoolbox 2025/10/02 v2.5m e-TeX tools for LaTeX (JAW)
+\etb@tempcnta=\count288
+)
+(C:\Program Files\MiKTeX\tex/generic/stringenc\stringenc.sty
+Package: stringenc 2019/11/29 v1.12 Convert strings between diff. encodings (HO
+)
+)
+\@linkdim=\dimen159
+\Hy@linkcounter=\count289
+\Hy@pagecounter=\count290
+
+(C:\Program Files\MiKTeX\tex/latex/hyperref\pd1enc.def
+File: pd1enc.def 2025-07-12 v7.01o Hyperref: PDFDocEncoding definition (HO)
+Now handling font encoding PD1 ...
+... no UTF-8 mapping file for font encoding PD1
+)
+(C:\Program Files\MiKTeX\tex/generic/intcalc\intcalc.sty
+Package: intcalc 2019/12/15 v1.3 Expandable calculations with integers (HO)
+)
+\Hy@SavedSpaceFactor=\count291
+
+(C:\Program Files\MiKTeX\tex/latex/hyperref\puenc.def
+File: puenc.def 2025-07-12 v7.01o Hyperref: PDF Unicode definition (HO)
+Now handling font encoding PU ...
+... no UTF-8 mapping file for font encoding PU
+)
+Package hyperref Info: Hyper figures OFF on input line 4195.
+Package hyperref Info: Link nesting OFF on input line 4200.
+Package hyperref Info: Hyper index ON on input line 4203.
+Package hyperref Info: Plain pages OFF on input line 4210.
+Package hyperref Info: Backreferencing OFF on input line 4215.
+Package hyperref Info: Implicit mode ON; LaTeX internals redefined.
+Package hyperref Info: Bookmarks ON on input line 4462.
+\c@Hy@tempcnt=\count292
+
+(C:\Program Files\MiKTeX\tex/latex/url\url.sty
+\Urlmuskip=\muskip17
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+LaTeX Info: Redefining \url on input line 4801.
+\XeTeXLinkMargin=\dimen160
+
+(C:\Program Files\MiKTeX\tex/generic/bitset\bitset.sty
+Package: bitset 2019/12/09 v1.3 Handle bit-vector datatype (HO)
+
+(C:\Program Files\MiKTeX\tex/generic/bigintcalc\bigintcalc.sty
+Package: bigintcalc 2019/12/15 v1.5 Expandable calculations on big integers (HO
+)
+))
+\Fld@menulength=\count293
+\Field@Width=\dimen161
+\Fld@charsize=\dimen162
+Package hyperref Info: Hyper figures OFF on input line 6078.
+Package hyperref Info: Link nesting OFF on input line 6083.
+Package hyperref Info: Hyper index ON on input line 6086.
+Package hyperref Info: backreferencing OFF on input line 6093.
+Package hyperref Info: Link coloring OFF on input line 6098.
+Package hyperref Info: Link coloring with OCG OFF on input line 6103.
+Package hyperref Info: PDF/A mode OFF on input line 6108.
+\Hy@abspage=\count294
+\c@Item=\count295
+\c@Hfootnote=\count296
+)
+Package hyperref Info: Driver (autodetected): hpdftex.
+
+(C:\Program Files\MiKTeX\tex/latex/hyperref\hpdftex.def
+File: hpdftex.def 2025-07-12 v7.01o Hyperref driver for pdfTeX
+\Fld@listcount=\count297
+\c@bookmark@seq@number=\count298
+
+(C:\Program Files\MiKTeX\tex/latex/rerunfilecheck\rerunfilecheck.sty
+Package: rerunfilecheck 2025-06-21 v1.11 Rerun checks for auxiliary files (HO)
+
+(C:\Program Files\MiKTeX\tex/generic/uniquecounter\uniquecounter.sty
+Package: uniquecounter 2019/12/15 v1.4 Provide unlimited unique counter (HO)
+)
+Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
+84.
+)
+\Hy@SectionHShift=\skip51
+))
+(C:\Program Files\MiKTeX\tex/latex/tools\array.sty
+Package: array 2025/09/25 v2.6n Tabular extension package (FMi)
+\col@sep=\dimen163
+\ar@mcellbox=\box53
+\extrarowheight=\dimen164
+\NC@list=\toks21
+\extratabsurround=\skip52
+\backup@length=\skip53
+\ar@cellbox=\box54
+)
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsmath.sty
+Package: amsmath 2025/07/09 v2.17z AMS math features
+\@mathmargin=\skip54
+
+For additional information on amsmath, use the `?' option.
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amstext.sty
+Package: amstext 2024/11/17 v2.01 AMS text
+
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks22
+\ex@=\dimen165
+))
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen166
+)
+(C:\Program Files\MiKTeX\tex/latex/amsmath\amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count299
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count300
+\leftroot@=\count301
+LaTeX Info: Redefining \overline on input line 398.
+LaTeX Info: Redefining \colon on input line 409.
+\classnum@=\count302
+\DOTSCASE@=\count303
+LaTeX Info: Redefining \ldots on input line 495.
+LaTeX Info: Redefining \dots on input line 498.
+LaTeX Info: Redefining \cdots on input line 619.
+\Mathstrutbox@=\box55
+\strutbox@=\box56
+LaTeX Info: Redefining \big on input line 721.
+LaTeX Info: Redefining \Big on input line 722.
+LaTeX Info: Redefining \bigg on input line 723.
+LaTeX Info: Redefining \Bigg on input line 724.
+\big@size=\dimen167
+LaTeX Font Info:    Redeclaring font encoding OML on input line 742.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 743.
+\macc@depth=\count304
+LaTeX Info: Redefining \bmod on input line 904.
+LaTeX Info: Redefining \pmod on input line 909.
+LaTeX Info: Redefining \smash on input line 939.
+LaTeX Info: Redefining \relbar on input line 969.
+LaTeX Info: Redefining \Relbar on input line 970.
+\c@MaxMatrixCols=\count305
+\dotsspace@=\muskip18
+\c@parentequation=\count306
+\dspbrk@lvl=\count307
+\tag@help=\toks23
+\row@=\count308
+\column@=\count309
+\maxfields@=\count310
+\andhelp@=\toks24
+\eqnshift@=\dimen168
+\alignsep@=\dimen169
+\tagshift@=\dimen170
+\tagwidth@=\dimen171
+\totwidth@=\dimen172
+\lineht@=\dimen173
+\@envbody=\toks25
+\multlinegap=\skip55
+\multlinetaggap=\skip56
+\mathdisplay@stack=\toks26
+LaTeX Info: Redefining \[ on input line 2950.
+LaTeX Info: Redefining \] on input line 2951.
+)
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\amsfonts.sty
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup4
+\symAMSb=\mathgroup5
+LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+))
+(C:\Program Files\MiKTeX\tex/latex/base\textcomp.sty
+Package: textcomp 2024/04/24 v2.1b Standard LaTeX package
+)
+(C:\Program Files\MiKTeX\tex/latex/graphics\epsfig.sty
+Package: epsfig 2024/01/14 v1.7b (e)psfig emulation (SPQR)
+\epsfxsize=\dimen174
+\epsfysize=\dimen175
+)
+(C:\Program Files\MiKTeX\tex/latex/subfigure\subfigure.sty
+Package: subfigure 2002/07/30 v2.1.4 subfigure package
+\subfigtopskip=\skip57
+\subfigcapskip=\skip58
+\subfigcaptopadj=\dimen176
+\subfigbottomskip=\skip59
+\subfigcapmargin=\dimen177
+\subfiglabelskip=\skip60
+\c@subfigure=\count311
+\c@lofdepth=\count312
+\c@subtable=\count313
+\c@lotdepth=\count314
+
+****************************************
+* Local config file subfigure.cfg used *
+****************************************
+(C:\Program Files\MiKTeX\tex/latex/subfigure\subfigure.cfg)
+\subfig@top=\skip61
+\subfig@bottom=\skip62
+)
+(C:\Program Files\MiKTeX\tex/latex/multirow\multirow.sty
+Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
+\multirow@colwidth=\skip63
+\multirow@cntb=\count315
+\multirow@dima=\skip64
+\bigstrutjot=\dimen178
+)
+(C:\Program Files\MiKTeX\tex/latex/listings\listings.sty
+\lst@mode=\count316
+\lst@gtempboxa=\box57
+\lst@token=\toks27
+\lst@length=\count317
+\lst@currlwidth=\dimen179
+\lst@column=\count318
+\lst@pos=\count319
+\lst@lostspace=\dimen180
+\lst@width=\dimen181
+\lst@newlines=\count320
+\lst@lineno=\count321
+\lst@maxwidth=\dimen182
+
+(C:\Program Files\MiKTeX\tex/latex/listings\lstpatch.sty
+File: lstpatch.sty 2025/11/14 1.11b (Carsten Heinz)
+)
+(C:\Program Files\MiKTeX\tex/latex/listings\lstmisc.sty
+File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
+\c@lstnumber=\count322
+\lst@skipnumbers=\count323
+\lst@framebox=\box58
+)
+(C:\Program Files\MiKTeX\tex/latex/listings\listings.cfg
+File: listings.cfg 2025/11/14 1.11b listings configuration
+))
+Package: listings 2025/11/14 1.11b (Carsten Heinz)
+
+==> First Aid for listings.sty no longer applied!
+    Expected:
+        2024/09/23 1.10c (Carsten Heinz)
+    but found:
+        2025/11/14 1.11b (Carsten Heinz)
+    so I'm assuming it got fixed.
+(C:\Program Files\MiKTeX\tex/latex/xcolor\xcolor.sty
+Package: xcolor 2024/09/29 v3.02 LaTeX color extensions (UK)
+
+(C:\Program Files\MiKTeX\tex/latex/graphics-cfg\color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 274.
+
+(C:\Program Files\MiKTeX\tex/latex/graphics\mathcolor.ltx)
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1349.
+Package xcolor Info: Model `hsb' substituted by `rgb' on input line 1353.
+Package xcolor Info: Model `RGB' extended on input line 1365.
+Package xcolor Info: Model `HTML' substituted by `rgb' on input line 1367.
+Package xcolor Info: Model `Hsb' substituted by `hsb' on input line 1368.
+Package xcolor Info: Model `tHsb' substituted by `hsb' on input line 1369.
+Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
+Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
+Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
+)
+LaTeX Font Info:    Trying to load font information for T5+lmr on input line 90
+.
+
+(C:\Program Files\MiKTeX\tex/latex/lm\t5lmr.fd
+File: t5lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+(C:\Program Files\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def
+File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count324
+) (main.aux
+(chapters/frontmatter.aux) (chapters/appendix.aux))
+\openout1 = `main.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for T5/cmr/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 90.
+LaTeX Font Info:    ... okay on input line 90.
+
+(C:\Program Files\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count325
+\scratchdimen=\dimen183
+\scratchbox=\box59
+\nofMPsegments=\count326
+\nofMParguments=\count327
+\everyMPshowfont=\toks28
+\MPscratchCnt=\count328
+\MPscratchDim=\dimen184
+\MPnumerator=\count329
+\makeMPintoPDFobject=\count330
+\everyMPtoPDFconversion=\toks29
+) (C:\Program Files\MiKTeX\tex/latex/epstopdf-pkg\epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(C:\Program Files\MiKTeX\tex/latex/00miktex\epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
+))
+*geometry* driver: auto-detecting
+*geometry* detected driver: pdftex
+*geometry* verbose mode - [ preamble ] result:
+* driver: pdftex
+* paper: a4paper
+* layout: <same size as paper>
+* layoutoffset:(h,v)=(0.0pt,0.0pt)
+* modes: 
+* h-part:(L,W,R)=(85.35826pt, 455.24411pt, 56.9055pt)
+* v-part:(T,H,B)=(71.13188pt, 702.78308pt, 71.13188pt)
+* \paperwidth=597.50787pt
+* \paperheight=845.04684pt
+* \textwidth=455.24411pt
+* \textheight=702.78308pt
+* \oddsidemargin=13.08827pt
+* \evensidemargin=13.08827pt
+* \topmargin=-33.0119pt
+* \headheight=12.0pt
+* \headsep=19.8738pt
+* \topskip=12.0pt
+* \footskip=30.0pt
+* \marginparwidth=38.0pt
+* \marginparsep=7.0pt
+* \columnsep=10.0pt
+* \skip\footins=10.8pt plus 4.0pt minus 2.0pt
+* \hoffset=0.0pt
+* \voffset=0.0pt
+* \mag=1000
+* \@twocolumnfalse
+* \@twosidefalse
+* \@mparswitchfalse
+* \@reversemarginfalse
+* (1in=72.27pt=25.4mm, 1cm=28.453pt)
+
+Package hyperref Info: Link coloring OFF on input line 90.
+(main.out) (main.out)
+\@outlinefile=\write3
+\openout3 = `main.out'.
+
+\c@lstlisting=\count331
+ (cover.tex
+<fig/hcmute.png, id=659, 945.5325pt x 1204.5pt>
+File: fig/hcmute.png Graphic file (type png)
+<use fig/hcmute.png>
+Package pdftex.def Info: fig/hcmute.png  used on input line 19.
+(pdftex.def)             Requested size: 99.58464pt x 126.853pt.
+LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 3
+0.
+
+(C:\Program Files\MiKTeX\tex/latex/lm\ot1lmr.fd
+File: ot1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    Trying to load font information for OML+lmm on input line 3
+0.
+
+(C:\Program Files\MiKTeX\tex/latex/lm\omllmm.fd
+File: omllmm.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    Trying to load font information for OMS+lmsy on input line 
+30.
+
+(C:\Program Files\MiKTeX\tex/latex/lm\omslmsy.fd
+File: omslmsy.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    Trying to load font information for OMX+lmex on input line 
+30.
+
+(C:\Program Files\MiKTeX\tex/latex/lm\omxlmex.fd
+File: omxlmex.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+)
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <12> on input line 30.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <8> on input line 30.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <6> on input line 30.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 30.
+
+
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 30.
+
+
+(C:\Program Files\MiKTeX\tex/latex/amsfonts\umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+) [1
+
+
+{C:/Users/DAISY/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Program Fi
+les/MiKTeX/fonts/enc/dvips/lm/lm-t5.enc} <./fig/hcmute.png>])
+\openout2 = `chapters/frontmatter.aux'.
+
+ (chapters/frontmatter.tex [1
+
+
+
+] [2
+
+]
+LaTeX Font Info:    Trying to load font information for T5+lmtt on input line 7
+1.
+
+(C:\Program Files\MiKTeX\tex/latex/lm\t5lmtt.fd
+File: t5lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+) [3
+
+{C:/Program Files/MiKTeX/fonts/enc/dvips/lm/lm-mathit.enc}{C:/Program Files/MiK
+TeX/fonts/enc/dvips/lm/lm-rm.enc}{C:/Program Files/MiKTeX/fonts/enc/dvips/lm/lm
+-mathsy.enc}] [4
+
+]
+Overfull \hbox (0.6429pt too wide) in paragraph at lines 120--126
+[]\T5/lmr/m/n/12 Thi¸t k¸ ^^_÷ñc têng hñp v  triºn khai tr¶n thi¸t bà Xil-inx Z
+ynq-7000 (\T5/lmtt/m/n/12 xc7z020clg484-1\T5/lmr/m/n/12 )
+ []
+
+) [5] (main.toc [6
+
+
+
+] [7] [8] [9] [10] [11] [12])
+\tf@toc=\write4
+\openout4 = `main.toc'.
+
+ [13] (main.lof [14
+
+]
+Overfull \hbox (50.87671pt too wide) in paragraph at lines 32--32
+ [][] [][]\T5/lmr/m/n/12 MM2S TC6 --- two AR bursts split at the 4KB page bound
+-ary: \T5/lmtt/m/n/12 araddr=0x1000_0FF0\T5/lmr/m/n/12 , 
+ []
+
+
+Overfull \hbox (0.45383pt too wide) in paragraph at lines 34--34
+ [][] [][]\T5/lmr/m/n/12 Integration TC2 --- read ad-dress step-ping by STRIDE 
+be-tween lines; packed 
+ []
+
+)
+\tf@lof=\write5
+\openout5 = `main.lof'.
+
+ [15] [16] (main.lot [17
+
+]
+Overfull \hbox (21.72466pt too wide) in paragraph at lines 44--44
+ [][] [][]\T5/lmr/m/n/12 Post-route re-source util-i-sa-tion (de-sign_bram val-
+i-da-tion sys-tem, \T5/lmtt/m/n/12 MAX_BURST\T5/lmr/m/n/12 =256).[] [][]  
+ []
+
+[18])
+\tf@lot=\write6
+\openout6 = `main.lot'.
+
+ [19]
+pdfTeX warning (ext4): destination with the same identifier (name{page.i}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.147 \end{abbreviation}
+                         [1
+
+] (../Chapter1/Report_Structure/Chapter1.tex
+Chapter 1.
+
+pdfTeX warning (ext4): destination with the same identifier (name{page.1}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.39 
+      [1
+
+
+] [2]
+Overfull \hbox (6.77701pt too wide) in paragraph at lines 94--99
+[]\T5/lmr/m/n/12 The \T5/lmr/bx/n/12 Xil-inx AXI DMA \T5/lmr/m/n/12 core [[]] p
+ro-vides high-bandwidth DMA be-tween AXI4 memory-
+ []
+
+[3]
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 1
+25.
+ (C:\Program Files\MiKTeX\tex/latex/lm\ts1lmr.fd
+File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+) [4{C:/Program Files/MiKTeX/fonts/enc/dvips/lm/lm-ts1.enc}]
+Overfull \hbox (22.9231pt too wide) in paragraph at lines 194--198
+[]\T5/lmr/bx/n/12 Chapter []3[] --- Micro-architecture De-sign. \T5/lmr/m/n/12 
+Presents the com-plete micro-architecture:
+ []
+
+) (../Chapter2/Report_Structure/Chapter2.tex [5]
+Chapter 2.
+[6
+
+]
+Overfull \hbox (17.61896pt too wide) in paragraph at lines 46--56
+\T5/lmr/m/n/12 The con-troller in this the-sis tar-gets a Xil-inx Zynq-7000 SoC
+, specif-i-cally the \T5/lmtt/m/n/12 xc7z020clg484-1
+ []
+
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <10> on input line 66.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <7> on input line 66.
+LaTeX Font Info:    External font `lmex10' loaded for size
+(Font)              <5> on input line 66.
+[7]
+Underfull \hbox (badness 10000) in paragraph at lines 123--123
+[]|\T5/lmr/m/n/10 DMA mas-ter reads/writes DDR (M_AXI_MM2S,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 125--125
+[]|\T5/lmr/m/n/10 Pipeline data trans-fer to/from pro-cess-ing IP
+ []
+
+[8]
+<../Chapter2/Images/fig2-1_axi4full_channels.png, id=1183, 1014.79124pt x 583.1
+7876pt>
+File: ../Chapter2/Images/fig2-1_axi4full_channels.png Graphic file (type png)
+<use ../Chapter2/Images/fig2-1_axi4full_channels.png>
+Package pdftex.def Info: ../Chapter2/Images/fig2-1_axi4full_channels.png  used 
+on input line 167.
+(pdftex.def)             Requested size: 409.71692pt x 235.45642pt.
+<../Chapter2/Images/fig2-2_handshake_timing.png, id=1185, 1003.75pt x 394.47375
+pt>
+File: ../Chapter2/Images/fig2-2_handshake_timing.png Graphic file (type png)
+<use ../Chapter2/Images/fig2-2_handshake_timing.png>
+Package pdftex.def Info: ../Chapter2/Images/fig2-2_handshake_timing.png  used o
+n input line 188.
+(pdftex.def)             Requested size: 318.66948pt x 125.23499pt.
+ [9]
+LaTeX Font Info:    Trying to load font information for OT1+lmtt on input line 
+215.
+ (C:\Program Files\MiKTeX\tex/latex/lm\ot1lmtt.fd
+File: ot1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
+) [10{C:/Program Files/MiKTeX/fonts/enc/dvips/lm/lm-rmtt.enc} <../Chapter2/Imag
+es/fig2-1_axi4full_channels.png> <../Chapter2/Images/fig2-2_handshake_timing.pn
+g>]
+Underfull \hbox (badness 6775) in paragraph at lines 254--254
+[]|\T5/lmr/m/n/10 Not sup-ported (al-ways 1
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+[11]
+<../Chapter2/Images/fig2-3_axi4stream.png, id=1213, 1014.79124pt x 323.2075pt>
+File: ../Chapter2/Images/fig2-3_axi4stream.png Graphic file (type png)
+<use ../Chapter2/Images/fig2-3_axi4stream.png>
+Package pdftex.def Info: ../Chapter2/Images/fig2-3_axi4stream.png  used on inpu
+t line 300.
+(pdftex.def)             Requested size: 386.96027pt x 123.24425pt.
+
+
+LaTeX Warning: Reference `sec:fifo' on page 12 undefined on input line 332.
+
+[12 <../Chapter2/Images/fig2-3_axi4stream.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 358--358
+[]|\T5/lmr/m/n/10 5
+ []
+
+
+Overfull \hbox (14.50822pt too wide) in paragraph at lines 363--363
+[]|\T5/lmr/m/n/10 M_AXI_MM2S/S2MM| 
+ []
+
+
+Overfull \hbox (30.61922pt too wide) in paragraph at lines 363--363
+[]|\T5/lmr/m/n/10 M/S_AXIS_MM2S/S2MM| 
+ []
+
+
+Overfull \hbox (18.94624pt too wide) in paragraph at lines 371--375
+\T5/lmr/m/n/12 The AXI4 spec-i-fi-ca-tion man-dates that a burst must not cross
+ a 4KB bound-ary (4096 bytes) [[]].
+ []
+
+[13] [14]
+Overfull \hbox (25.39914pt too wide) in paragraph at lines 429--435
+\T5/lmr/m/n/12 based scatter-gather is of-fered by feature-rich com-mer-cial co
+res such as the Xil-inx AXI DMA [[]];
+ []
+
+<../Chapter2/Images/fig2-4_2d_frame.png, id=1246, 993.7125pt x 371.3875pt>
+File: ../Chapter2/Images/fig2-4_2d_frame.png Graphic file (type png)
+<use ../Chapter2/Images/fig2-4_2d_frame.png>
+Package pdftex.def Info: ../Chapter2/Images/fig2-4_2d_frame.png  used on input 
+line 462.
+(pdftex.def)             Requested size: 364.19667pt x 136.1135pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 477--477
+[]|\T5/lmr/m/n/10 MM2S_HSIZE /
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 478--478
+[]|\T5/lmr/m/n/10 MM2S_VSIZE /
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 479--479
+[]|\T5/lmr/m/n/10 MM2S_STRIDE /
+ []
+
+[15] [16 <../Chapter2/Images/fig2-4_2d_frame.png>]
+Overfull \hbox (10.27266pt too wide) in paragraph at lines 513--514
+[]\T5/lmr/m/n/12 Destination: image-processing IP (re-size, fil-ter, codec) re-
+ceiv-ing via M_AXIS_MM2S. 
+ []
+
+[17] [18]
+Underfull \hbox (badness 10000) in paragraph at lines 602--602
+[]|\T5/lmr/bx/n/10 DMASR
+ []
+
+
+Underfull \hbox (badness 1077) in paragraph at lines 605--605
+[]|\T5/lmr/m/n/10 AXI slave re-turned SLVERR (in-ter-nal
+ []
+
+) (../Chapter3/Report_Structure/Chapter3.tex [19]
+Chapter 3.
+
+Overfull \hbox (69.39954pt too wide) in paragraph at lines 21--26
+\T5/lmr/m/n/12 sub-modules. The mod-ule is named \T5/lmtt/m/n/12 axi_dmac_top\T
+5/lmr/m/n/12 , its RTL source is \T5/lmtt/m/n/12 sources_1/new/axi_dmac_top.v\T
+5/lmr/m/n/12 ,
+ []
+
+[20
+
+]
+Underfull \hbox (badness 3039) in paragraph at lines 68--68
+[]|\T5/lmr/m/n/10 Accesses con-fig/status
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 69--69
+[]|\T5/lmr/m/n/10 AXI4-Full Mas-ter
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 69--69
+[]|\T5/lmr/m/n/10 Reads image-frame
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 70--70
+[]|\T5/lmr/m/n/10 AXI4-Full Mas-ter
+ []
+
+
+Underfull \hbox (badness 7595) in paragraph at lines 70--70
+[]|\T5/lmr/m/n/10 Writes pro-cessed re-
+ []
+
+
+Underfull \hbox (badness 2799) in paragraph at lines 72--72
+[]|\T5/lmr/m/n/10 Receives re-sults from
+ []
+
+<../Chapter3/Images/fig3-1_toplevel.png, id=1298, 1047.915pt x 759.83875pt>
+File: ../Chapter3/Images/fig3-1_toplevel.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-1_toplevel.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-1_toplevel.png  used on input 
+line 79.
+(pdftex.def)             Requested size: 432.48051pt x 313.58807pt.
+
+Overfull \hbox (1.68315pt too wide) in paragraph at lines 86--91
+\T5/lmr/m/n/12 The top level in-stan-ti-ates three in-ter-nal sub-modules: \T5/
+lmtt/m/n/12 u_csr \T5/lmr/m/n/12 (\T5/lmtt/m/n/12 dmac_csr\T5/lmr/m/n/12 , the 
+con-trol/status
+ []
+
+
+Overfull \hbox (11.47244pt too wide) in paragraph at lines 86--91
+\T5/lmr/m/n/12 reg-is-ter block), \T5/lmtt/m/n/12 u_mm2s \T5/lmr/m/n/12 (\T5/lm
+tt/m/n/12 mm2s_engine\T5/lmr/m/n/12 , the memory-read/stream-output en-gine), a
+nd \T5/lmtt/m/n/12 u_s2mm
+ []
+
+[21]
+Overfull \hbox (50.00127pt too wide) in paragraph at lines 100--108
+\T5/lmr/m/n/12 om-e-try reg-is-ters: \T5/lmtt/m/n/12 run_mm2s\T5/lmr/m/n/12 /\T
+5/lmtt/m/n/12 run_s2mm\T5/lmr/m/n/12 , \T5/lmtt/m/n/12 mm2s_reset\T5/lmr/m/n/12
+ /\T5/lmtt/m/n/12 s2mm_reset\T5/lmr/m/n/12 , \T5/lmtt/m/n/12 mm2s_circular\T5/l
+mr/m/n/12 /\T5/lmtt/m/n/12 s2mm_circular\T5/lmr/m/n/12 ,
+ []
+
+[22 <../Chapter3/Images/fig3-1_toplevel.png>]
+Overfull \hbox (1.59157pt too wide) in paragraph at lines 121--124
+\T5/lmr/m/n/12 which are OR-ed to-gether to pro-duce a sin-gle \T5/lmtt/m/n/12 
+irq \T5/lmr/m/n/12 sig-nal to the CPU (\T5/lmtt/m/n/12 irq = mm2s_irq_out
+ []
+
+<../Chapter3/Images/fig3-2_signal_routing.png, id=1311, 884.30376pt x 443.6575p
+t>
+File: ../Chapter3/Images/fig3-2_signal_routing.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-2_signal_routing.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-2_signal_routing.png  used on 
+input line 127.
+(pdftex.def)             Requested size: 386.96027pt x 194.14029pt.
+[23 <../Chapter3/Images/fig3-2_signal_routing.png>]
+Overfull \hbox (62.82722pt too wide) in paragraph at lines 178--178
+[]\T5/lmr/bx/n/17.28 CONTROL/STATUS REG-IS-TER BLOCK --- dmac_csr 
+ []
+
+
+Overfull \hbox (0.71776pt too wide) in paragraph at lines 206--206
+[]|\T5/lmr/m/n/10 R/W1C| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 208--208
+[]|\T5/lmr/m/n/10 Horizontal size
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 209--209
+[]|\T5/lmr/m/n/10 Vertical size
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 210--210
+[]|\T5/lmr/m/n/10 Stride be-tween rows
+ []
+
+
+Overfull \hbox (0.71776pt too wide) in paragraph at lines 213--213
+[]|\T5/lmr/m/n/10 R/W1C| 
+ []
+
+[24]
+Underfull \hbox (badness 10000) in paragraph at lines 245--245
+[]|\T5/lmr/m/n/10 1 = en-able in-ter-rupt on DE-
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+[25] [26]
+LaTeX Font Info:    Font shape `T5/lmtt/bx/n' in size <10> not available
+(Font)              Font shape `T5/lmtt/b/n' tried instead on input line 338.
+ [27]
+<../Chapter3/Images/fig3-3_cdc_sync.png, id=1355, 620.7993pt x 112.5003pt>
+File: ../Chapter3/Images/fig3-3_cdc_sync.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-3_cdc_sync.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-3_cdc_sync.png  used on input 
+line 384.
+(pdftex.def)             Requested size: 432.48051pt x 78.37544pt.
+ [28]
+<../Chapter3/Images/fig3-4_dmac_csr.png, id=1367, 615.0177pt x 219.4599pt>
+File: ../Chapter3/Images/fig3-4_dmac_csr.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-4_dmac_csr.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-4_dmac_csr.png  used on input 
+line 419.
+(pdftex.def)             Requested size: 432.48051pt x 154.32744pt.
+
+Overfull \hbox (31.68654pt too wide) in paragraph at lines 425--425
+[]\T5/lmr/bx/n/17.28 MM2S EN-GINE --- MEM-ORY READ TO STREAM 
+ []
+
+[29 <../Chapter3/Images/fig3-3_cdc_sync.png (PNG copy)>]
+Underfull \hbox (badness 7133) in paragraph at lines 451--451
+[]|\T5/lmr/m/n/10 Maximum burst length (ARLEN$\OT1/lmr/m/n/10 +1 \OMS/lmsy/m/n/
+10 ^^T$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 466--466
+[]|\T5/lmtt/m/n/10 run\T5/lmr/m/n/10 , \T5/lmtt/m/n/10 sw_reset\T5/lmr/m/n/10 ,
+
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 466--466
+[]|\T5/lmr/m/n/10 Commands from
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 467--467
+[]|\T5/lmtt/m/n/10 cfg_sa\T5/lmr/m/n/10 , \T5/lmtt/m/n/10 cfg_hsize\T5/lmr/m/n/
+10 ,
+ []
+
+
+Overfull \hbox (47.61664pt too wide) in paragraph at lines 468--468
+[]|\T5/lmtt/m/n/10 stat_halted/idle/ioc/decerr/slverr| 
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+[30 <../Chapter3/Images/fig3-4_dmac_csr.png (PNG copy)>]
+Underfull \hbox (badness 10000) in paragraph at lines 509--509
+[]|\T5/lmtt/m/n/10 stat_idle=1\T5/lmr/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 509--509
+[]|\T5/lmtt/m/n/10 run && !run_d $\OMS/lmsy/m/n/10 !$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 510--510
+[]|\T5/lmr/m/n/10 Issues re-quest to
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 510--510
+[]|\T5/lmtt/m/n/10 prep_valid $\OMS/lmsy/m/n/10 !$ \T5/lmr/m/n/10 IS-
+ []
+
+
+Underfull \hbox (badness 4752) in paragraph at lines 511--511
+[]|\T5/lmr/m/n/10 Drives AR chan-nel, holds
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 511--511
+[]|\T5/lmr/m/n/10 AR hand-shake $\OMS/lmsy/m/n/10 !$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 512--512
+[]|\T5/lmtt/m/n/10 rlast & rvalid & rready
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 514--514
+[]|\T5/lmr/m/n/10 Updates \T5/lmtt/m/n/10 line_addr\T5/lmr/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 514--514
+[]|\T5/lmtt/m/n/10 lines_rem=0 & !circular
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+<../Chapter3/Images/fig3-5_mm2s_fsm.png, id=1378, 830.10126pt x 471.7625pt>
+File: ../Chapter3/Images/fig3-5_mm2s_fsm.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-5_mm2s_fsm.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-5_mm2s_fsm.png  used on input 
+line 521.
+(pdftex.def)             Requested size: 432.48051pt x 245.78581pt.
+
+Overfull \hbox (9.5164pt too wide) in paragraph at lines 528--542
+[] \OT1/lmr/m/n/12 = []$\T5/lmr/m/n/12 , and $[] \OT1/lmr/m/n/12 = [] \OMS/lmsy
+/m/n/12 ^^@ \OT1/lmr/m/n/12 1$\T5/lmr/m/n/12 . Dur-ing \T5/lmtt/m/n/12 ST_READ_
+DATA\T5/lmr/m/n/12 ,
+ []
+
+
+Overfull \hbox (39.7479pt too wide) in paragraph at lines 528--542
+\T5/lmr/m/n/12 jumps to the next row by adding \T5/lmtt/m/n/12 cfg_stride \T5/l
+mr/m/n/12 to \T5/lmtt/m/n/12 line_addr\T5/lmr/m/n/12 , re-sets \T5/lmtt/m/n/12 
+cur_addr \T5/lmr/m/n/12 and \T5/lmtt/m/n/12 line_bytes_rem
+ []
+
+[31] [32 <../Chapter3/Images/fig3-5_mm2s_fsm.png>]
+Overfull \hbox (7.5911pt too wide) in paragraph at lines 565--573
+\T5/lmtt/m/n/12 stat_slverr \T5/lmr/m/n/12 on \T5/lmtt/m/n/12 2'b10\T5/lmr/m/n/
+12 . When \T5/lmtt/m/n/12 m_axi_rlast \T5/lmr/m/n/12 is seen the FSM tran-si-ti
+ons to \T5/lmtt/m/n/12 ST_CHECK_LINE\T5/lmr/m/n/12 . 
+ []
+
+<../Chapter3/Images/fig3-6_mm2s_timing.png, id=1397, 179.4705pt x 116.8365pt>
+File: ../Chapter3/Images/fig3-6_mm2s_timing.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-6_mm2s_timing.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-6_mm2s_timing.png  used on inp
+ut line 585.
+(pdftex.def)             Requested size: 432.48051pt x 281.54895pt.
+
+Overfull \hbox (30.70406pt too wide) in paragraph at lines 606--614
+\T5/lmr/m/n/12 When \T5/lmtt/m/n/12 cfg_circular \T5/lmr/m/n/12 and \T5/lmtt/m/
+n/12 run \T5/lmr/m/n/12 are both as-serted and \T5/lmtt/m/n/12 lines_rem \T5/lm
+r/m/n/12 reaches zero in \T5/lmtt/m/n/12 ST_UPDATE_LINE\T5/lmr/m/n/12 ,
+ []
+
+[33] [34 <../Chapter3/Images/fig3-6_mm2s_timing.png (PNG copy)>]
+Overfull \hbox (7.26701pt too wide) in paragraph at lines 633--633
+[]\T5/lmr/bx/n/17.28 S2MM EN-GINE --- STREAM WRITE TO MEM-
+ []
+
+
+Overfull \hbox (67.79874pt too wide) in paragraph at lines 638--646
+\T5/lmr/m/n/12 through the W chan-nel un-der AW/B hand-shak-ing. The RTL source
+ is \T5/lmtt/m/n/12 sources_1/new/s2mm_engine.v\T5/lmr/m/n/12 .
+ []
+
+[35]
+Overfull \hbox (14.16502pt too wide) in paragraph at lines 682--691
+\T5/lmr/m/n/12 then \T5/lmtt/m/n/12 ST_WAIT_FIFO \T5/lmr/m/n/12 (wait-ing un-ti
+l the FIFO holds at least \T5/lmtt/m/n/12 required_beats\T5/lmr/m/n/12 ), \T5/l
+mtt/m/n/12 ST_ISSUE_ADDR
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 700--700
+[]|\T5/lmtt/m/n/10 run && !run_d $\OMS/lmsy/m/n/10 !$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 702--702
+[]|\T5/lmtt/m/n/10 occupancy $\OMS/lmsy/m/n/10 ^^U$
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 702--702
+\T5/lmtt/m/n/10 required_beats $\OMS/lmsy/m/n/10 !$ \T5/lmr/m/n/10 IS-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 703--703
+[]|\T5/lmr/m/n/10 AW hand-shake $\OMS/lmsy/m/n/10 !$
+ []
+
+
+Underfull \hbox (badness 7814) in paragraph at lines 704--704
+[]|\T5/lmr/m/n/10 Drain FIFO through W
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 705--705
+[]|\T5/lmtt/m/n/10 outstanding $\OML/lmm/m/it/10 <$ \T5/lmtt/m/n/10 MAX $\OMS/l
+msy/m/n/10 !$
+ []
+
+<../Chapter3/Images/fig3-7_s2mm_fsm.png, id=1418, 1215.54124pt x 561.09625pt>
+File: ../Chapter3/Images/fig3-7_s2mm_fsm.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-7_s2mm_fsm.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-7_s2mm_fsm.png  used on input 
+line 714.
+(pdftex.def)             Requested size: 446.13727pt x 205.93285pt.
+[36]
+Overfull \hbox (11.3455pt too wide) in paragraph at lines 742--747
+\T5/lmr/m/n/12 cepted B re-sponse the out-stand-ing counter decre-ments; a \T5/
+lmtt/m/n/12 DECERR \T5/lmr/m/n/12 re-sponse (BRESP=\T5/lmtt/m/n/12 2'b11\T5/lmr
+/m/n/12 )
+ []
+
+<../Chapter3/Images/fig3-8_s2mm_timing.png, id=1430, 3613.5pt x 1927.2pt>
+File: ../Chapter3/Images/fig3-8_s2mm_timing.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-8_s2mm_timing.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-8_s2mm_timing.png  used on inp
+ut line 750.
+(pdftex.def)             Requested size: 446.13727pt x 237.92934pt.
+[37 <../Chapter3/Images/fig3-7_s2mm_fsm.png>]
+Overfull \hbox (8.78386pt too wide) in paragraph at lines 783--790
+\T5/lmr/m/n/12 as-serted while the expected-last-beat con-di-tion (\T5/lmtt/m/n
+/12 lines_rem==0 \T5/lmr/m/n/12 AND \T5/lmtt/m/n/12 line_bytes_rem$\OMS/lmsy/m/
+n/12 ^^T$\T5/lmtt/m/n/12 4\T5/lmr/m/n/12 )
+ []
+
+[38 <../Chapter3/Images/fig3-8_s2mm_timing.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 835--835
+[]|\T5/lmr/m/n/10 Outstanding track-
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+[39]
+Overfull \hbox (16.98349pt too wide) in paragraph at lines 892--892
+[]|\T5/lmr/m/n/10 ADDR_WIDTH| 
+ []
+
+
+Underfull \hbox (badness 5563) in paragraph at lines 894--894
+[]|\T5/lmr/m/n/10 Computation re-quest (1-cycle
+ []
+
+
+Overfull \hbox (16.98349pt too wide) in paragraph at lines 895--895
+[]|\T5/lmr/m/n/10 ADDR_WIDTH| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 897--897
+[]|\T5/lmr/m/n/10 ARSIZE/AWSIZE (=
+ []
+
+
+Underfull \hbox (badness 6047) in paragraph at lines 898--898
+[]|\T5/lmr/m/n/10 Result ready (1 cy-cle af-ter
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+[40]
+Overfull \hbox (8.65492pt too wide) detected at line 933
+[][][][] \OMS/lmsy/m/n/12 ^^T [] ^^B [] []
+ []
+
+[41]
+<../Chapter3/Images/fig3-9_4kb_flowchart.png, id=1476, 290.5254pt x 407.8437pt>
+
+File: ../Chapter3/Images/fig3-9_4kb_flowchart.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-9_4kb_flowchart.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-9_4kb_flowchart.png  used on i
+nput line 960.
+(pdftex.def)             Requested size: 364.19667pt x 511.30315pt.
+ [42 <../Chapter3/Images/fig3-9_4kb_flowchart.png (PNG copy)>]
+Overfull \hbox (6.97527pt too wide) in paragraph at lines 979--979
+[]|\T5/lmtt/m/n/10 addr[11:0]| 
+ []
+
+
+Overfull \hbox (1.72528pt too wide) in paragraph at lines 979--979
+[]|\T5/lmtt/m/n/10 bytes_rem| 
+ []
+
+
+Overfull \hbox (23.80043pt too wide) in paragraph at lines 980--980
+[]|\T5/lmr/m/n/10 min(2560,4096,64)=64| 
+ []
+
+
+Overfull \hbox (23.80043pt too wide) in paragraph at lines 981--981
+[]|\T5/lmr/m/n/10 min(2496,4032,64)=64| 
+ []
+
+
+Overfull \hbox (13.80043pt too wide) in paragraph at lines 982--982
+[]|\T5/lmr/m/n/10 min(2560,16,64)=16| 
+ []
+
+
+Overfull \hbox (23.80043pt too wide) in paragraph at lines 983--983
+[]|\T5/lmr/m/n/10 min(2544,4096,64)=64| 
+ []
+
+
+Overfull \hbox (13.80043pt too wide) in paragraph at lines 984--984
+[]|\T5/lmr/m/n/10 min(12,4080,64)=12| 
+ []
+
+
+Overfull \hbox (63.69797pt too wide) in paragraph at lines 991--1000
+\OT1/lmr/m/n/12 15$\T5/lmr/m/n/12 , cov-er-ing \T5/lmtt/m/n/12 0xFC0..0xFFF\T5/
+lmr/m/n/12 ); burst 2 starts at \T5/lmtt/m/n/12 0x00001000 \T5/lmr/m/n/12 past 
+the bound-ary with $[]\OT1/lmr/m/n/12 (192\OML/lmm/m/it/12 ; \OT1/lmr/m/n/12 40
+96\OML/lmm/m/it/12 ; \OT1/lmr/m/n/12 64) =
+ []
+
+<../Chapter3/Images/fig3-10_burst_split.png, id=1483, 318.9516pt x 128.6406pt>
+File: ../Chapter3/Images/fig3-10_burst_split.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-10_burst_split.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-10_burst_split.png  used on in
+put line 1003.
+(pdftex.def)             Requested size: 409.71692pt x 165.25415pt.
+
+Overfull \hbox (8.26045pt too wide) in paragraph at lines 1010--1017
+\T5/lmr/m/n/12 The one-cycle la-tency is han-dled nat-u-rally by the FSM: \T5/l
+mtt/m/n/12 ST_PREP_ADDR \T5/lmr/m/n/12 waits for \T5/lmtt/m/n/12 prep_valid
+ []
+
+[43 <../Chapter3/Images/fig3-10_burst_split.png (PNG copy)>] [44]
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+
+Overfull \hbox (23.07115pt too wide) in paragraph at lines 1122--1128
+\T5/lmr/m/n/12 to-tal slot width is $[]$
+ []
+
+[45] [46]
+<../Chapter3/Images/fig3-11_fifo_arch.png, id=1504, 559.1289pt x 217.0509pt>
+File: ../Chapter3/Images/fig3-11_fifo_arch.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-11_fifo_arch.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-11_fifo_arch.png  used on inpu
+t line 1153.
+(pdftex.def)             Requested size: 446.13727pt x 173.18721pt.
+
+Overfull \hbox (5.93791pt too wide) in paragraph at lines 1160--1168
+\T5/lmr/m/n/12 A push oc-curs when \T5/lmtt/m/n/12 s_axis_tvalid && s_axis_trea
+dy\T5/lmr/m/n/12 ; the FIFO as-serts \T5/lmtt/m/n/12 s_axis_tready
+ []
+
+[47 <../Chapter3/Images/fig3-11_fifo_arch.png (PNG copy)>]
+Overfull \hbox (51.53137pt too wide) in paragraph at lines 1190--1197
+\T5/lmtt/m/n/12 fifo_almost_full \T5/lmr/m/n/12 as-serts when oc-cu-pancy reach
+es \T5/lmtt/m/n/12 ALMOST_FULL_THRESH\T5/lmr/m/n/12 , and \T5/lmtt/m/n/12 fifo_
+almost_empty
+ []
+
+
+Overfull \hbox (13.7979pt too wide) in paragraph at lines 1200--1208
+\T5/lmr/m/n/12 set if the up-stream source presents \T5/lmtt/m/n/12 s_axis_tval
+id \T5/lmr/m/n/12 while the FIFO is full (i.e. \T5/lmtt/m/n/12 s_axis_tready
+ []
+
+
+Overfull \hbox (1.9789pt too wide) in paragraph at lines 1200--1208
+\T5/lmr/m/n/12 is low), and \T5/lmtt/m/n/12 sticky_underflow \T5/lmr/m/n/12 is 
+set if the down-stream con-sumer presents \T5/lmtt/m/n/12 m_axis_tready
+ []
+
+[48] [49]
+Overfull \hbox (5.44342pt too wide) in paragraph at lines 1282--1291
+\T5/lmr/m/n/12 then as-serts \T5/lmtt/m/n/12 i_valid \T5/lmr/m/n/12 to \T5/lmtt
+/m/n/12 addr_prep_4kb \T5/lmr/m/n/12 with \T5/lmtt/m/n/12 i_addr=0x10000000 \T5
+/lmr/m/n/12 and \T5/lmtt/m/n/12 i_bytes_rem=2560\T5/lmr/m/n/12 ;
+ []
+
+[50]
+Overfull \hbox (8.60712pt too wide) in paragraph at lines 1317--1325
+\T5/lmtt/m/n/12 m_axis_tlast=1\T5/lmr/m/n/12 ; in \T5/lmtt/m/n/12 ST_UPDATE_LIN
+E \T5/lmr/m/n/12 with $[] \OT1/lmr/m/n/12 = 0$ \T5/lmr/m/n/12 and cir-cu-lar mo
+de off, \T5/lmtt/m/n/12 stat_ioc
+ []
+
+<../Chapter3/Images/fig3-12_mm2s_flow.png, id=1535, 521.3076pt x 185.493pt>
+File: ../Chapter3/Images/fig3-12_mm2s_flow.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-12_mm2s_flow.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-12_mm2s_flow.png  used on inpu
+t line 1328.
+(pdftex.def)             Requested size: 432.48051pt x 153.8912pt.
+[51 <../Chapter3/Images/fig3-12_mm2s_flow.png (PNG copy)>]
+Overfull \hbox (0.12521pt too wide) in paragraph at lines 1368--1376
+\T5/lmr/m/n/12 On the ris-ing edge of \T5/lmtt/m/n/12 run \T5/lmr/m/n/12 the en
+-gine en-ters \T5/lmtt/m/n/12 ST_PREP_ADDR \T5/lmr/m/n/12 with $[] \OT1/lmr/m/n
+/12 = [] =
+ []
+
+
+Overfull \hbox (89.29706pt too wide) in paragraph at lines 1385--1396
+\T5/lmr/m/n/12 In \T5/lmtt/m/n/12 ST_ISSUE_ADDR \T5/lmr/m/n/12 the en-gine driv
+es \T5/lmtt/m/n/12 m_axi_awaddr=0x20000000\T5/lmr/m/n/12 , \T5/lmtt/m/n/12 m_ax
+i_awlen=15\T5/lmr/m/n/12 , \T5/lmtt/m/n/12 m_axi_awsize=3'b010\T5/lmr/m/n/12 ,
+ []
+
+
+Overfull \hbox (0.65611pt too wide) in paragraph at lines 1385--1396
+\T5/lmr/m/n/12 pletes, and con-cur-rently DDR re-turns the B re-sponse (OKAY), 
+bring-ing \T5/lmtt/m/n/12 outstanding_cnt
+ []
+
+
+Overfull \hbox (6.17874pt too wide) in paragraph at lines 1399--1407
+\T5/lmtt/m/n/12 cfg_stride \T5/lmr/m/n/12 (to \T5/lmtt/m/n/12 0x20001000\T5/lmr
+/m/n/12 ), reloads \T5/lmtt/m/n/12 line_bytes_rem \T5/lmr/m/n/12 to 2560 and de
+cre-ments \T5/lmtt/m/n/12 lines_rem\T5/lmr/m/n/12 .
+ []
+
+[52]
+Overfull \hbox (69.44098pt too wide) in paragraph at lines 1410--1417
+\T5/lmtt/m/n/12 ST_WRITE_DATA \T5/lmr/m/n/12 the en-gine checks $[] \OT1/lmr/m/
+n/12 = [] \OMS/lmsy/m/n/12 ^ []$\T5/lmr/m/n/12 ;
+ []
+
+<../Chapter3/Images/fig3-13_s2mm_flow.png, id=1551, 429.7656pt x 212.9556pt>
+File: ../Chapter3/Images/fig3-13_s2mm_flow.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-13_s2mm_flow.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-13_s2mm_flow.png  used on inpu
+t line 1420.
+(pdftex.def)             Requested size: 432.48051pt x 214.30682pt.
+
+Overfull \hbox (26.83646pt too wide) in paragraph at lines 1429--1441
+\T5/lmr/m/n/12 flop and re-times it through a three-stage chain, re-con-struct-
+ing the pulse as $[] \OT1/lmr/m/n/12 =
+ []
+
+
+Overfull \hbox (35.27821pt too wide) in paragraph at lines 1429--1441
+[] \OMS/lmsy/m/n/12 ^^H []$ \T5/lmr/m/n/12 af-ter about three cy-cles. (3) \T5/
+lmtt/m/n/12 dmac_csr \T5/lmr/m/n/12 sets the sticky W1C bit \T5/lmtt/m/n/12 MM2
+S_DMASR[12]\T5/lmr/m/n/12 .
+ []
+
+
+Overfull \hbox (2.37297pt too wide) in paragraph at lines 1429--1441
+\T5/lmr/m/n/12 (4) The IRQ logic com-putes $[] \OT1/lmr/m/n/12 = [] \OMS/lmsy/m
+/n/12 ^ []$\T5/lmr/m/n/12 . (5) The
+ []
+
+[53 <../Chapter3/Images/fig3-13_s2mm_flow.png (PNG copy)>]
+<../Chapter3/Images/fig3-14_irq_flow.png, id=1559, 630.1944pt x 101.6598pt>
+File: ../Chapter3/Images/fig3-14_irq_flow.png Graphic file (type png)
+<use ../Chapter3/Images/fig3-14_irq_flow.png>
+Package pdftex.def Info: ../Chapter3/Images/fig3-14_irq_flow.png  used on input
+ line 1464.
+(pdftex.def)             Requested size: 446.13727pt x 71.96799pt.
+
+Overfull \hbox (25.03526pt too wide) in paragraph at lines 1471--1480
+\T5/lmtt/m/n/12 awaddr=0x08 \T5/lmr/m/n/12 (MM2S_SA) with \T5/lmtt/m/n/12 wdata
+\T5/lmr/m/n/12 ; \T5/lmtt/m/n/12 aw_received \T5/lmr/m/n/12 and \T5/lmtt/m/n/12
+ w_received \T5/lmr/m/n/12 pro-duce \T5/lmtt/m/n/12 slv_reg_wren\T5/lmr/m/n/12 
+.
+ []
+
+[54 <../Chapter3/Images/fig3-14_irq_flow.png (PNG copy)>]
+Overfull \hbox (6.14044pt too wide) in paragraph at lines 1520--1520
+[]|\T5/lmr/m/n/10 mm2s/s2mm_engine| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1520--1520
+[]|\T5/lmr/m/n/10 Source/destination ad-
+ []
+
+
+Overfull \hbox (18.76048pt too wide) in paragraph at lines 1521--1521
+[]|\T5/lmtt/m/n/10 cfg_hsize/vsize/stride| 
+ []
+
+
+Overfull \hbox (6.14044pt too wide) in paragraph at lines 1521--1521
+[]|\T5/lmr/m/n/10 mm2s/s2mm_engine| 
+ []
+
+
+Overfull \hbox (6.14044pt too wide) in paragraph at lines 1522--1522
+[]|\T5/lmr/m/n/10 mm2s/s2mm_engine| 
+ []
+
+
+Overfull \hbox (17.52138pt too wide) in paragraph at lines 1523--1523
+[]|\T5/lmr/m/n/10 mm2s/s2mm_engine| 
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1523--1523
+[]|\T5/lmr/m/n/10 dmac_csr (via
+ []
+
+
+Overfull \hbox (17.52138pt too wide) in paragraph at lines 1524--1524
+[]|\T5/lmr/m/n/10 mm2s/s2mm_engine| 
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+) (../Chapter4/Report_Structure/Chapter4.tex [55] [56]
+Chapter 4.
+[57
+
+]
+Underfull \hbox (badness 10000) in paragraph at lines 74--74
+[]|\T5/lmtt/m/n/10 axi_lite_write \T5/lmr/m/n/10 /
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 77--77
+[]|\T5/lmr/m/n/10 Drives/receives AXI4-
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+<../Chapter4/Images/fig4-1_tb_architecture.png, id=1582, 1972.36874pt x 1189.44
+376pt>
+File: ../Chapter4/Images/fig4-1_tb_architecture.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-1_tb_architecture.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-1_tb_architecture.png  used on
+ input line 84.
+(pdftex.def)             Requested size: 409.71692pt x 247.06815pt.
+
+Underfull \hbox (badness 10000) in paragraph at lines 98--98
+[]|\T5/lmr/m/n/10 AW/W/B and AR/R
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 98--98
+[]|\T5/lmr/m/n/10 CSR TC1--TC5;
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 99--99
+[]|\T5/lmr/m/n/10 AXI4-Full
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 99--99
+[]|\T5/lmr/m/n/10 AR valid/ready,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 99--99
+\T5/lmtt/m/n/10 arlen\T5/lmr/m/n/10 /\T5/lmtt/m/n/10 arsize\T5/lmr/m/n/10 /\T5/
+lmtt/m/n/10 arburst\T5/lmr/m/n/10 ;
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 99--99
+\T5/lmr/m/n/10 R valid/ready, \T5/lmtt/m/n/10 rlast\T5/lmr/m/n/10 ,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
+[]|\T5/lmr/m/n/10 AXI4-Full
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
+[]|\T5/lmr/m/n/10 AW valid/ready; W
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 100--100
+\T5/lmr/m/n/10 valid/ready, \T5/lmtt/m/n/10 wlast\T5/lmr/m/n/10 ; B
+ []
+
+
+Underfull \hbox (badness 7981) in paragraph at lines 100--100
+\T5/lmr/m/n/10 valid/ready, \T5/lmtt/m/n/10 bresp\T5/lmr/m/n/10 ; out-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 101--101
+[]|\T5/lmr/m/n/10 AXI4-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 101--101
+[]|\T5/lmtt/m/n/10 tvalid\T5/lmr/m/n/10 /\T5/lmtt/m/n/10 tready \T5/lmr/m/n/10 
+back-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 101--101
+[]|\T5/lmr/m/n/10 FIFO TC5;
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
+[]|\T5/lmr/m/n/10 AXI4-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 102--102
+\T5/lmr/m/n/10 Stream
+ []
+
+
+Underfull \hbox (badness 3417) in paragraph at lines 102--102
+\T5/lmr/m/n/10 tec-tion; \T5/lmtt/m/n/10 lenerr \T5/lmr/m/n/10 on early
+ []
+
+
+Underfull \hbox (badness 3601) in paragraph at lines 102--102
+[]|\T5/lmr/m/n/10 FIFO TC4--TC5;
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 58
+ []
+
+[58]
+Overfull \hbox (60.81026pt too wide) in paragraph at lines 121--126
+[]\T5/lmr/bx/n/12 AXI4-Lite tasks. \T5/lmr/m/n/12 Ev-ery test-bench de-clares t
+he same pair of tasks: \T5/lmtt/m/n/12 axi_lite_write(addr,data)
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 59
+ []
+
+[59 <../Chapter4/Images/fig4-1_tb_architecture.png (PNG copy)>]
+Underfull \hbox (badness 10000) in paragraph at lines 163--163
+[]|\T5/lmr/m/n/10 512 (must be $\OML/lmm/m/it/10 >$
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+
+Overfull \hbox (40.53935pt too wide) in paragraph at lines 172--179
+\T5/lmr/m/n/12 The con-straint \T5/lmtt/m/n/12 FIFO_DEPTH > MAX_BURST \T5/lmr/m
+/n/12 is manda-tory: the S2MM en-gine waits in \T5/lmtt/m/n/12 ST_WAIT_FIFO
+ []
+
+
+Overfull \hbox (32.98584pt too wide) in paragraph at lines 186--192
+\T5/lmr/m/n/12 dently of the DMA en-gines. It de-fines tasks \T5/lmtt/m/n/12 pu
+sh\T5/lmr/m/n/12 /\T5/lmtt/m/n/12 pop \T5/lmr/m/n/12 for sin-gle beats, \T5/lmt
+t/m/n/12 burst_write\T5/lmr/m/n/12 /\T5/lmtt/m/n/12 burst_read
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 60
+ []
+
+[60]
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 61
+ []
+
+[61]
+<../Chapter4/Images/fig4-2_fifo_tlast.png, id=1617, 1445.4pt x 775.39688pt>
+File: ../Chapter4/Images/fig4-2_fifo_tlast.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-2_fifo_tlast.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-2_fifo_tlast.png  used on inpu
+t line 252.
+(pdftex.def)             Requested size: 409.71692pt x 219.79541pt.
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 62
+ []
+
+[62]
+<../Chapter4/Images/fig4-3_fifo_backpressure.png, id=1623, 1445.4pt x 775.39688
+pt>
+File: ../Chapter4/Images/fig4-3_fifo_backpressure.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-3_fifo_backpressure.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-3_fifo_backpressure.png  used 
+on input line 270.
+(pdftex.def)             Requested size: 409.71692pt x 219.79541pt.
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 63
+ []
+
+[63 <../Chapter4/Images/fig4-2_fifo_tlast.png> <../Chapter4/Images/fig4-3_fifo_
+backpressure.png>]
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 64
+ []
+
+[64]
+Underfull \hbox (badness 10000) in paragraph at lines 350--350
+[]|\T5/lmr/m/n/10 read-back match for
+ []
+
+
+Underfull \hbox (badness 1852) in paragraph at lines 353--353
+[]|\T5/lmr/m/n/10 S2MM DE-CERR + LENERR,
+ []
+
+
+Underfull \hbox (badness 4156) in paragraph at lines 354--354
+[]|\T5/lmtt/m/n/10 BRESP=SLVERR\T5/lmr/m/n/10 ; reg-is-ter data un-
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 65
+ []
+
+[65]
+<../Chapter4/Images/fig4-4_csr_cdc.png, id=1649, 1445.4pt x 774.64406pt>
+File: ../Chapter4/Images/fig4-4_csr_cdc.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-4_csr_cdc.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-4_csr_cdc.png  used on input l
+ine 391.
+(pdftex.def)             Requested size: 409.71692pt x 219.58202pt.
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 66
+ []
+
+[66 <../Chapter4/Images/fig4-4_csr_cdc.png>]
+Overfull \hbox (44.5375pt too wide) in paragraph at lines 408--416
+\T5/lmr/m/n/12 qualified W1C clears a sta-tus bit above byte 0. \T5/lmr/bx/n/12
+ Con-fig-u-ra-tion. \T5/lmr/m/n/12 Write \T5/lmtt/m/n/12 S2MM_DMACR\T5/lmr/m/n/
+12 =\T5/lmtt/m/n/12 0x0000_4001\T5/lmr/m/n/12 ;
+ []
+
+<../Chapter4/Images/fig4-5_csr_slverr.png, id=1656, 1445.4pt x 770.88pt>
+File: ../Chapter4/Images/fig4-5_csr_slverr.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-5_csr_slverr.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-5_csr_slverr.png  used on inpu
+t line 430.
+(pdftex.def)             Requested size: 409.71692pt x 218.51505pt.
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 67
+ []
+
+[67]
+Underfull \hbox (badness 10000) in paragraph at lines 472--472
+[]|\T5/lmr/m/n/10 Normal 2D
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 472--472
+[]|\T5/lmr/m/n/10 hsize=64B, vsize=4,
+ []
+
+
+Underfull \hbox (badness 1052) in paragraph at lines 473--473
+[]|\T5/lmtt/m/n/10 stat_lenerr \T5/lmr/m/n/10 within 2000
+ []
+
+
+Underfull \hbox (badness 1184) in paragraph at lines 474--474
+[]|\T5/lmr/m/n/10 hsize=64B, vsize=1, in-
+ []
+
+
+Underfull \hbox (badness 1052) in paragraph at lines 474--474
+[]|\T5/lmtt/m/n/10 stat_decerr \T5/lmr/m/n/10 within 2000
+ []
+
+
+Underfull \hbox (badness 2020) in paragraph at lines 476--476
+[]|\T5/lmr/m/n/10 hsize=64B, vsize=8, 10
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 476--476
+[]|\T5/lmtt/m/n/10 stat_halted &&
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 476--476
+\T5/lmtt/m/n/10 stat_idle \T5/lmr/m/n/10 in 20 cy-
+ []
+
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+
+Overfull \hbox (52.89404pt too wide) in paragraph at lines 482--492
+\T5/lmr/m/n/12 The en-gine tra-verses \T5/lmtt/m/n/12 ST_IDLE$\OMS/lmsy/m/n/12 
+!$\T5/lmtt/m/n/12 ST_PREP_ADDR $\OMS/lmsy/m/n/12 !$\T5/lmtt/m/n/12 ST_WAIT_FIFO
+$\OMS/lmsy/m/n/12 !$\T5/lmtt/m/n/12 ST_ISSUE_ADDR$\OMS/lmsy/m/n/12 !$\T5/lmtt/m
+/n/12 ST_WRITE_DATA
+ []
+
+<../Chapter4/Images/fig4-6_s2mm_fsm.png, id=1663, 1445.4pt x 779.91376pt>
+File: ../Chapter4/Images/fig4-6_s2mm_fsm.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-6_s2mm_fsm.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-6_s2mm_fsm.png  used on input 
+line 496.
+(pdftex.def)             Requested size: 409.71692pt x 221.07578pt.
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 68
+ []
+
+[68 <../Chapter4/Images/fig4-5_csr_slverr.png>]
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 69
+ []
+
+[69 <../Chapter4/Images/fig4-6_s2mm_fsm.png>]
+<../Chapter4/Images/fig4-7_s2mm_circular.png, id=1675, 1445.4pt x 779.16093pt>
+File: ../Chapter4/Images/fig4-7_s2mm_circular.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-7_s2mm_circular.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-7_s2mm_circular.png  used on i
+nput line 538.
+(pdftex.def)             Requested size: 409.71692pt x 220.86238pt.
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 70
+ []
+
+[70 <../Chapter4/Images/fig4-7_s2mm_circular.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 605--605
+[]|\T5/lmr/m/n/10 hsize=64B, vsize=4,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 605--605
+[]|\T5/lmr/m/n/10 64 beats in or-der; 1
+ []
+
+
+Underfull \hbox (badness 1184) in paragraph at lines 606--606
+[]|\T5/lmr/m/n/10 hsize=64B, vsize=1, in-
+ []
+
+
+Underfull \hbox (badness 1184) in paragraph at lines 607--607
+[]|\T5/lmr/m/n/10 hsize=64B, vsize=1, in-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 609--609
+[]|\T5/lmtt/m/n/10 stat_halted &&
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 610--610
+[]|\T5/lmr/m/n/10 SA=\T5/lmtt/m/n/10 0x1000_0FF0\T5/lmr/m/n/10 ,
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 71
+ []
+
+[71]
+Overfull \hbox (69.42802pt too wide) in paragraph at lines 616--630
+\T5/lmtt/m/n/12 burst_beats_left=1 \T5/lmr/m/n/12 co-in-cides with the last bea
+t of the fi-nal line (\T5/lmtt/m/n/12 line_bytes_rem$\OMS/lmsy/m/n/12 ^^T$\T5/l
+mtt/m/n/12 BYTES_PER_BEAT
+ []
+
+<../Chapter4/Images/fig4-8_mm2s_fsm.png, id=1701, 1445.4pt x 813.0375pt>
+File: ../Chapter4/Images/fig4-8_mm2s_fsm.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-8_mm2s_fsm.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-8_mm2s_fsm.png  used on input 
+line 634.
+(pdftex.def)             Requested size: 409.71692pt x 230.46509pt.
+<../Chapter4/Images/fig4-9_mm2s_stride.png, id=1702, 1445.4pt x 779.16093pt>
+File: ../Chapter4/Images/fig4-9_mm2s_stride.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-9_mm2s_stride.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-9_mm2s_stride.png  used on inp
+ut line 643.
+(pdftex.def)             Requested size: 409.71692pt x 220.86238pt.
+
+Overfull \hbox (1.81027pt too wide) in paragraph at lines 660--667
+\T5/lmr/m/n/12 (SLVERR). \T5/lmr/bx/n/12 Stim-u-lus. \T5/lmr/m/n/12 All read re
+-sponses carry SLVERR. \T5/lmr/bx/n/12 Pass con-di-tion. \T5/lmtt/m/n/12 stat_s
+lverr
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 72
+ []
+
+[72]
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 73
+ []
+
+[73 <../Chapter4/Images/fig4-8_mm2s_fsm.png> <../Chapter4/Images/fig4-9_mm2s_st
+ride.png>]
+Overfull \hbox (63.07495pt too wide) in paragraph at lines 689--704
+\T5/lmr/m/n/12 4KB ad-dress bound-ary, as re-quired by the AXI4 spec-i-fi-ca-ti
+on. \T5/lmr/bx/n/12 Con-fig-u-ra-tion. \T5/lmtt/m/n/12 cfg_sa\T5/lmr/m/n/12 =\T
+5/lmtt/m/n/12 0x1000_0FF0
+ []
+
+
+Overfull \hbox (127.12427pt too wide) in paragraph at lines 689--704
+\T5/lmr/m/n/12 read-slave model: if any ac-cepted AR trans-ac-tion sat-is-fies 
+\T5/lmtt/m/n/12 araddr[31:12]$\OMS/lmsy/m/n/12 6\OT1/lmr/m/n/12 =$\T5/lmtt/m/n/
+12 (araddr+(arlen+1)$\OMS/lmsy/m/n/12 ^^B$\T5/lmtt/m/n/12 4$\OMS/lmsy/m/n/12 ^^
+@$\T5/lmtt/m/n/12 1)[31:12]\T5/lmr/m/n/12 ,
+ []
+
+<../Chapter4/Images/fig4-15_4kb_boundary.png, id=1714, 1445.4pt x 775.39688pt>
+File: ../Chapter4/Images/fig4-15_4kb_boundary.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-15_4kb_boundary.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-15_4kb_boundary.png  used on i
+nput line 708.
+(pdftex.def)             Requested size: 409.71692pt x 219.79541pt.
+
+Underfull \hbox (badness 1152) in paragraph at lines 711--711
+[]\T5/lmr/m/n/12 Figure 4.10: []MM2S TC6 --- two AR bursts split at the 4KB pag
+e bound-ary:
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 74
+ []
+
+[74]
+Underfull \hbox (badness 10000) in paragraph at lines 735--735
+[]|\T5/lmr/m/n/10 R beats $\OMS/lmsy/m/n/10 !$ \T5/lmr/m/n/10 stream FIFO
+ []
+
+
+Overfull \hbox (17.36647pt too wide) in paragraph at lines 743--743
+[]\T5/lmr/bx/n/17.28 INTEGRATION VER-I-FI-CA-TION OF TOP MOD-
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 75
+ []
+
+[75 <../Chapter4/Images/fig4-15_4kb_boundary.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 779--779
+[]|\T5/lmr/m/n/10 Basic con-tigu-ous
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 779--779
+[]|\T5/lmr/m/n/10 4 lines $\OMS/lmsy/m/n/10 ^^B$ \T5/lmr/m/n/10 4 words,
+ []
+
+
+Overfull \hbox (13.00232pt too wide) in paragraph at lines 779--779
+[]|\T5/lmtt/m/n/10 verify_mem(0x800,0,16)\T5/lmr/m/n/10 ;
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 780--780
+[]|\T5/lmr/m/n/10 Non-contiguous
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 780--780
+[]|\T5/lmr/m/n/10 3 lines $\OMS/lmsy/m/n/10 ^^B$ \T5/lmr/m/n/10 2 words,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 781--781
+[]|\T5/lmr/m/n/10 1 line $\OMS/lmsy/m/n/10 ^^B$ \T5/lmr/m/n/10 16 words
+ []
+
+
+Overfull \hbox (31.2245pt too wide) in paragraph at lines 781--781
+[]|\T5/lmtt/m/n/10 verify_mem(0x1000,0x40,16)| 
+ []
+
+
+Underfull \hbox (badness 4060) in paragraph at lines 782--782
+[]|\T5/lmr/m/n/10 post-restart data cor-
+ []
+
+
+Overfull \hbox (36.79785pt too wide) in paragraph at lines 788--796
+\T5/lmr/bx/n/12 Objective. \T5/lmr/m/n/12 Ver-ify a com-plete con-tigu-ous 2D f
+rame through the en-tire MM2S$\OMS/lmsy/m/n/12 !$\T5/lmr/m/n/12 loopback$\OMS/l
+msy/m/n/12 !$\T5/lmr/m/n/12 S2MM
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 76
+ []
+
+[76]
+<../Chapter4/Images/fig4-10_top_e2e.png, id=1739, 1445.4pt x 779.91376pt>
+File: ../Chapter4/Images/fig4-10_top_e2e.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-10_top_e2e.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-10_top_e2e.png  used on input 
+line 800.
+(pdftex.def)             Requested size: 409.71692pt x 221.07578pt.
+<../Chapter4/Images/fig4-11_top_stride.png, id=1741, 1445.4pt x 779.16093pt>
+File: ../Chapter4/Images/fig4-11_top_stride.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-11_top_stride.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-11_top_stride.png  used on inp
+ut line 819.
+(pdftex.def)             Requested size: 409.71692pt x 220.86238pt.
+
+Overfull \hbox (8.82237pt too wide) in paragraph at lines 826--831
+\T5/lmr/bx/n/12 Objective. \T5/lmr/m/n/12 Ver-ify the de-gen-er-ate single-line
+ frame where the en-gine skips \T5/lmtt/m/n/12 ST_UPDATE_LINE\T5/lmr/m/n/12 .
+ []
+
+
+Overfull \hbox (65.04466pt too wide) in paragraph at lines 826--831
+\T5/lmr/m/n/12 gle con-tigu-ous 64-byte line is trans-ferred end-to-end. \T5/lm
+r/bx/n/12 Pass con-di-tion. \T5/lmtt/m/n/12 verify_mem(0x1000,0x40,16)
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 77
+ []
+
+[77 <../Chapter4/Images/fig4-10_top_e2e.png>]
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 78
+ []
+
+[78 <../Chapter4/Images/fig4-11_top_stride.png>]
+Overfull \hbox (35.4044pt too wide) in paragraph at lines 880--887
+[]\T5/lmr/m/n/12 The num-bers be-low are mea-sured on the com-plete val-i-da-ti
+on sys-tem (\T5/lmtt/m/n/12 design_bram_wrapper\T5/lmr/m/n/12 ):
+ []
+
+
+Underfull \hbox (badness 7451) in paragraph at lines 895--895
+[]\T5/lmr/m/n/12 Table 4.11: []Post-route re-source util-i-sa-tion (de-sign_bra
+m val-i-da-tion sys-tem,
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 929--929
+[]|\T5/lmtt/m/n/10 addr_prep_4kb \T5/lmr/m/n/10 burst-
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 79
+ []
+
+[79]
+<../Chapter4/Images/fig4-12_util.png, id=1760, 1445.4pt x 775.39688pt>
+File: ../Chapter4/Images/fig4-12_util.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-12_util.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-12_util.png  used on input lin
+e 946.
+(pdftex.def)             Requested size: 409.71692pt x 219.79541pt.
+<../Chapter4/Images/fig4-13_timing.png, id=1761, 1445.4pt x 776.9025pt>
+File: ../Chapter4/Images/fig4-13_timing.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-13_timing.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-13_timing.png  used on input l
+ine 954.
+(pdftex.def)             Requested size: 409.71692pt x 220.2222pt.
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 80
+ []
+
+[80 <../Chapter4/Images/fig4-12_util.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 989--989
+[]|\T5/lmr/bx/n/10 Required
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 989--989
+[]|\T5/lmr/bx/n/10 Available
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 990--990
+[]|\T5/lmr/m/n/10 1080p@30fps, BGRA
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 991--991
+[]|\T5/lmr/m/n/10 1080p@60fps, BGRA
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 992--992
+[]|\T5/lmr/m/n/10 4K UHD@30fps, BGRA
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 81
+ []
+
+[81 <../Chapter4/Images/fig4-13_timing.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 1024--1024
+[]|\T5/lmr/m/n/10 Yes (HSIZE/
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1024--1024
+[]|\T5/lmr/m/n/10 Yes (HSIZE/
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1025--1025
+[]|\T5/lmr/m/n/10 2 (MM2S +
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1025--1025
+[]|\T5/lmr/m/n/10 2 (MM2S +
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1025--1025
+[]|\T5/lmr/m/n/10 2 (MM2S +
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1026--1026
+[]|\T5/lmr/m/n/10 No (register-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1026--1026
+[]|\T5/lmr/m/n/10 No (register-
+ []
+
+
+Overfull \hbox (4.292pt too wide) in paragraph at lines 1029--1029
+\T5/lmr/m/n/10 SLVERR/LENERR
+ []
+
+
+Underfull \hbox (badness 1033) in paragraph at lines 1029--1029
+[]|\T5/lmr/m/n/10 Frame count, de-
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 1031--1031
+[]|\T5/lmr/m/n/10 Open Ver-ilog
+ []
+
+
+Underfull \hbox (badness 1424) in paragraph at lines 1031--1031
+\T5/lmr/m/n/10 (IEEE 1364-2005)
+ []
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 82
+ []
+
+[82]
+
+LaTeX Warning: `!h' float specifier changed to `!ht'.
+
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 83
+ []
+
+[83]
+Underfull \hbox (badness 1910) in paragraph at lines 1139--1139
+[]|\T5/lmr/bx/n/10 Connected to (PL de-
+ []
+
+<../Chapter4/Images/fig4-14_ipi.png, id=1802, 1445.4pt x 778.40813pt>
+File: ../Chapter4/Images/fig4-14_ipi.png Graphic file (type png)
+<use ../Chapter4/Images/fig4-14_ipi.png>
+Package pdftex.def Info: ../Chapter4/Images/fig4-14_ipi.png  used on input line
+ 1156.
+(pdftex.def)             Requested size: 409.71692pt x 220.64899pt.
+
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 84
+ []
+
+[84]) (../Chapter5/Report_Structure/Chapter5.tex
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 85
+ []
+
+[85 <../Chapter4/Images/fig4-14_ipi.png>]
+Overfull \hbox (151.4705pt too wide) has occurred while \output is active
+\T5/lmr/m/sl/12 CHAPTER 4.  FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF 
+THE DMA CONTROLLER \T5/lmr/m/n/12 86
+ []
+
+[86]
+Chapter 5.
+
+Overfull \hbox (27.13924pt too wide) in paragraph at lines 22--33
+\T5/lmr/m/n/12 interrupt-on-completion, write-1-to-clear sta-tus and er-ror fla
+gs (\T5/lmtt/m/n/12 DECERR\T5/lmr/m/n/12 /\T5/lmtt/m/n/12 SLVERR\T5/lmr/m/n/12 
+/\T5/lmtt/m/n/12 LENERR\T5/lmr/m/n/12 ),
+ []
+
+[87
+
+]
+Overfull \hbox (2.3519pt too wide) in paragraph at lines 65--70
+\T5/lmr/m/n/12 The de-liv-ered con-troller is de-lib-er-ately scoped (Sec-tion 
+[]1.4[]): it im-ple-ments sim-ple (register-
+ []
+
+
+Overfull \hbox (6.95247pt too wide) in paragraph at lines 76--79
+[]\T5/lmr/bx/n/12 Multi-clock op-er-a-tion. \T5/lmr/m/n/12 The clock-domain-cro
+ssing in-fras-truc-ture is al-ready present
+ []
+
+[88]) (main.bbl [89]) [90
+
+]
+\openout2 = `chapters/appendix.aux'.
+
+
+No file chapters/appendix.tex.
+(main.aux (chapters/frontmatter.aux) (chapters/appendix.aux))
+ ***********
+LaTeX2e <2025-11-01>
+L3 programming layer <2025-12-24>
+ ***********
+
+
+LaTeX Warning: There were undefined references.
+
+Package rerunfilecheck Info: File `main.out' has not changed.
+(rerunfilecheck)             Checksum: 488675BF2F673952FD7DC10BDB1C0A54;32477.
+ ) 
+Here is how much of TeX's memory you used:
+ 15155 strings out of 467871
+ 233771 string characters out of 5428443
+ 749967 words of memory out of 5000000
+ 43198 multiletter control sequences out of 15000+600000
+ 769711 words of font info for 107 fonts, out of 8000000 for 9000
+ 1141 hyphenation exceptions out of 8191
+ 90i,15n,93p,788b,2066s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<C:/Program Files/MiKTeX/fonts/type1/public/lm/lmbx10.pfb><C:/Program Files/M
+iKTeX/fonts/type1/public/lm/lmbx12.pfb><C:/Program Files/MiKTeX/fonts/type1/pub
+lic/lm/lmmi10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmmi12.pfb><C:
+/Program Files/MiKTeX/fonts/type1/public/lm/lmr10.pfb><C:/Program Files/MiKTeX/
+fonts/type1/public/lm/lmr12.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/
+lmr7.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmr8.pfb><C:/Program Fi
+les/MiKTeX/fonts/type1/public/lm/lmri10.pfb><C:/Program Files/MiKTeX/fonts/type
+1/public/lm/lmri12.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmro12.pf
+b><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Program Files/M
+iKTeX/fonts/type1/public/lm/lmsy8.pfb><C:/Program Files/MiKTeX/fonts/type1/publ
+ic/lm/lmtk10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmtt10.pfb><C:/
+Program Files/MiKTeX/fonts/type1/public/lm/lmtt12.pfb><C:/Program Files/MiKTeX/
+fonts/type1/public/lm/lmtt8.pfb>
+Output written on main.pdf (111 pages, 4405085 bytes).
+PDF statistics:
+ 2050 PDF objects out of 2073 (max. 8388607)
+ 542 named destinations out of 1000 (max. 500000)
+ 1483 words of extra memory for PDF output out of 10000 (max. 10000000)
+

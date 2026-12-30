@@ -23,8 +23,9 @@ module tb_axi_dmac_top;
     // -------------------------------------------------------------------------
     localparam ADDR_WIDTH = 32;
     localparam DATA_WIDTH = 32;
-    localparam MAX_BURST  = 16;
-    localparam FIFO_DEPTH = 64;
+    localparam MAX_BURST       = 256;
+    localparam FIFO_DEPTH      = 512;
+    localparam FIFO_ADDR_WIDTH = 9;
     localparam MEM_WORDS  = 8192;   // large enough for all addresses used
 
     localparam CLK_HALF   = 5;      // 10 ns clock period
@@ -125,8 +126,9 @@ module tb_axi_dmac_top;
     axi_dmac_top #(
         .ADDR_WIDTH (ADDR_WIDTH),
         .DATA_WIDTH (DATA_WIDTH),
-        .MAX_BURST  (MAX_BURST),
-        .FIFO_DEPTH (FIFO_DEPTH)
+        .MAX_BURST       (MAX_BURST),
+        .FIFO_DEPTH      (FIFO_DEPTH),
+        .FIFO_ADDR_WIDTH (FIFO_ADDR_WIDTH)
     ) dut (
         .clk  (clk),
         .rst_n(rst_n),
@@ -198,7 +200,6 @@ module tb_axi_dmac_top;
     //   - accepts one AR burst at a time
     //   - returns data from src_mem[], advancing address correctly each beat
     // =========================================================================
-    reg [ADDR_WIDTH-1:0] mm2s_araddr_q;
     reg [7:0]            mm2s_rem;
     reg                  mm2s_active;
     reg                  mm2s_rvalid_r;
@@ -279,10 +280,8 @@ module tb_axi_dmac_top;
     //   - does NOT accept a new AW until B has been acknowledged (no overlap)
     //   - wready driven ONLY here (single driver, no multi-driver conflict)
     // =========================================================================
-    reg [ADDR_WIDTH-1:0] s2mm_awaddr_q;
     reg [7:0]            s2mm_rem;
     reg                  s2mm_w_active;   // currently receiving W beats
-    reg                  s2mm_b_pending;  // waiting to send B response
     reg                  s2mm_awready_r;
     reg                  s2mm_wready_r;
     reg                  s2mm_bvalid_r;
@@ -300,7 +299,6 @@ module tb_axi_dmac_top;
             s2mm_wready_r  <= 1'b0;
             s2mm_bvalid_r  <= 1'b0;
             s2mm_w_active  <= 1'b0;
-            s2mm_b_pending <= 1'b0;
             s2mm_rem       <= 8'd0;
             s2mm_cur_addr  <= {ADDR_WIDTH{1'b0}};
         end else begin
@@ -349,7 +347,6 @@ module tb_axi_dmac_top;
                     s2mm_w_active  <= 1'b0;
                     s2mm_wready_r  <= 1'b0;
                     s2mm_bvalid_r  <= 1'b1;
-                    s2mm_b_pending <= 1'b1;
                 end else begin
                     s2mm_rem <= s2mm_rem - 1;
                 end
@@ -358,7 +355,6 @@ module tb_axi_dmac_top;
             // ------- B handshake (bready is always 1 from DUT side) -------
             if (s2mm_bvalid_r && m_axi_s2mm_bready) begin
                 s2mm_bvalid_r  <= 1'b0;
-                s2mm_b_pending <= 1'b0;
                 s2mm_awready_r <= 1'b1;   // now safe to accept next AW
             end
         end
@@ -780,11 +776,27 @@ module tb_axi_dmac_top;
     end
 
     // =========================================================================
-    // Simulation watchdog - abort after 1 ms to catch infinite loops
+    // Bus monitors — print every AR/AW/W(LAST)/TLAST handshake for debugging
+    // =========================================================================
+    always @(posedge clk) begin
+        if (m_axi_mm2s_arvalid && m_axi_mm2s_arready)
+            $display("[%0t] DBG AR: addr=0x%08h len=%0d", $time,
+                     m_axi_mm2s_araddr, m_axi_mm2s_arlen);
+        if (m_axi_s2mm_awvalid && m_axi_s2mm_awready)
+            $display("[%0t] DBG AW: addr=0x%08h len=%0d", $time,
+                     m_axi_s2mm_awaddr, m_axi_s2mm_awlen);
+        if (m_axi_s2mm_wvalid && m_axi_s2mm_wready && m_axi_s2mm_wlast)
+            $display("[%0t] DBG WLAST: data=0x%08h", $time, m_axi_s2mm_wdata);
+        if (s_axis_s2mm_tvalid && s_axis_s2mm_tready && s_axis_s2mm_tlast)
+            $display("[%0t] DBG TLAST on stream: data=0x%08h", $time, s_axis_s2mm_tdata);
+    end
+
+    // =========================================================================
+    // Simulation watchdog - abort after 10 ms to catch infinite loops
     // =========================================================================
     initial begin
-        #1_000_000;
-        $display("[%0t] WATCHDOG: simulation exceeded 1 ms", $time);
+        #10_000_000;
+        $display("[%0t] WATCHDOG: simulation exceeded 10 ms", $time);
         $fatal(1, "Watchdog timeout");
     end
 

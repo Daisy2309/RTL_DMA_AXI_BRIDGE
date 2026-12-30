@@ -2,29 +2,12 @@
 //////////////////////////////////////////////////////////////////////////////////
 // Company: 
 // Engineer: 
-// 
-// Create Date: 06/07/2026 03:45:28 PM
-// Design Name: 
-// Module Name: tb_dmac_csr
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
 
-//=============================================================================
 // Module: tb_dmac_csr
 // Description: Control and Status Register (CSR) block with AXI4-Lite slave
 //   interface. Implements the full register map for both MM2S and S2MM
 //   channels including interrupt management (W1C sticky bits).
-//
+
 // Register Map:
 //   0x00  MM2S_DMACR  - MM2S Control Register
 //   0x04  MM2S_DMASR  - MM2S Status Register
@@ -226,21 +209,27 @@ module tb_dmac_csr;
     endtask
 
     // Task Read - Giữ nguyên
+    // Drive AR on negedge so arvalid is stable before the CSR samples it at the
+    // posedge. arready is combinational, so driving arvalid at the posedge races
+    // with the CSR's sampling: while(!arready) exits immediately but the CSR may
+    // never have latched arvalid=1, so rvalid never comes (read hangs).
     task axi_read(input [31:0] addr, output [31:0] data);
         integer ar_to, r_to;
     begin
-        @ (posedge clk);
+        @(negedge clk);
         s_axi_araddr  = addr;
         s_axi_arvalid = 1'b1;
         s_axi_rready  = 1'b1;
 
         ar_to = 0;
+        @(posedge clk);
         while (!s_axi_arready) begin
             @(posedge clk);
             ar_to = ar_to + 1;
             if (ar_to > 1000)
                 $fatal(1, "[%0t] TIMEOUT: s_axi_arready stuck in axi_read", $time);
         end
+        @(negedge clk);
         s_axi_arvalid = 1'b0;
 
         r_to = 0;
@@ -251,8 +240,8 @@ module tb_dmac_csr;
                 $fatal(1, "[%0t] TIMEOUT: s_axi_rvalid stuck in axi_read", $time);
         end
         data = s_axi_rdata;
+        @(negedge clk);
         s_axi_rready  = 1'b0;
-        @ (posedge clk);
         $display("[%0t] [AXI READ]  Addr: 0x%h, Data: 0x%h", $time, addr, data);
     end
     endtask

@@ -1,0 +1,41 @@
+% =====================================================================
+%  Custom English title page (matches Thesis_DMA_Cover.pdf).
+%  Single source of truth: \input by both themeLatex/main.tex (full thesis)
+%  and ../ChapterN/Report_Structure/ChapterN_preview.tex (single-chapter preview).
+%  The HCMUTE logo is rendered if hcmute.png is found in themeLatex/fig/ (the
+%  lookup tries both the full-build and the preview relative paths); otherwise
+%  its space is reserved so the build still works without the image.
+% =====================================================================
+\begin{titlepage}
+\begin{center}
+    {\large Ho Chi Minh City University of Technology and Education}\\[0.15cm]
+    {\large FACULTY OF ADVANCED EDUCATION}\\[0.15cm]
+    {\large \textbf{COMPUTER ENGINEERING TECHNOLOGY}}\\[1.0cm]
+
+    \IfFileExists{fig/hcmute.png}
+        {\includegraphics[width=35mm]{fig/hcmute.png}}
+        {\IfFileExists{../../themeLatex/fig/hcmute.png}
+            {\includegraphics[width=35mm]{../../themeLatex/fig/hcmute.png}}
+            {\rule{0pt}{35mm}}}\\[1.2cm]
+
+    {\Large \textbf{CAPSTONE PROJECT}}\\[0.3cm]
+    {\large \textbf{COMPUTER ENGINEERING TECHNOLOGY}}\\[1.6cm]
+
+    {\fontsize{16pt}{20pt}\selectfont \textbf{DESIGN AND IMPLEMENTATION OF A BASIC
+    DIRECT MEMORY ACCESS CONTROLLER (DMAC) FOR AN EDGE IMAGE PROCESSING
+    SYSTEM}}\\[2.2cm]
+\end{center}
+
+\hspace*{2.5cm}%
+\begin{tabular}{@{}p{2.2cm}l@{}}
+    \textbf{SVTH:} & \textbf{HOANG THI LINH CHI}\\
+                   & \textbf{MSSV: 22119902}\\[0.25cm]
+                   & \textbf{NGO QUY DAT}\\
+                   & \textbf{MSSV: 21131168}\\
+\end{tabular}
+
+\vfill
+\begin{center}
+    {\large TP. HỒ CHÍ MINH -- 06/2026}
+\end{center}
+\end{titlepage}

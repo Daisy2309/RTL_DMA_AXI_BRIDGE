@@ -1,0 +1,120 @@
+\chapter*{Lời Cam Đoan}
+
+Chúng tôi cam đoan đây là công trình nghiên cứu của chúng tôi.
+Các số liệu, kết quả nêu trong luận văn là trung thực và chưa từng được ai công bố trong bất kỳ công trình nào khác.
+
+\vspace{1.5cm}
+\begin{table}[!h]
+    \centering
+    \begin{tabular}{p{6cm} p{8cm}}
+         & \multicolumn{1}{c}{Tp. Hồ Chí Minh, tháng 06 năm 2026}          \\[0.3cm]
+         & \multicolumn{1}{c}{\textit{Nhóm thực hiện}}                     \\[0.2cm]
+         & \multicolumn{1}{c}{\textit{(Ký và ghi rõ họ tên)}}              \\[3.0cm]
+         & \multicolumn{1}{c}{\textbf{Hoàng Thị Linh Chi --- Ngô Quý Đạt}}
+    \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\chapter*{Lời Cảm Tạ}
+
+Trước tiên, chúng tôi xin gửi lời cảm ơn sâu sắc đến Quý Thầy/Cô trong Khoa
+Đào Tạo Chất Lượng Cao, Trường Đại học Sư phạm Kỹ thuật TP.~Hồ Chí Minh, đã
+tận tình truyền đạt kiến thức chuyên môn về kỹ thuật số, kiến trúc máy tính và
+hệ thống nhúng trong suốt quá trình học tập.
+
+Chúng em xin đặc biệt cảm ơn Giảng viên hướng dẫn - Thầy Phạm Văn Khoa đã định hướng đề tài,
+hỗ trợ kỹ thuật và đưa ra những góp ý quý báu trong từng giai đoạn từ thiết
+kế RTL, kiểm tra chức năng cho đến triển khai FPGA.
+
+Chúng em cũng trân trọng cảm ơn các bạn trong nhóm học tập đã cùng thảo
+luận, chia sẻ kinh nghiệm và hỗ trợ nhau trong quá trình thực hiện luận văn.
+
+Mặc dù đã cố gắng hoàn thiện, luận văn vẫn không tránh khỏi những thiếu sót.
+Chúng em rất mong nhận được sự góp ý của Quý Thầy/Cô và các bạn để công
+trình được hoàn chỉnh hơn.
+
+\vspace{1.0cm}
+\begin{flushright}
+    \textit{Tp. Hồ Chí Minh, tháng 06 năm 2026}\\[0.2cm]
+    \textit{Nhóm tác giả}\\[0.1cm]
+    \textbf{Hoàng Thị Linh Chi --- Ngô Quý Đạt}
+\end{flushright}
+
+% ---------------------------------------------------------------------------
+\chapter*{Abstract}
+
+This thesis presents the design, functional verification, and FPGA implementation
+of a parameterizable, dual-channel AXI Direct Memory Access (DMA) controller
+for real-time edge image-processing systems.
+
+Two independent channels are provided: Memory-to-Stream (MM2S), which reads a
+two-dimensional image frame from external DDR memory and emits it as an
+AXI4-Stream, and Stream-to-Memory (S2MM), which receives an AXI4-Stream and
+writes it back to DDR. Both channels operate simultaneously, forming a
+continuous read--process--write pipeline. Native 2D frame addressing via
+\textit{hsize}, \textit{vsize} and \textit{stride} parameters allows the
+controller to transfer rectangular images embedded in arbitrary-stride frame
+buffers without processor intervention. A dedicated burst-splitting sub-module
+guarantees that no AXI4 INCR burst crosses a 4\,KB page boundary.
+A software-visible control/status register (CSR) block exposes run/reset
+control, interrupt-on-completion (IOC), write-1-to-clear (W1C) error flags
+(DECERR, SLVERR, LENERR), and a circular auto-restart mode for continuous
+video streaming.
+
+The design is described in Verilog-2001 with configurable data width (32-bit),
+maximum burst length (256 beats) and stream FIFO depth (512 beats). It is
+verified through 19 self-checking simulation test cases in Vivado xsim,
+covering every sub-module independently and the full system end-to-end with
+byte-accurate memory checks. All test cases pass. Synthesised and implemented
+on a Xilinx Zynq-7000 (\texttt{xc7z020clg484-1}) at a 100\,MHz target, the
+design achieves WNS\,=\,1.158\,ns ($f_{\max}\approx113$\,MHz), passes all
+design-rule checks, and uses no DSP blocks. The controller is packaged as a
+Vivado IP core with five AXI interfaces for direct integration into a Zynq
+block design.
+
+% ---------------------------------------------------------------------------
+\chapter*{Tóm Tắt}
+
+Luận văn trình bày quá trình thiết kế, kiểm tra chức năng và triển khai trên FPGA
+một bộ điều khiển truy cập bộ nhớ trực tiếp (DMA) hai kênh theo giao thức
+AXI, phục vụ cho hệ thống xử lý ảnh nhúng thời gian thực tại nút biên.
+
+Trong các hệ thống nhúng xử lý video, việc truyền dữ liệu khung hình giữa bộ nhớ
+ngoài (DDR) và đường ống xử lý tín hiệu trên chip là thao tác chiếm băng thông
+lớn. Nếu vi xử lý đảm nhận trực tiếp công việc này bằng phương thức I/O lập
+trình (PIO), toàn bộ tài nguyên xử lý sẽ bị chiếm dụng và không đáp ứng được
+yêu cầu thời gian thực. Bộ điều khiển DMA giải quyết vấn đề này bằng cách thực
+hiện truyền dữ liệu tự động, giải phóng vi xử lý cho các tác vụ điều khiển và báo
+hiệu hoàn thành thông qua ngắt.
+
+Đề tài thiết kế một DMA hai kênh độc lập: kênh \textbf{MM2S}
+(\textit{Memory-to-Stream}) đọc khung hình từ DDR và phát ra luồng
+AXI4-Stream, kênh \textbf{S2MM} (\textit{Stream-to-Memory}) nhận luồng
+AXI4-Stream và ghi ngược lại DDR. Cả hai kênh hoạt động đồng thời để tạo thành
+đường ống đọc--xử lý--ghi liên tục. Thiết kế hỗ trợ định địa chỉ hai chiều (2D)
+với ba tham số \textit{hsize}, \textit{vsize}, \textit{stride}, cho phép truyền
+đúng các khung hình chữ nhật được nhúng trong bộ đệm DDR có bước nhảy hàng bất
+kỳ.
+
+Hệ thống được mô tả bằng Verilog-2001 với các thông số tham số hoá: chiều rộng
+địa chỉ 32-bit, dữ liệu 32-bit (4 byte/beat), độ dài burst tối đa 256 beat và
+FIFO đệm luồng 512 beat. Giao thức truyền thông bao gồm AXI4-Full master (đọc/ghi
+DDR), AXI4-Lite slave (thanh ghi điều khiển CSR) và AXI4-Stream (kết nối IP xử
+lý). Một khối tách burst tự động đảm bảo không có giao dịch AXI nào vi phạm giới
+hạn trang 4\,KB theo đặc tả AXI4. Thanh ghi CSR cung cấp các tính năng:
+khởi động/dừng, chế độ vòng lặp tự động (circular), ngắt khi hoàn thành
+(IOC), cờ lỗi W1C (DECERR, SLVERR, LENERR) và bảo vệ ghi khi đang chạy.
+
+Tính năng được kiểm tra toàn diện trong Vivado Simulator (xsim) thông qua
+19 kịch bản kiểm tra tự chứng minh trải rộng trên năm testbench độc lập, bao
+gồm kiểm tra end-to-end toàn hệ thống với xác minh dữ liệu từng byte trong bộ
+nhớ. Tất cả các kịch bản đều đạt kết quả PASS.
+
+Thiết kế được tổng hợp và triển khai trên thiết bị Xilinx Zynq-7000
+(\texttt{xc7z020clg484-1}) bằng Vivado 2025.1. Kết quả thời gian đáp ứng
+WNS\,=\,1,158\,ns tại tần số mục tiêu 100\,MHz (tương đương
+$f_{\max} \approx 113$\,MHz), không có vi phạm DRC và không sử dụng khối
+DSP. Bộ điều khiển được đóng gói thành Xilinx IP với năm giao diện AXI, sẵn
+sàng tích hợp vào hệ thống Zynq thông qua Vivado Block Design.
+
+

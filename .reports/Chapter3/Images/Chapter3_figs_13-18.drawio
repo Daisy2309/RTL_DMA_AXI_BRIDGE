@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" version="21.0.0">
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       Fig 3.13 – 4KB Boundary Clamp Algorithm Flowchart
+       ═══════════════════════════════════════════════════════════════ -->
+  <diagram id="d13" name="3.13 – 4KB Clamp Flowchart">
+    <mxGraphModel pageWidth="900" pageHeight="1100" grid="1" gridSize="10" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Figure 3.13: addr_prep_4kb – Triple-Clamp Algorithm Flowchart" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=13;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="50" y="20" width="800" height="30" as="geometry"/></mxCell>
+
+        <!-- START -->
+        <mxCell id="10" value="START&#xa;i_valid = 1" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="325" y="70" width="150" height="60" as="geometry"/></mxCell>
+
+        <!-- Step 1: bytes_to_boundary -->
+        <mxCell id="11" value="Step 1: Compute bytes to 4KB boundary&#xa;&#xa;bytes_to_boundary =&#xa;  13'd4096 − {1'b0, i_addr[11:0]}" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="225" y="190" width="350" height="100" as="geometry"/></mxCell>
+
+        <!-- Step 2: clamp_rem_boundary = MIN(bytes_rem, bytes_to_boundary) -->
+        <mxCell id="12" value="Step 2: Clamp 1 vs Clamp 2&#xa;&#xa;clamp_rem_boundary =&#xa;  MIN(i_bytes_rem, bytes_to_boundary)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="225" y="350" width="350" height="100" as="geometry"/></mxCell>
+
+        <!-- Step 3: burst_bytes = MIN(clamp_rem_boundary, MAX_BURST*4) -->
+        <mxCell id="13" value="Step 3: Apply Clamp 3 (MAX_BURST limit)&#xa;&#xa;burst_bytes =&#xa;  MIN(clamp_rem_boundary, MAX_BURST × 4)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="225" y="510" width="350" height="100" as="geometry"/></mxCell>
+
+        <!-- Step 4: convert to beats -->
+        <mxCell id="14" value="Step 4: Bytes → Beats (bit shift)&#xa;&#xa;burst_beats = burst_bytes &gt;&gt; SHIFT_AMT&#xa;             (= burst_bytes / 4 for DATA_WIDTH=32)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="225" y="670" width="350" height="100" as="geometry"/></mxCell>
+
+        <!-- Step 5: o_burst_len -->
+        <mxCell id="15" value="Step 5: Generate output (pipeline register)&#xa;&#xa;o_burst_len  = burst_beats − 1  (0-based ARLEN)&#xa;o_burst_size = SHIFT_AMT[2:0]   (= 3'b010)&#xa;o_addr       = i_addr&#xa;o_valid      = 1 (next cycle)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="200" y="830" width="400" height="120" as="geometry"/></mxCell>
+
+        <!-- END -->
+        <mxCell id="16" value="END&#xa;(1 cycle later)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="325" y="1010" width="150" height="60" as="geometry"/></mxCell>
+
+        <!-- Arrows -->
+        <mxCell id="20" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="400" y="130"/><mxPoint as="targetPoint" x="400" y="190"/></mxGeometry></mxCell>
+        <mxCell id="21" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="400" y="290"/><mxPoint as="targetPoint" x="400" y="350"/></mxGeometry></mxCell>
+        <mxCell id="22" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="400" y="450"/><mxPoint as="targetPoint" x="400" y="510"/></mxGeometry></mxCell>
+        <mxCell id="23" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="400" y="610"/><mxPoint as="targetPoint" x="400" y="670"/></mxGeometry></mxCell>
+        <mxCell id="24" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="400" y="770"/><mxPoint as="targetPoint" x="400" y="830"/></mxGeometry></mxCell>
+        <mxCell id="25" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="400" y="950"/><mxPoint as="targetPoint" x="400" y="1010"/></mxGeometry></mxCell>
+
+        <!-- Side note -->
+        <mxCell id="30" value="All 3 constraints applied simultaneously via chained MIN operations.&#xa;No hardware divider needed — bit shift replaces division by BYTES_PER_BEAT." style="text;html=1;strokeColor=#d6b656;fillColor=#fff2cc;align=center;fontSize=10;" vertex="1" parent="1"><mxGeometry x="620" y="500" width="250" height="70" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       Fig 3.14 – 4KB Boundary Burst Split Example
+       ═══════════════════════════════════════════════════════════════ -->
+  <diagram id="d14" name="3.14 – 4KB Burst Split Example">
+    <mxGraphModel pageWidth="1169" pageHeight="700" grid="1" gridSize="10" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Figure 3.14: Burst Split at 4KB Boundary (SA=0x00000FC0, HSIZE=256 bytes)" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=13;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="20" width="970" height="30" as="geometry"/></mxCell>
+
+        <!-- Address space bar: Page 0 -->
+        <mxCell id="10" value="DDR Page 0 (0x0000_0000 – 0x0000_0FFF)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="80" y="80" width="1000" height="120" as="geometry"/></mxCell>
+        <!-- 4KB boundary label -->
+        <mxCell id="11" value="4KB boundary" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=11;fontStyle=3;" vertex="1" parent="1"><mxGeometry x="80" y="215" width="1000" height="20" as="geometry"/></mxCell>
+        <!-- DDR Page 1 -->
+        <mxCell id="12" value="DDR Page 1 (0x0000_1000 – 0x0000_1FFF)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;fontStyle=1;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="80" y="240" width="1000" height="120" as="geometry"/></mxCell>
+
+        <!-- Burst 1: 0xFC0 → 0xFFF (64 bytes = 16 beats) -->
+        <mxCell id="20" value="Burst 1&#xa;addr=0x0FC0&#xa;ARLEN=15 (16 beats)&#xa;64 bytes&#xa;0xFC0–0xFFF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="830" y="95" width="130" height="90" as="geometry"/></mxCell>
+        <!-- Boundary marker line -->
+        <mxCell id="21" value="" style="endArrow=none;html=1;strokeColor=#FF0000;strokeWidth=3;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="1080" y="70"/><mxPoint as="targetPoint" x="1080" y="380"/></mxGeometry></mxCell>
+        <mxCell id="22" value="0x1000" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="1040" y="55" width="80" height="25" as="geometry"/></mxCell>
+
+        <!-- Burst 2: 0x1000 → 0x103F (64 bytes) -->
+        <mxCell id="30" value="Burst 2&#xa;addr=0x1000&#xa;ARLEN=15 (16 beats)&#xa;64 bytes&#xa;0x1000–0x103F" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="255" width="130" height="90" as="geometry"/></mxCell>
+
+        <!-- Burst 3: 0x1040 → 0x107F -->
+        <mxCell id="31" value="Burst 3&#xa;addr=0x1040&#xa;ARLEN=15&#xa;0x1040–0x107F" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1"><mxGeometry x="220" y="255" width="130" height="90" as="geometry"/></mxCell>
+
+        <!-- Burst 4: 0x1080 → 0x10BF -->
+        <mxCell id="32" value="Burst 4&#xa;addr=0x1080&#xa;ARLEN=15&#xa;0x1080–0x10BF" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1"><mxGeometry x="360" y="255" width="130" height="90" as="geometry"/></mxCell>
+
+        <!-- 0xFC0 label -->
+        <mxCell id="40" value="0xFC0&#xa;(SA offset)" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=11;" vertex="1" parent="1"><mxGeometry x="795" y="60" width="80" height="35" as="geometry"/></mxCell>
+        <mxCell id="41" value="" style="endArrow=open;endFill=1;html=1;strokeColor=#b85450;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="835" y="80"/><mxPoint as="targetPoint" x="835" y="95"/></mxGeometry></mxCell>
+
+        <!-- Explanation box -->
+        <mxCell id="50" value="Algorithm trace for Burst 1:&#xa;  i_addr = 0x00000FC0,  addr[11:0] = 0xFC0&#xa;  bytes_to_boundary = 4096 − 3008 = 1088&#xa;  i_bytes_rem = 256 (full HSIZE)&#xa;  burst_bytes = MIN(256, 1088, 64) = 64  →  ARLEN = 15&#xa;&#xa;After Burst 1: i_addr = 0x1000 (new page, 4KB boundary not an issue)&#xa;  burst_bytes = MIN(192, 4096, 64) = 64  →  ARLEN = 15  (Burst 2, 3, 4 similarly)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="80" y="420" width="1000" height="160" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       Fig 3.15 – Two-Stage BRAM FIFO Architecture
+       ═══════════════════════════════════════════════════════════════ -->
+  <diagram id="d15" name="3.15 – FIFO Architecture">
+    <mxGraphModel pageWidth="1169" pageHeight="700" grid="1" gridSize="10" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Figure 3.15: axi_stream_fifo – Two-Stage Pipeline Architecture" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="20" width="970" height="30" as="geometry"/></mxCell>
+
+        <!-- S_AXIS input -->
+        <mxCell id="3" value="S_AXIS (Write / Push)&#xa;s_axis_tdata&#xa;s_axis_tvalid&#xa;s_axis_tready (out)&#xa;s_axis_tlast&#xa;s_axis_tkeep" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="30" y="200" width="180" height="150" as="geometry"/></mxCell>
+
+        <!-- Write Logic -->
+        <mxCell id="4" value="Write Logic&#xa;&#xa;write_en =&#xa;  tvalid &amp;&amp; tready&#xa;&#xa;wr_ptr++" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="250" y="220" width="150" height="120" as="geometry"/></mxCell>
+
+        <!-- BRAM array -->
+        <mxCell id="5" value="BRAM Array&#xa;mem[0:DEPTH-1]&#xa;&#xa;Slot = {tuser, tlast,&#xa;         tkeep, tdata}&#xa;&#xa;DEPTH=64 (default)&#xa;ADDR_WIDTH=6" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="440" y="180" width="200" height="200" as="geometry"/></mxCell>
+
+        <!-- Read Logic -->
+        <mxCell id="6" value="Read Logic&#xa;&#xa;ram_read_en =&#xa;  !empty &amp;&amp; bram_ready&#xa;&#xa;rd_ptr++" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1"><mxGeometry x="680" y="220" width="150" height="120" as="geometry"/></mxCell>
+
+        <!-- Output register (pipeline stage 2) -->
+        <mxCell id="7" value="Output Register&#xa;(Pipeline Stage 2)&#xa;&#xa;bram_out_data&#xa;bram_out_valid&#xa;&#xa;holds data stable&#xa;while tvalid=1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1"><mxGeometry x="870" y="200" width="160" height="150" as="geometry"/></mxCell>
+
+        <!-- M_AXIS output -->
+        <mxCell id="8" value="M_AXIS (Read / Pop)&#xa;m_axis_tdata&#xa;m_axis_tvalid&#xa;m_axis_tready (in)&#xa;m_axis_tlast&#xa;m_axis_tkeep" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;align=left;" vertex="1" parent="1"><mxGeometry x="1060" y="200" width="80" height="150" as="geometry"/></mxCell>
+
+        <!-- Arrows -->
+        <mxCell id="20" value="write_en" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0066CC;fontColor=#004499;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="210" y="280"/><mxPoint as="targetPoint" x="250" y="280"/></mxGeometry></mxCell>
+        <mxCell id="21" value="data write" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#0066CC;fontColor=#004499;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="400" y="280"/><mxPoint as="targetPoint" x="440" y="280"/></mxGeometry></mxCell>
+        <mxCell id="22" value="ram_read_en" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#006600;fontColor=#004400;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="640" y="280"/><mxPoint as="targetPoint" x="680" y="280"/></mxGeometry></mxCell>
+        <mxCell id="23" value="bram_out" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#006600;fontColor=#004400;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="830" y="280"/><mxPoint as="targetPoint" x="870" y="280"/></mxGeometry></mxCell>
+        <mxCell id="24" value="tvalid, tdata..." style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#006600;fontColor=#004400;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="1030" y="275"/><mxPoint as="targetPoint" x="1060" y="275"/></mxGeometry></mxCell>
+
+        <!-- Pointer counters below -->
+        <mxCell id="30" value="wr_ptr[ADDR_WIDTH:0]" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=11;" vertex="1" parent="1"><mxGeometry x="250" y="360" width="150" height="30" as="geometry"/></mxCell>
+        <mxCell id="31" value="rd_ptr[ADDR_WIDTH:0]" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=11;" vertex="1" parent="1"><mxGeometry x="680" y="360" width="150" height="30" as="geometry"/></mxCell>
+
+        <!-- Status signals -->
+        <mxCell id="40" value="Status signals (output):" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="30" y="420" width="250" height="25" as="geometry"/></mxCell>
+        <mxCell id="41" value="fifo_occupancy = (wr_ptr − rd_ptr) + bram_out_valid&#xa;fifo_full      = occupancy[ADDR_WIDTH]  (= DEPTH)&#xa;fifo_empty     = (wr_ptr == rd_ptr) &amp;&amp; !bram_out_valid&#xa;fifo_almost_full  = occupancy &gt;= ALMOST_FULL_THRESH (240)&#xa;fifo_almost_empty = occupancy &lt;= ALMOST_EMPTY_THRESH (16)&#xa;sticky_overflow / sticky_underflow (debug flags)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="30" y="450" width="550" height="160" as="geometry"/></mxCell>
+
+        <!-- BRAM inference note -->
+        <mxCell id="42" value="BRAM inference:&#xa;Synchronous write (clocked, no reset on array)&#xa;Synchronous read (1-cycle latency → output register compensates)&#xa;With DEPTH=64, SLOT_WIDTH=38 bits: ~2.4 Kbits → fits in 1× BRAM18" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="620" y="450" width="530" height="100" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       Fig 3.16 – MM2S End-to-End Data Flow
+       ═══════════════════════════════════════════════════════════════ -->
+  <diagram id="d16" name="3.16 – MM2S End-to-End Flow">
+    <mxGraphModel pageWidth="1169" pageHeight="950" grid="1" gridSize="10" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Figure 3.16: MM2S End-to-End Data and Control Flow" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="20" width="970" height="30" as="geometry"/></mxCell>
+
+        <!-- Steps as a sequence -->
+        <mxCell id="10" value="① CPU Configuration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="80" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="10b" value="CPU writes to S_AXI_LITE:&#xa;  MM2S_SA = 0x10000000 (source address)&#xa;  MM2S_HSIZE = 2560 (bytes/line)&#xa;  MM2S_VSIZE = 480 (lines)&#xa;  MM2S_STRIDE = 4096 (bytes between lines)&#xa;  MM2S_DMACR[RS] = 1 (run/start)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="70" width="720" height="120" as="geometry"/></mxCell>
+
+        <mxCell id="11" value="② Engine Start" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="210" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="11b" value="dmac_csr drives cfg_mm2s_run=1 → mm2s_engine detects run rising edge&#xa;FSM: ST_IDLE → ST_PREP_ADDR&#xa;Engine latches SA, HSIZE, VSIZE, STRIDE into internal registers" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="205" width="720" height="70" as="geometry"/></mxCell>
+
+        <mxCell id="12" value="③ Address Compute" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="330" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="12b" value="Engine sends i_addr=cur_addr, i_bytes_rem to addr_prep_4kb&#xa;FSM: ST_PREP_ADDR (waits 1 cycle for o_valid)&#xa;addr_prep_4kb returns o_burst_len (ARLEN, respects 4KB boundary)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="325" width="720" height="70" as="geometry"/></mxCell>
+
+        <mxCell id="13" value="④ AXI AR Handshake" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="450" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="13b" value="FSM: ST_ISSUE_ADDR — drives arvalid=1, araddr, arlen=ARLEN, arsize=3'b010, arburst=INCR&#xa;DDR slave accepts: arready=1 → AR handshake complete&#xa;FSM → ST_READ_DATA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="445" width="720" height="70" as="geometry"/></mxCell>
+
+        <mxCell id="14" value="⑤ DDR Read Data → FIFO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="570" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="14b" value="DDR returns R channel: rdata, rvalid, rlast&#xa;rready = fifo_wr_ready (backpressure if FIFO full)&#xa;Each rvalid &amp;&amp; rready beat: FIFO.push(rdata); rlast=1 → burst done" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="565" width="720" height="70" as="geometry"/></mxCell>
+
+        <mxCell id="15" value="⑥ FIFO → M_AXIS Stream" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="690" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="15b" value="Downstream IP reads from M_AXIS_MM2S: m_axis_tdata, m_axis_tvalid, m_axis_tready&#xa;FIFO streams continuously while occupancy &gt; 0&#xa;m_axis_tlast=1 on the final beat of the complete frame (HSIZE × VSIZE bytes)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="685" width="720" height="70" as="geometry"/></mxCell>
+
+        <mxCell id="16" value="⑦ Interrupt on Completion" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="810" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="16b" value="At end of last line: stat_ioc pulse → CDC → IOC bit in MM2S_DMASR → irq → CPU ISR&#xa;CPU ISR reads DMASR to confirm IOC, writes DMASR[12]=1 (W1C) to clear interrupt&#xa;Circular mode: engine auto-reloads SA/HSIZE/VSIZE — no IDLE between frames" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="805" width="720" height="80" as="geometry"/></mxCell>
+
+        <!-- Vertical arrows -->
+        <mxCell id="30" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="130"/><mxPoint as="targetPoint" x="230" y="210"/></mxGeometry></mxCell>
+        <mxCell id="31" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="260"/><mxPoint as="targetPoint" x="230" y="330"/></mxGeometry></mxCell>
+        <mxCell id="32" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="380"/><mxPoint as="targetPoint" x="230" y="450"/></mxGeometry></mxCell>
+        <mxCell id="33" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="500"/><mxPoint as="targetPoint" x="230" y="570"/></mxGeometry></mxCell>
+        <mxCell id="34" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="620"/><mxPoint as="targetPoint" x="230" y="690"/></mxGeometry></mxCell>
+        <mxCell id="35" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="740"/><mxPoint as="targetPoint" x="230" y="810"/></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       Fig 3.17 – S2MM End-to-End Data Flow
+       ═══════════════════════════════════════════════════════════════ -->
+  <diagram id="d17" name="3.17 – S2MM End-to-End Flow">
+    <mxGraphModel pageWidth="1169" pageHeight="950" grid="1" gridSize="10" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Figure 3.17: S2MM End-to-End Data and Control Flow" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="20" width="970" height="30" as="geometry"/></mxCell>
+
+        <mxCell id="10" value="① CPU Configuration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="80" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="10b" value="CPU writes S2MM_DA, S2MM_HSIZE, S2MM_VSIZE, S2MM_STRIDE via S_AXI_LITE&#xa;CPU writes S2MM_DMACR[RS]=1 to start the engine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="75" width="720" height="70" as="geometry"/></mxCell>
+
+        <mxCell id="11" value="② Engine Start" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="200" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="11b" value="s2mm_engine detects run rising edge → ST_IDLE → ST_PREP_ADDR&#xa;Latches DA, HSIZE, VSIZE, STRIDE; requests addr_prep_4kb computation" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="195" width="720" height="70" as="geometry"/></mxCell>
+
+        <mxCell id="12" value="③ FIFO Accumulation (ST_WAIT_FIFO)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="320" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="12b" value="Upstream IP writes to S_AXIS_S2MM → data goes into internal FIFO&#xa;Engine in ST_WAIT_FIFO: stalls until fifo_occupancy &gt;= required_beats&#xa;This ensures enough data exists before issuing an AW request" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="315" width="720" height="80" as="geometry"/></mxCell>
+
+        <mxCell id="13" value="④ AXI AW Handshake" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="455" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="13b" value="ST_ISSUE_ADDR: drives awvalid=1, awaddr=DA, awlen=AWLEN, awsize=3'b010&#xa;DDR slave asserts awready → outstanding_cnt++ → FSM → ST_WRITE_DATA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="450" width="720" height="70" as="geometry"/></mxCell>
+
+        <mxCell id="14" value="⑤ FIFO Drain → W Channel" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="575" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="14b" value="ST_WRITE_DATA: pops FIFO → drives wdata, wvalid, wstrb=4'hF&#xa;WLAST generated combinatorially when burst_beats_left==1 (not gated by wready)&#xa;outstanding_cnt decrements when bvalid &amp;&amp; bready (bready=1 always)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="570" width="720" height="80" as="geometry"/></mxCell>
+
+        <mxCell id="15" value="⑥ Line/Frame Progress" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="710" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="15b" value="After each burst: ST_CHECK_LINE → more bytes in row? → ST_PREP_ADDR (next burst)&#xa;Row done? → ST_UPDATE_LINE (advance DA by STRIDE, decrement lines_rem)&#xa;Outstanding &gt;= MAX? → ST_WAIT_B (wait for B response before next burst)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="705" width="720" height="80" as="geometry"/></mxCell>
+
+        <mxCell id="16" value="⑦ Interrupt / Error" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="80" y="845" width="300" height="50" as="geometry"/></mxCell>
+        <mxCell id="16b" value="Frame done: stat_ioc pulse → CDC → IOC in S2MM_DMASR → irq → CPU ISR (W1C)&#xa;LENERR: if upstream tlast arrives before expected frame end → stat_lenerr → DMASR[16]&#xa;ERR_IRQ_EN=1: decerr, slverr, lenerr each generate an interrupt" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#aaaaaa;align=left;fontSize=11;" vertex="1" parent="1"><mxGeometry x="400" y="840" width="720" height="80" as="geometry"/></mxCell>
+
+        <!-- arrows -->
+        <mxCell id="30" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="130"/><mxPoint as="targetPoint" x="230" y="200"/></mxGeometry></mxCell>
+        <mxCell id="31" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="250"/><mxPoint as="targetPoint" x="230" y="320"/></mxGeometry></mxCell>
+        <mxCell id="32" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="395"/><mxPoint as="targetPoint" x="230" y="455"/></mxGeometry></mxCell>
+        <mxCell id="33" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="505"/><mxPoint as="targetPoint" x="230" y="575"/></mxGeometry></mxCell>
+        <mxCell id="34" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="650"/><mxPoint as="targetPoint" x="230" y="710"/></mxGeometry></mxCell>
+        <mxCell id="35" value="" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#000000;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="230" y="790"/><mxPoint as="targetPoint" x="230" y="845"/></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       Fig 3.18 – IRQ Flow: Engine → CPU
+       ═══════════════════════════════════════════════════════════════ -->
+  <diagram id="d18" name="3.18 – IRQ Flow">
+    <mxGraphModel pageWidth="1169" pageHeight="750" grid="1" gridSize="10" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="2" value="Figure 3.18: Interrupt Flow – Engine stat_ioc → CPU ISR" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=14;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="100" y="20" width="970" height="30" as="geometry"/></mxCell>
+
+        <!-- Participants as column headers -->
+        <mxCell id="3" value="DMA Engine&#xa;(mm2s / s2mm)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="60" y="80" width="140" height="60" as="geometry"/></mxCell>
+        <mxCell id="4" value="dmac_pulse_cdc&#xa;(Toggle Sync)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="250" y="80" width="140" height="60" as="geometry"/></mxCell>
+        <mxCell id="5" value="dmac_csr&#xa;(Register Bank)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="460" y="80" width="140" height="60" as="geometry"/></mxCell>
+        <mxCell id="6" value="axi_dmac_top&#xa;(irq output)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="670" y="80" width="140" height="60" as="geometry"/></mxCell>
+        <mxCell id="7" value="CPU&#xa;(ISR)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="880" y="80" width="140" height="60" as="geometry"/></mxCell>
+
+        <!-- Vertical lifelines -->
+        <mxCell id="8" value="" style="endArrow=none;html=1;strokeColor=#999999;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="130" y="140"/><mxPoint as="targetPoint" x="130" y="720"/></mxGeometry></mxCell>
+        <mxCell id="9" value="" style="endArrow=none;html=1;strokeColor=#999999;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="320" y="140"/><mxPoint as="targetPoint" x="320" y="720"/></mxGeometry></mxCell>
+        <mxCell id="10b" value="" style="endArrow=none;html=1;strokeColor=#999999;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="530" y="140"/><mxPoint as="targetPoint" x="530" y="720"/></mxGeometry></mxCell>
+        <mxCell id="11b" value="" style="endArrow=none;html=1;strokeColor=#999999;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="740" y="140"/><mxPoint as="targetPoint" x="740" y="720"/></mxGeometry></mxCell>
+        <mxCell id="12b" value="" style="endArrow=none;html=1;strokeColor=#999999;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="950" y="140"/><mxPoint as="targetPoint" x="950" y="720"/></mxGeometry></mxCell>
+
+        <!-- Step 1: stat_ioc pulse -->
+        <mxCell id="20" value="stat_ioc = 1&#xa;(1-cycle pulse,&#xa;last frame beat)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="20" y="185" width="100" height="55" as="geometry"/></mxCell>
+        <mxCell id="21" value="stat_ioc pulse" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#FF6600;fontColor=#CC4400;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="130" y="210"/><mxPoint as="targetPoint" x="320" y="210"/></mxGeometry></mxCell>
+
+        <!-- Step 2: Toggle + 3-stage sync -->
+        <mxCell id="22" value="toggle_reg flips&#xa;3-stage ASYNC_REG&#xa;sync chain" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="230" y="235" width="140" height="55" as="geometry"/></mxCell>
+
+        <!-- Step 3: XOR → synced pulse -->
+        <mxCell id="23" value="synced pulse&#xa;(XOR of sync[2]^sync[1])" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#9900CC;fontColor=#660099;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="320" y="310"/><mxPoint as="targetPoint" x="530" y="310"/></mxGeometry></mxCell>
+
+        <!-- Step 4: CSR sets IOC bit -->
+        <mxCell id="24" value="DMASR[IOC] = 1&#xa;(W1C sticky bit)" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="440" y="325" width="120" height="40" as="geometry"/></mxCell>
+
+        <!-- Step 5: IRQ condition check -->
+        <mxCell id="25" value="IOC &amp; IOC_IRQ_EN = 1&#xa;→ irq_out = 1" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="440" y="385" width="140" height="40" as="geometry"/></mxCell>
+
+        <!-- Step 6: irq asserted -->
+        <mxCell id="26" value="irq = mm2s_irq | s2mm_irq" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b85450;fontColor=#990000;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="530" y="420"/><mxPoint as="targetPoint" x="740" y="420"/></mxGeometry></mxCell>
+
+        <!-- Step 7: irq → CPU -->
+        <mxCell id="27" value="irq pin → CPU" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#b85450;fontColor=#990000;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="740" y="460"/><mxPoint as="targetPoint" x="950" y="460"/></mxGeometry></mxCell>
+
+        <!-- Step 8: CPU ISR -->
+        <mxCell id="28" value="CPU ISR executes:&#xa;1. Read DMASR (IOC=1)&#xa;2. Write DMASR[12]=1 (W1C clear)&#xa;3. Process frame" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=10;" vertex="1" parent="1"><mxGeometry x="860" y="470" width="200" height="80" as="geometry"/></mxCell>
+
+        <!-- Step 9: W1C clear back to CSR -->
+        <mxCell id="29" value="AXI-Lite write DMASR[12]=1&#xa;(W1C clears IOC bit)" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#006600;fontColor=#004400;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="950" y="570"/><mxPoint as="targetPoint" x="530" y="570"/></mxGeometry></mxCell>
+
+        <!-- DMASR IOC cleared, irq deasserts -->
+        <mxCell id="30" value="IOC = 0&#xa;irq = 0" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=10;" vertex="1" parent="1"><mxGeometry x="440" y="580" width="100" height="35" as="geometry"/></mxCell>
+        <mxCell id="31" value="irq deasserts" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#006600;fontColor=#004400;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="530" y="630"/><mxPoint as="targetPoint" x="740" y="630"/></mxGeometry></mxCell>
+        <mxCell id="32" value="irq=0 → CPU" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#006600;fontColor=#004400;labelBackgroundColor=#ffffff;fontSize=10;startArrow=none;endArrow=open;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint as="sourcePoint" x="740" y="660"/><mxPoint as="targetPoint" x="950" y="660"/></mxGeometry></mxCell>
+
+        <!-- Note on set-wins -->
+        <mxCell id="40" value="Race condition protection: if engine fires another stat_ioc while CPU is still writing W1C,&#xa;the CSR 'set wins' — the new IOC assertion is not lost." style="text;html=1;strokeColor=#d6b656;fillColor=#fff2cc;align=center;fontSize=10;" vertex="1" parent="1"><mxGeometry x="60" y="700" width="1060" height="40" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+</mxfile>

@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="fig2-4" name="fig2-4_2d_frame">
+    <mxGraphModel dx="900" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="Frame buffer in DDR memory" style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="30" width="440" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="base" value="base_addr" style="text;html=1;align=right;verticalAlign=middle;fontColor=#000000;fontSize=11;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="45" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eBase" value="" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;endArrow=block;endFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="160" y="65" as="sourcePoint" />
+            <mxPoint x="200" y="90" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="r0u" value="Row 0 : HSIZE useful bytes" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="200" y="90" width="300" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="r0p" value="padding" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="90" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="r1u" value="Row 1 : HSIZE useful bytes" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="200" y="150" width="300" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="r1p" value="padding" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="150" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="r2u" value="Row 2 : HSIZE useful bytes" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="200" y="210" width="300" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="r2p" value="padding" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="210" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="dots" value="..." style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="255" width="60" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="rNu" value="Row VSIZE-1 : HSIZE useful bytes" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="200" y="285" width="300" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="rNp" value="padding" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;fontColor=#000000;fontSize=11;fontStyle=2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="285" width="140" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="eVsize" value="VSIZE rows" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="170" y="90" as="sourcePoint" />
+            <mxPoint x="170" y="325" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eHsize" value="HSIZE" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="355" as="sourcePoint" />
+            <mxPoint x="500" y="355" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eStride" value="STRIDE (start of row i to start of row i+1)" style="edgeStyle=none;rounded=0;html=1;strokeColor=#000000;fontColor=#000000;fontSize=11;endArrow=block;endFill=1;startArrow=block;startFill=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="395" as="sourcePoint" />
+            <mxPoint x="640" y="395" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eq" value="line_addr[i] = base_addr + i * STRIDE&amp;nbsp;&amp;nbsp;|&amp;nbsp;&amp;nbsp;total = HSIZE * VSIZE bytes" style="text;html=1;align=center;verticalAlign=middle;fontColor=#000000;fontSize=11;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="180" y="430" width="480" height="25" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

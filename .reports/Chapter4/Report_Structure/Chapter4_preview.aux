@@ -1,0 +1,147 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF THE DMA CONTROLLER}{1}{chapter.4}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\newlabel{chap:dma-verif}{{4}{1}{FUNCTIONAL VERIFICATION AND FPGA IMPLEMENTATION OF THE DMA CONTROLLER}{chapter.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}SIMULATION ENVIRONMENT}{1}{section.4.1}\protected@file@percent }
+\newlabel{sec:sim-env}{{4.1}{1}{SIMULATION ENVIRONMENT}{section.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.1}Tool and Methodology}{1}{subsection.4.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.2}Edge-Driving Convention for run/sw\_reset}{2}{subsection.4.1.2}\protected@file@percent }
+\newlabel{subsec:negedge}{{4.1.2}{2}{Edge-Driving Convention for run/sw\_reset}{subsection.4.1.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.3}Testbench Architecture}{2}{subsection.4.1.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Bus-functional-model roles used across the testbenches.}}{2}{table.4.1}\protected@file@percent }
+\newlabel{tab:bfm-roles}{{4.1}{2}{Bus-functional-model roles used across the testbenches}{table.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.4}Common Verification Infrastructure}{2}{subsection.4.1.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Generic testbench architecture: the DUT surrounded by CPU, memory and stream bus-functional models (BFMs).}}{3}{figure.4.1}\protected@file@percent }
+\newlabel{fig:fig4-1_tb_architecture}{{4.1}{3}{Generic testbench architecture: the DUT surrounded by CPU, memory and stream bus-functional models (BFMs)}{figure.4.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces AXI interface protocol verification coverage across the test suite.}}{3}{table.4.2}\protected@file@percent }
+\newlabel{tab:axi-coverage}{{4.2}{3}{AXI interface protocol verification coverage across the test suite}{table.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1.5}Simulation Parameters}{4}{subsection.4.1.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Simulation environment parameters.}}{4}{table.4.3}\protected@file@percent }
+\newlabel{tab:sim-params}{{4.3}{4}{Simulation environment parameters}{table.4.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}VERIFICATION OF THE STREAM FIFO}{4}{section.4.2}\protected@file@percent }
+\newlabel{sec:tb-fifo}{{4.2}{4}{VERIFICATION OF THE STREAM FIFO}{section.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Testbench Overview}{4}{subsection.4.2.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces \texttt  {tb\_axi\_stream\_fifo} test case summary (7 test cases, all PASS).}}{5}{table.4.4}\protected@file@percent }
+\newlabel{tab:fifo-tc}{{4.4}{5}{\texttt {tb\_axi\_stream\_fifo} test case summary (7 test cases, all PASS)}{table.4.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}Test Case Summary}{5}{subsection.4.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.3}TC1 --- Basic Push/Pop}{5}{subsection.4.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.4}TC2 --- Fill to Capacity}{5}{subsection.4.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.5}TC3 --- Drain to Empty}{5}{subsection.4.2.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.6}TC4 --- TLAST Propagation Across Packets}{5}{subsection.4.2.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces FIFO TC4 --- TLAST propagation across two packets; \texttt  {packet\_count} increments per TLAST.}}{6}{figure.4.2}\protected@file@percent }
+\newlabel{fig:fig4-2_fifo_tlast}{{4.2}{6}{FIFO TC4 --- TLAST propagation across two packets; \texttt {packet\_count} increments per TLAST}{figure.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.7}TC5 --- Read-Side Back-Pressure}{6}{subsection.4.2.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces FIFO TC5 --- back-pressure: data held while \texttt  {m\_axis\_tready} is low, no beats lost.}}{6}{figure.4.3}\protected@file@percent }
+\newlabel{fig:fig4-3_fifo_backpressure}{{4.3}{6}{FIFO TC5 --- back-pressure: data held while \texttt {m\_axis\_tready} is low, no beats lost}{figure.4.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.8}TC6 --- Flush Mid-Stream}{7}{subsection.4.2.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.9}TC7 --- Overflow Detection}{7}{subsection.4.2.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.10}Results and a Known Boundary Corner}{7}{subsection.4.2.10}\protected@file@percent }
+\newlabel{subsec:fifo-results}{{4.2.10}{7}{Results and a Known Boundary Corner}{subsection.4.2.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}VERIFICATION OF THE CONTROL/STATUS REGISTERS}{7}{section.4.3}\protected@file@percent }
+\newlabel{sec:tb-csr}{{4.3}{7}{VERIFICATION OF THE CONTROL/STATUS REGISTERS}{section.4.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Dual-Clock Setup and the CDC Path}{7}{subsection.4.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Test Case Summary}{8}{subsection.4.3.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.5}{\ignorespaces \texttt  {tb\_dmac\_csr} test case summary (5 test cases, all PASS).}}{8}{table.4.5}\protected@file@percent }
+\newlabel{tab:csr-tc}{{4.5}{8}{\texttt {tb\_dmac\_csr} test case summary (5 test cases, all PASS)}{table.4.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}TC1 --- Register Configuration Read-Back}{8}{subsection.4.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.4}TC2 --- IOC Interrupt via the CDC Path}{8}{subsection.4.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.5}TC3 --- Write-1-to-Clear of the Sticky Bit}{8}{subsection.4.3.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces CSR TC2 --- toggle flip-flop, three-stage synchroniser and reconstructed IOC pulse setting \texttt  {DMASR[12]} and \texttt  {irq}.}}{9}{figure.4.4}\protected@file@percent }
+\newlabel{fig:fig4-4_csr_cdc}{{4.4}{9}{CSR TC2 --- toggle flip-flop, three-stage synchroniser and reconstructed IOC pulse setting \texttt {DMASR[12]} and \texttt {irq}}{figure.4.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.6}TC4 --- S2MM Error Interrupts and Byte-Addressed W1C}{9}{subsection.4.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.7}TC5 --- Hardware Security Lock (Write-While-Running)}{9}{subsection.4.3.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.8}Pre-existing Testbench Fix}{9}{subsection.4.3.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.5}{\ignorespaces CSR TC5 --- SLVERR returned on the B channel for a write to a locked register; read-back unchanged.}}{10}{figure.4.5}\protected@file@percent }
+\newlabel{fig:fig4-5_csr_slverr}{{4.5}{10}{CSR TC5 --- SLVERR returned on the B channel for a write to a locked register; read-back unchanged}{figure.4.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}VERIFICATION OF THE S2MM ENGINE}{10}{section.4.4}\protected@file@percent }
+\newlabel{sec:tb-s2mm}{{4.4}{10}{VERIFICATION OF THE S2MM ENGINE}{section.4.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}AXI4 Write Slave BFM}{10}{subsection.4.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}Test Case Summary}{10}{subsection.4.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.3}TC1 --- Normal 2D Frame}{10}{subsection.4.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.4}TC2 --- Early TLAST (Length Mismatch)}{10}{subsection.4.4.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.6}{\ignorespaces \texttt  {tb\_s2mm\_engine} test case summary (5 test cases, all PASS).}}{11}{table.4.6}\protected@file@percent }
+\newlabel{tab:s2mm-tc}{{4.6}{11}{\texttt {tb\_s2mm\_engine} test case summary (5 test cases, all PASS)}{table.4.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.6}{\ignorespaces S2MM TC1 --- FSM state trace over four lines; \texttt  {awvalid} in \texttt  {ST\_ISSUE\_ADDR}, \texttt  {wlast} on the last beat, \texttt  {stat\_ioc} at frame end.}}{11}{figure.4.6}\protected@file@percent }
+\newlabel{fig:fig4-6_s2mm_fsm}{{4.6}{11}{S2MM TC1 --- FSM state trace over four lines; \texttt {awvalid} in \texttt {ST\_ISSUE\_ADDR}, \texttt {wlast} on the last beat, \texttt {stat\_ioc} at frame end}{figure.4.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.5}TC3 --- AXI Write Decode Error (DECERR)}{11}{subsection.4.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.6}TC4 --- Circular Mode (Two Frames)}{12}{subsection.4.4.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.7}{\ignorespaces S2MM TC4 --- two consecutive \texttt  {stat\_ioc} pulses; the FSM never reaches \texttt  {ST\_IDLE} between frames (circular mode).}}{12}{figure.4.7}\protected@file@percent }
+\newlabel{fig:fig4-7_s2mm_circular}{{4.7}{12}{S2MM TC4 --- two consecutive \texttt {stat\_ioc} pulses; the FSM never reaches \texttt {ST\_IDLE} between frames (circular mode)}{figure.4.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.7}TC5 --- Software-Reset Abort}{12}{subsection.4.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.8}Pre-existing Testbench Fix}{12}{subsection.4.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}VERIFICATION OF THE MM2S ENGINE}{13}{section.4.5}\protected@file@percent }
+\newlabel{sec:tb-mm2s}{{4.5}{13}{VERIFICATION OF THE MM2S ENGINE}{section.4.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}Counter-Based Read Slave and Stream Scoreboard}{13}{subsection.4.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.2}Test Case Summary}{13}{subsection.4.5.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.7}{\ignorespaces \texttt  {tb\_mm2s\_engine} test case summary (6 test cases, all PASS).}}{13}{table.4.7}\protected@file@percent }
+\newlabel{tab:mm2s-tc}{{4.7}{13}{\texttt {tb\_mm2s\_engine} test case summary (6 test cases, all PASS)}{table.4.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.3}TC1 --- Normal 2D Read}{13}{subsection.4.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.8}{\ignorespaces MM2S TC1 --- FSM state trace \texttt  {ST\_IDLE}$\to \cdots  \to $\texttt  {ST\_IDLE} for a four-line read with a single TLAST.}}{14}{figure.4.8}\protected@file@percent }
+\newlabel{fig:fig4-8_mm2s_fsm}{{4.8}{14}{MM2S TC1 --- FSM state trace \texttt {ST\_IDLE}$\to \cdots \to $\texttt {ST\_IDLE} for a four-line read with a single TLAST}{figure.4.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.4}TC2 --- AXI Read Decode Error (DECERR)}{14}{subsection.4.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.5}TC3 --- AXI Read Slave Error (SLVERR)}{14}{subsection.4.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.6}TC4 --- Circular Mode (Two Frames)}{14}{subsection.4.5.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.9}{\ignorespaces MM2S 2D stride addressing --- \texttt  {araddr} stepping by STRIDE between lines (captured in \texttt  {tb\_axi\_dmac\_top} TC2).}}{15}{figure.4.9}\protected@file@percent }
+\newlabel{fig:fig4-9_mm2s_stride}{{4.9}{15}{MM2S 2D stride addressing --- \texttt {araddr} stepping by STRIDE between lines (captured in \texttt {tb\_axi\_dmac\_top} TC2)}{figure.4.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.7}TC5 --- Software-Reset Mid-Transfer}{15}{subsection.4.5.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.8}TC6 --- 4KB Page-Boundary Burst Split}{15}{subsection.4.5.8}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.10}{\ignorespaces MM2S TC6 --- two AR bursts split at the 4KB page boundary: \texttt  {araddr=0x1000\_0FF0}, \texttt  {arlen=3} followed by \texttt  {araddr=0x1000\_1000}, \texttt  {arlen=3}.}}{16}{figure.4.10}\protected@file@percent }
+\newlabel{fig:fig4-15_4kb_boundary}{{4.10}{16}{MM2S TC6 --- two AR bursts split at the 4KB page boundary: \texttt {araddr=0x1000\_0FF0}, \texttt {arlen=3} followed by \texttt {araddr=0x1000\_1000}, \texttt {arlen=3}}{figure.4.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.9}FSM State Trace}{16}{subsection.4.5.9}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.8}{\ignorespaces MM2S engine FSM states.}}{16}{table.4.8}\protected@file@percent }
+\newlabel{tab:mm2s-fsm}{{4.8}{16}{MM2S engine FSM states}{table.4.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.6}INTEGRATION VERIFICATION OF TOP MODULE}{16}{section.4.6}\protected@file@percent }
+\newlabel{sec:tb-top}{{4.6}{16}{INTEGRATION VERIFICATION OF TOP MODULE}{section.4.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.1}Stream Loopback Architecture}{16}{subsection.4.6.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.2}Test Case Summary}{17}{subsection.4.6.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.9}{\ignorespaces \texttt  {tb\_axi\_dmac\_top} integration test summary (4 test cases, all PASS).}}{17}{table.4.9}\protected@file@percent }
+\newlabel{tab:top-tc}{{4.9}{17}{\texttt {tb\_axi\_dmac\_top} integration test summary (4 test cases, all PASS)}{table.4.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.3}TC1 --- Basic Contiguous 2D Transfer}{17}{subsection.4.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.4}TC2 --- Non-Contiguous Stride Transfer}{17}{subsection.4.6.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.5}TC3 --- Single-Line Burst (VSIZE=1)}{17}{subsection.4.6.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4.11}{\ignorespaces Integration TC1 --- end-to-end pipeline from CSR configuration write to \texttt  {irq} assertion.}}{18}{figure.4.11}\protected@file@percent }
+\newlabel{fig:fig4-10_top_e2e}{{4.11}{18}{Integration TC1 --- end-to-end pipeline from CSR configuration write to \texttt {irq} assertion}{figure.4.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.12}{\ignorespaces Integration TC2 --- read address stepping by STRIDE between lines; packed write address.}}{18}{figure.4.12}\protected@file@percent }
+\newlabel{fig:fig4-11_top_stride}{{4.12}{18}{Integration TC2 --- read address stepping by STRIDE between lines; packed write address}{figure.4.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.6}TC4 --- Halt, Reset and Restart}{19}{subsection.4.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.7}Significance}{19}{subsection.4.6.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.7}SYNTHESIS}{19}{section.4.7}\protected@file@percent }
+\newlabel{sec:synthesis}{{4.7}{19}{SYNTHESIS}{section.4.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7.1}Target Device and Flow}{19}{subsection.4.7.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.10}{\ignorespaces Synthesis/implementation target.}}{19}{table.4.10}\protected@file@percent }
+\newlabel{tab:synth-target}{{4.10}{19}{Synthesis/implementation target}{table.4.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7.2}Resource Utilisation}{19}{subsection.4.7.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.11}{\ignorespaces Post-route resource utilisation (design\_bram validation system, \texttt  {MAX\_BURST}=256).}}{20}{table.4.11}\protected@file@percent }
+\newlabel{tab:utilisation}{{4.11}{20}{Post-route resource utilisation (design\_bram validation system, \texttt {MAX\_BURST}=256)}{table.4.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7.3}Timing Analysis}{20}{subsection.4.7.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.12}{\ignorespaces Post-route timing closure summary.}}{20}{table.4.12}\protected@file@percent }
+\newlabel{tab:timing}{{4.12}{20}{Post-route timing closure summary}{table.4.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7.4}Achievable Data Bandwidth}{20}{subsection.4.7.4}\protected@file@percent }
+\newlabel{subsec:bandwidth}{{4.7.4}{20}{Achievable Data Bandwidth}{subsection.4.7.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.13}{\ignorespaces Resource utilisation (LUT / FF / BRAM / DSP) of the design\_bram validation system.}}{21}{figure.4.13}\protected@file@percent }
+\newlabel{fig:fig4-12_util}{{4.13}{21}{Resource utilisation (LUT / FF / BRAM / DSP) of the design\_bram validation system}{figure.4.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.14}{\ignorespaces Post-route timing summary --- WNS / WHS at the 100~MHz target.}}{21}{figure.4.14}\protected@file@percent }
+\newlabel{fig:fig4-13_timing}{{4.14}{21}{Post-route timing summary --- WNS / WHS at the 100~MHz target}{figure.4.14}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.13}{\ignorespaces Bandwidth requirements for representative image-processing workloads vs.\ achievable DMA throughput (MAX\_BURST=256, DATA\_WIDTH=32).}}{22}{table.4.13}\protected@file@percent }
+\newlabel{tab:bandwidth}{{4.13}{22}{Bandwidth requirements for representative image-processing workloads vs.\^^Machievable DMA throughput (MAX\_BURST=256, DATA\_WIDTH=32)}{table.4.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7.5}Synthesis and Sign-off Checks}{22}{subsection.4.7.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.8}IMPLEMENTATION AND IP PACKAGING}{22}{section.4.8}\protected@file@percent }
+\newlabel{sec:implementation}{{4.8}{22}{IMPLEMENTATION AND IP PACKAGING}{section.4.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8.1}IO Constraints (ZedBoard)}{22}{subsection.4.8.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.14}{\ignorespaces IO constraint assignments (ZedBoard standalone validation).}}{22}{table.4.14}\protected@file@percent }
+\newlabel{tab:io-constraints}{{4.14}{22}{IO constraint assignments (ZedBoard standalone validation)}{table.4.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8.2}Place-and-Route and Power}{23}{subsection.4.8.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.15}{\ignorespaces Post-route power estimate (design\_bram validation system).}}{23}{table.4.15}\protected@file@percent }
+\newlabel{tab:power}{{4.15}{23}{Post-route power estimate (design\_bram validation system)}{table.4.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8.3}IP Packaging}{23}{subsection.4.8.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.16}{\ignorespaces AXI interfaces of the packaged IP.}}{23}{table.4.16}\protected@file@percent }
+\newlabel{tab:ip-interfaces}{{4.16}{23}{AXI interfaces of the packaged IP}{table.4.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.15}{\ignorespaces IP Integrator block diagram --- packaged \texttt  {axi\_dmac\_top} connected to the Zynq PS (GP0, HP0, HP1, IRQ\_F2P).}}{24}{figure.4.15}\protected@file@percent }
+\newlabel{fig:fig4-14_ipi}{{4.15}{24}{IP Integrator block diagram --- packaged \texttt {axi\_dmac\_top} connected to the Zynq PS (GP0, HP0, HP1, IRQ\_F2P)}{figure.4.15}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.9}SUMMARY}{24}{section.4.9}\protected@file@percent }
+\newlabel{sec:ch4-summary}{{4.9}{24}{SUMMARY}{section.4.9}{}}
+\gdef \@abspage@last{24}
